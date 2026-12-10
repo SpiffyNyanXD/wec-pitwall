@@ -270,119 +270,289 @@
 }
 
 /* ============================================
-   TERMLY COOKIE CONSENT — DARK THEME OVERRIDE
+   TERMLY COOKIE CONSENT — THEME-AWARE OVERRIDE
    ============================================ */
 
-/* Main banner and popup containers */
-#termly-code-snippet-support,
-.termly-styles-root,
-.t-root {
-  color-scheme: dark !important;
-}
-
+/* Base box-sizing and theme-aware color-scheme */
 #termly-code-snippet-support *,
-.termly-styles-root *,
+[class*="termly-styles-root"] *,
+[class*="termly-styles-termly-banner"] *,
+.t-consentPrompt *,
 .t-root * {
   box-sizing: border-box;
 }
 
-/* Popup/modal background */
+/* Main banner and modal card surfaces (opaque, token-backed) */
+#termly-code-snippet-support .t-consentPrompt,
+#termly-code-snippet-support [class*="termly-styles-termly-banner"],
+#termly-code-snippet-support [class*="termly-styles-modal"],
 #termly-code-snippet-support .t-popup,
 #termly-code-snippet-support .t-modal,
-.termly-styles-root [class*="popup"],
-.termly-styles-root [class*="modal"],
-.termly-styles-root [class*="banner"],
-.termly-styles-root [class*="container"],
+[class*="termly-styles-root"][class*="termly-styles-termly-banner"],
+[class*="termly-styles-termly-banner"],
+.t-consentPrompt,
 .t-root [class*="popup"],
 .t-root [class*="modal"],
-.t-root [class*="banner"],
-.t-root [class*="container"] {
-  background: #111111 !important;
-  color: #f5f5f5 !important;
-  border-color: #2a2a2a !important;
+.t-root [class*="banner"] {
+  background-color: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+  box-shadow: var(--shadow-card) !important;
 }
 
-/* All text inside Termly */
+.t-consentPrompt,
+[class*="termly-styles-termly-banner"] {
+  border-top: 1px solid hsl(var(--border)) !important;
+}
+
+/* Readable foreground text inside Termly without stripping surface backgrounds */
+#termly-code-snippet-support div,
 #termly-code-snippet-support p,
 #termly-code-snippet-support span,
-#termly-code-snippet-support div,
 #termly-code-snippet-support h1,
 #termly-code-snippet-support h2,
 #termly-code-snippet-support h3,
+#termly-code-snippet-support h4,
+#termly-code-snippet-support label,
 #termly-code-snippet-support a,
-.termly-styles-root p,
-.termly-styles-root span,
-.termly-styles-root div,
-.termly-styles-root a,
+[class*="termly-styles-root"] div,
+[class*="termly-styles-root"] p,
+[class*="termly-styles-root"] span,
+[class*="termly-styles-root"] h1,
+[class*="termly-styles-root"] h2,
+[class*="termly-styles-root"] h3,
+[class*="termly-styles-root"] label,
+[class*="termly-styles-root"] a,
+.t-consentPrompt div,
+.t-consentPrompt p,
+.t-consentPrompt span,
+.t-consentPrompt a,
+.t-root div,
 .t-root p,
 .t-root span,
-.t-root div,
 .t-root a {
-  color: #f5f5f5 !important;
+  color: hsl(var(--card-foreground)) !important;
+}
+
+/* Keep banner inner wrappers transparent so the opaque card surface shows through */
+.t-consentPrompt [class*="termly-styles-main"],
+.t-consentPrompt [class*="termly-styles-buttons"] {
   background-color: transparent !important;
 }
 
-/* Primary action button — use WEC Red */
-#termly-code-snippet-support button[class*="accept"],
-#termly-code-snippet-support button[class*="primary"],
-#termly-code-snippet-support button[class*="agree"],
-.termly-styles-root button[class*="accept"],
-.termly-styles-root button[class*="primary"],
-.t-root button[class*="accept"],
-.t-root button[class*="agree"] {
-  background-color: #E8002D !important;
-  color: #ffffff !important;
-  border-color: #E8002D !important;
+/* Inline policy links inside banner message */
+.t-consentPrompt [class*="termly-styles-message"] a,
+.t-consentPrompt [class*="termly-styles-message"] span[role="button"] {
+  color: hsl(var(--foreground)) !important;
+  text-decoration: underline !important;
+  min-height: auto !important;
 }
 
-/* Secondary/decline buttons */
+/* Primary accept / allow action buttons — WEC Red */
+#termly-code-snippet-support .t-acceptAllButton,
+#termly-code-snippet-support .t-allowAllButton,
+#termly-code-snippet-support button[data-tid="banner-accept"],
+#termly-code-snippet-support button[class*="accept"],
+#termly-code-snippet-support button[class*="agree"],
+#termly-code-snippet-support button[class*="allow"],
+[class*="termly-styles-root"] .t-acceptAllButton,
+[class*="termly-styles-root"] .t-allowAllButton,
+.t-consentPrompt .t-acceptAllButton,
+.t-root button[class*="accept"],
+.t-root button[class*="agree"] {
+  background-color: hsl(var(--wec-red)) !important;
+  color: hsl(var(--secondary-foreground)) !important;
+  border: 1px solid hsl(var(--wec-red)) !important;
+}
+
+/* Secondary / decline action buttons */
+#termly-code-snippet-support .t-declineButton,
+#termly-code-snippet-support .t-declineAllButton,
+#termly-code-snippet-support button[data-tid="banner-decline"],
 #termly-code-snippet-support button[class*="decline"],
-#termly-code-snippet-support button[class*="secondary"],
 #termly-code-snippet-support button[class*="reject"],
-.termly-styles-root button[class*="decline"],
-.termly-styles-root button[class*="secondary"],
+#termly-code-snippet-support button[class*="secondary"],
+[class*="termly-styles-root"] .t-declineButton,
+[class*="termly-styles-root"] .t-declineAllButton,
+.t-consentPrompt .t-declineButton,
 .t-root button[class*="decline"],
 .t-root button[class*="reject"] {
-  background-color: #1e1e1e !important;
-  color: #f5f5f5 !important;
-  border-color: #444 !important;
+  background-color: hsl(var(--muted)) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+}
+
+/* Preferences button — compact secondary action */
+#termly-code-snippet-support .t-preference-button,
+[class*="termly-styles-root"] .t-preference-button,
+.t-consentPrompt .t-preference-button {
+  background-color: transparent !important;
+  color: hsl(var(--muted-foreground)) !important;
+  border: 1px solid transparent !important;
+  text-decoration: underline !important;
+}
+
+#termly-code-snippet-support .t-preference-button:hover,
+.t-consentPrompt .t-preference-button:hover {
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Close button inside preferences modal */
+#termly-code-snippet-support .t-closeModal,
+[class*="termly-styles-root"] .t-closeModal {
+  background-color: transparent !important;
+  color: hsl(var(--foreground)) !important;
+  border-color: transparent !important;
+}
+
+#termly-code-snippet-support .t-closeModal::before,
+#termly-code-snippet-support .t-closeModal::after,
+[class*="termly-styles-root"] .t-closeModal::before,
+[class*="termly-styles-root"] .t-closeModal::after {
+  background-color: hsl(var(--foreground)) !important;
+}
+
+#termly-code-snippet-support .t-closeModal svg,
+[class*="termly-styles-root"] .t-closeModal svg {
+  color: hsl(var(--foreground)) !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
 }
 
 /* Checkboxes and toggles */
 #termly-code-snippet-support input[type="checkbox"],
-.termly-styles-root input[type="checkbox"],
+[class*="termly-styles-root"] input[type="checkbox"],
 .t-root input[type="checkbox"] {
-  accent-color: #E8002D !important;
+  accent-color: hsl(var(--wec-red)) !important;
 }
 
-/* Overlay/backdrop */
+/* Overlay / backdrop for preferences dialog */
+#termly-code-snippet-support dialog[class*="termly-styles-root"],
 #termly-code-snippet-support [class*="overlay"],
 #termly-code-snippet-support [class*="backdrop"],
-.termly-styles-root [class*="overlay"],
-.termly-styles-root [class*="backdrop"],
+[class*="termly-styles-root"][class*="overlay"],
+[class*="termly-styles-root"][class*="backdrop"],
 .t-root [class*="overlay"],
 .t-root [class*="backdrop"] {
-  background-color: rgba(0, 0, 0, 0.75) !important;
+  background-color: hsl(var(--background) / 0.75) !important;
 }
 
-/* Scrollable content areas */
+/* Scrollable content areas inside preferences modal & banner */
+#termly-code-snippet-support [class*="termly-styles-content"],
+#termly-code-snippet-support [class*="termly-styles-inner"],
 #termly-code-snippet-support [class*="scroll"],
-#termly-code-snippet-support [class*="content"],
-.termly-styles-root [class*="scroll"],
-.termly-styles-root [class*="content"],
+[class*="termly-styles-root"] [class*="termly-styles-content"],
+[class*="termly-styles-root"] [class*="termly-styles-inner"],
+[class*="termly-styles-root"] [class*="scroll"],
 .t-root [class*="content"] {
-  background-color: #111111 !important;
-  color: #f5f5f5 !important;
+  background-color: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
 }
 
-/* Category/section headers inside preferences */
+/* Category/section headers inside preferences modal */
 #termly-code-snippet-support [class*="category"],
 #termly-code-snippet-support [class*="header"],
-.termly-styles-root [class*="category"],
+[class*="termly-styles-root"] [class*="category"],
+[class*="termly-styles-root"] [class*="header"],
 .t-root [class*="category"] {
-  background-color: #1a1a1a !important;
-  color: #f5f5f5 !important;
-  border-color: #2a2a2a !important;
+  background-color: hsl(var(--muted)) !important;
+  color: hsl(var(--foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+/* Compact mobile Termly banner layout (< 768px) */
+@media (max-width: 767px) {
+  #termly-code-snippet-support .t-consentPrompt,
+  [class*="termly-styles-termly-banner"].t-consentPrompt,
+  .t-consentPrompt {
+    padding: 12px 16px !important;
+    max-height: 220px !important;
+    overflow-y: auto !important;
+  }
+
+  .t-consentPrompt [class*="termly-styles-main"],
+  .t-consentPrompt [class*="termly-styles-content"] {
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 6px !important;
+  }
+
+  .t-consentPrompt [class*="termly-styles-logo"] {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 0 6px 0 !important;
+    padding: 0 !important;
+  }
+
+  .t-consentPrompt [class*="termly-styles-logo"] a {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    font-weight: 600 !important;
+  }
+
+  .t-consentPrompt [class*="termly-styles-logoImage"] {
+    height: 14px !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+
+  .t-consentPrompt [class*="termly-styles-message"] {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    margin: 0 0 8px 0 !important;
+    padding: 0 !important;
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  .t-consentPrompt [class*="termly-styles-buttons"] {
+    position: static !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px 8px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  .t-consentPrompt .t-acceptAllButton,
+  .t-consentPrompt button[data-tid="banner-accept"] {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-radius: calc(var(--radius) - 4px) !important;
+  }
+
+  .t-consentPrompt .t-declineButton,
+  .t-consentPrompt button[data-tid="banner-decline"] {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-radius: calc(var(--radius) - 4px) !important;
+  }
+
+  .t-consentPrompt .t-preference-button {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+    min-height: 28px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+  }
 }
 
 /* Scrollbar — WEC Pitwall */
