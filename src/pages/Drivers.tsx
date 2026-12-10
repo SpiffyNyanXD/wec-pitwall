@@ -26,7 +26,7 @@ const Drivers = () => {
 
 
   const DriverCard = ({ driver, index }: { driver: typeof drivers2024[0]; index: number }) => {
-    const { data: profile } = useDriverProfile(driver.name);
+    const { data: profile } = useDriverProfile(driver.name, 'nationality_code, total_wec_starts');
 
     return (
       <motion.div
