@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { useLocation } from 'react-router-dom';
 export const BASE_URL = 'https://wec-pitwall.vercel.app';
 
 interface SEOHeadProps {
@@ -13,6 +14,12 @@ interface SEOHeadProps {
 
 const DEFAULT_DESCRIPTION = 'Track WEC standings, race schedules, teams and drivers for the FIA World Endurance Championship.';
 
+const normalizeCanonicalPath = (path: string): string => {
+  const trimmed = path.replace(/\/+$/, '');
+  if (!trimmed) return '';
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+};
+
 const SEOHead = ({
   title,
   description,
@@ -22,8 +29,10 @@ const SEOHead = ({
   canonical: propCanonical,
   noIndex = false
 }: SEOHeadProps) => {
+  const { pathname } = useLocation();
   const metaDescription = description || DEFAULT_DESCRIPTION;
-  const canonical = propCanonical || (url ? `${BASE_URL}${url}` : BASE_URL);
+  const resolvedPath = normalizeCanonicalPath(url || pathname);
+  const canonical = propCanonical || `${BASE_URL}${resolvedPath}`;
 
   return (
     <Helmet>
