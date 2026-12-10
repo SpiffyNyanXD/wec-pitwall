@@ -33,8 +33,9 @@ const SettingsPage = () => {
   const { user, profile, refreshProfile, signOut } = useAuth();
   const navigate = useNavigate();
   const { timezone, setTimezone } = useTimezone();
-  const [editUsername, setEditUsername] = useState('');
-  const [editDisplayName, setEditDisplayName] = useState('');
+  const [prevProfile, setPrevProfile] = useState(profile);
+  const [editUsername, setEditUsername] = useState(profile?.username ?? '');
+  const [editDisplayName, setEditDisplayName] = useState(profile?.display_name ?? '');
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'unchanged'>('idle');
   const [savingProfile, setSavingProfile] = useState(false);
   const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
@@ -46,18 +47,10 @@ const SettingsPage = () => {
     pushNotifications: false,
   });
   const [marketingConsent, setMarketingConsent] = useState<boolean>(profile?.marketing_emails ?? true);
-  const [loading, setLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      loadNotificationSettings();
-    } else {
-      setLoading(false);
-    }
-  }, [user]);
-
-  useEffect(() => {
+  if (profile !== prevProfile) {
+    setPrevProfile(profile);
     if (profile) {
       setEditUsername(profile.username ?? '');
       setEditDisplayName(profile.display_name ?? '');
@@ -65,7 +58,33 @@ const SettingsPage = () => {
         setMarketingConsent(profile.marketing_emails);
       }
     }
-  }, [profile]);
+  }
+
+  useEffect(() => {
+    if (!user || !supabase) return;
+
+    let cancelled = false;
+    const loadNotificationSettings = async () => {
+      const { data } = await supabase
+        .from('notification_subscriptions')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (!cancelled && data) {
+        setNotifications({
+          raceStartAlerts: data.race_start_alerts,
+          favoriteTeamAlerts: data.favorite_team_alerts,
+          pushNotifications: data.push_notifications,
+        });
+      }
+    };
+
+    loadNotificationSettings();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   const handleMarketingConsentChange = async (checked: boolean) => {
     setMarketingConsent(checked);
@@ -101,10 +120,23 @@ const SettingsPage = () => {
       return;
     }
 
+    if (!supabase || !user) {
+      setUsernameStatus('idle');
+      return;
+    }
+
     setUsernameStatus('checking');
     if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
-      const { data } = await supabase.rpc('is_username_available', { uname: cleaned });
+      if (!supabase || !user) {
+        setUsernameStatus('idle');
+        return;
+      }
+      const { data, error } = await supabase.rpc('is_username_available', { uname: cleaned });
+      if (error) {
+        setUsernameStatus('idle');
+        return;
+      }
       setUsernameStatus(data ? 'available' : 'taken');
     }, 500);
   };
@@ -130,35 +162,18 @@ const SettingsPage = () => {
       .eq('user_id', user?.id);
 
     if (profileError) {
-      toast.error('Failed to save profile');
+      if (profileError.code === '23505') {
+        setUsernameStatus('taken');
+        toast.error('That username is already taken. Please choose another.');
+      } else {
+        toast.error('Failed to save profile');
+      }
     } else {
       toast.success('Profile updated');
       await refreshProfile();
       setUsernameStatus('idle');
     }
     setSavingProfile(false);
-  };
-
-  const loadNotificationSettings = async () => {
-    if (!user || !supabase) {
-      setLoading(false);
-      return;
-    }
-
-    const { data } = await supabase
-      .from('notification_subscriptions')
-      .select('*')
-      .eq('user_id', user?.id)
-      .single();
-
-    if (data) {
-      setNotifications({
-        raceStartAlerts: data.race_start_alerts,
-        favoriteTeamAlerts: data.favorite_team_alerts,
-        pushNotifications: data.push_notifications,
-      });
-    }
-    setLoading(false);
   };
 
   const updateNotificationSetting = async (key: string, value: boolean) => {

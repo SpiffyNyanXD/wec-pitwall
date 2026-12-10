@@ -1,6 +1,6 @@
 import SEOHead from "@/components/SEOHead";
 import WecLogo from '@/components/WecLogo';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { z } from 'zod';
 import { useAuth } from '@/contexts/AuthContext';
@@ -10,6 +10,12 @@ import { Label } from '@/components/ui/label';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  AUTH_UNAVAILABLE_MESSAGE,
+  getLoginErrorMessage,
+  getPasswordResetOutcome,
+  getSignUpOutcome,
+} from '@/lib/authErrors';
 import { Mail, Lock, User, Loader2 } from 'lucide-react';
 
 const emailSchema = z.string().email('Please enter a valid email address');
@@ -17,13 +23,12 @@ const passwordSchema = z.string().min(6, 'Password must be at least 6 characters
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
+  const [email, setEmail] = useState(() => localStorage.getItem('wec_remembered_email') ?? '');
+  const [rememberMe, setRememberMe] = useState(() => Boolean(localStorage.getItem('wec_remembered_email')));
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
-  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
-  const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'invalid'>('idle');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { signIn, signUp, session, user, loading } = useAuth();
   const navigate = useNavigate();
@@ -44,15 +49,7 @@ const Auth = () => {
       return;
     }
 
-    // Debounced availability check
-    setUsernameStatus('checking');
-    if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
-    usernameCheckTimer.current = setTimeout(async () => {
-      const { data, error } = await supabase.rpc('is_username_available', { uname: cleaned });
-      if (!error) {
-        setUsernameStatus(data ? 'available' : 'taken');
-      }
-    }, 500);
+    setUsernameStatus('idle');
   };
 
   useEffect(() => {
@@ -77,22 +74,15 @@ const Auth = () => {
     return true;
   };
 
-  useEffect(() => {
-    const remembered = localStorage.getItem('wec_remembered_email');
-    if (remembered) {
-      setEmail(remembered);
-      setRememberMe(true);
-    }
-  }, []);
-
   const handleLoginSubmit = async () => {
+    if (!supabase) {
+      toast.error(AUTH_UNAVAILABLE_MESSAGE);
+      return;
+    }
+
     const { error } = await signIn(email, password);
     if (error) {
-      if (error.message.includes('Invalid login credentials')) {
-        toast.error('Invalid email or password');
-      } else {
-        toast.error(error.message);
-      }
+      toast.error(getLoginErrorMessage(error));
     } else {
       toast.success('Welcome back!');
       if (rememberMe) {
@@ -106,55 +96,59 @@ const Auth = () => {
   };
 
   const handleSignUpSubmit = async () => {
-    if (!username || username.length < 3) {
-      toast.error('Username must be at least 3 characters');
+    if (!supabase) {
+      toast.error(AUTH_UNAVAILABLE_MESSAGE);
       return;
     }
-    if (usernameStatus === 'taken') {
-      toast.error('That username is already taken');
+    if (!username || username.length < 3) {
+      toast.error('Username must be at least 3 characters');
       return;
     }
     if (usernameStatus === 'invalid') {
       toast.error('Username can only contain letters, numbers, and underscores');
       return;
     }
-    if (usernameStatus === 'checking') {
-      toast.error('Please wait while we check username availability');
+
+    const { error } = await signUp(email, password, displayName);
+    const outcome = getSignUpOutcome(error);
+    if (outcome.status === 'error') {
+      toast.error(outcome.message);
       return;
     }
 
-    const { error } = await signUp(email, password, displayName);
-    if (error) {
-      if (error.message.includes('already registered')) {
-        toast.error('This email is already registered. Try logging in instead.');
-      } else {
-        toast.error(error.message);
-      }
-    } else {
+    if (!error && session?.user?.id) {
       await supabase
         .from('profiles')
         .update({ username, display_name: displayName || null })
-        .eq('user_id', session?.user?.id || '');
-      toast.success('Account created! Please check your email to verify.');
-      const from = (location.state as { from?: string })?.from || '/';
-      navigate(from, { replace: true });
+        .eq('user_id', session.user.id);
     }
+    toast.success(outcome.message);
+    const from = (location.state as { from?: string })?.from || '/';
+    navigate(from, { replace: true });
   };
 
   const handleForgotPassword = async () => {
+    if (!supabase) {
+      toast.error(AUTH_UNAVAILABLE_MESSAGE);
+      return;
+    }
     if (!email.trim()) {
       toast.error('Please enter your email address first.');
       return;
     }
     setIsSubmitting(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    setIsSubmitting(false);
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success('Password reset email sent. Check your inbox.');
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      const outcome = getPasswordResetOutcome(error);
+      if (outcome.status === 'error') {
+        toast.error(outcome.message);
+      } else {
+        toast.success(outcome.message);
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -281,18 +275,9 @@ const Auth = () => {
                     autoCorrect="off"
                   />
                 </div>
-                {/* Availability indicator */}
-                {username.length >= 3 && (
-                  <p className={`text-xs mt-1 ${
-                    usernameStatus === 'available' ? 'text-green-500' :
-                    usernameStatus === 'taken' ? 'text-destructive' :
-                    usernameStatus === 'invalid' ? 'text-destructive' :
-                    'text-muted-foreground'
-                  }`}>
-                    {usernameStatus === 'available' && `✓ @${username} is available`}
-                    {usernameStatus === 'taken' && `✗ @${username} is already taken`}
-                    {usernameStatus === 'invalid' && '✗ Only letters, numbers, and underscores allowed'}
-                    {usernameStatus === 'checking' && 'Checking...'}
+                {username.length >= 3 && usernameStatus === 'invalid' && (
+                  <p className="text-xs mt-1 text-destructive">
+                    ✗ Only letters, numbers, and underscores allowed
                   </p>
                 )}
                 <p className="text-xs text-muted-foreground">3–20 characters. Letters, numbers, underscores only.</p>
