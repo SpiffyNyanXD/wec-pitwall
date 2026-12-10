@@ -9,24 +9,6 @@ import ErrorFallback from "./components/ErrorFallback";
 injectSpeedInsights();
 inject();
 
-class BootErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean, error: Error | null }> {
-  constructor(props: { children: React.ReactNode }) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
-
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return React.createElement(ErrorFallback, { error: this.state.error });
-    }
-    return this.props.children;
-  }
-}
-
 async function bootstrap() {
   try {
     await import("./instrument");
@@ -51,11 +33,9 @@ async function bootstrap() {
         React.createElement(QueryClientProvider, { client: queryClient },
           React.createElement(HelmetProvider, null,
             React.createElement(Sentry.ErrorBoundary, {
-              fallback: ({ error }) => React.createElement(ErrorFallback, { error })
+              fallback: ({ error }) => React.createElement(ErrorFallback, { error: error instanceof Error ? error : null })
             },
-              React.createElement(BootErrorBoundary, null,
-                React.createElement(App, null)
-              )
+              React.createElement(App, null)
             )
           )
         )
