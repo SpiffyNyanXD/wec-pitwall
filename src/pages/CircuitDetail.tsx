@@ -1,9 +1,9 @@
 import { useParams, Link } from 'react-router-dom';
 import NotFound from './NotFound';
 import { motion } from 'framer-motion';
-import { useEffect } from 'react';
 import { MapPin, Route, Timer, Calendar, Info, History } from 'lucide-react';
 import Header from '@/components/Header';
+import SEOHead from '@/components/SEOHead';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { useQuery } from '@tanstack/react-query';
@@ -41,12 +41,6 @@ const CircuitDetail = () => {
   const { id } = useParams<{ id: string }>();
   const circuit = circuits.find(c => c.id === id);
 
-  useEffect(() => {
-    if (circuit) {
-      document.title = `${circuit.name} | Circuits | WEC Pitwall`;
-    }
-  }, [circuit]);
-
   const { data: race } = useQuery({
     queryKey: ['circuit-race', circuit?.id],
     queryFn: async () => {
@@ -81,6 +75,11 @@ const CircuitDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title={`${circuit.name} | Circuits | WEC Pitwall`}
+        description={circuit.description || `${circuit.name} (${circuit.location}, ${circuit.country}) — FIA WEC circuit guide, track length, lap records, and race history on WEC Pitwall.`}
+        url={`/circuit/${circuit.id}`}
+      />
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
         <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-[100px]" />

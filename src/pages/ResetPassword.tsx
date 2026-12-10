@@ -17,6 +17,7 @@ export default function ResetPassword() {
   // Supabase sends the user back with a session in the URL hash.
   // The Supabase client picks this up automatically on mount.
   useEffect(() => {
+    if (!supabase) return;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
         // User is authenticated via the reset link — they can now set a new password.
@@ -26,6 +27,10 @@ export default function ResetPassword() {
   }, []);
 
   const handleReset = async () => {
+    if (!supabase) {
+      setError('Authentication is currently unavailable.');
+      return;
+    }
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
       return;
@@ -50,6 +55,7 @@ export default function ResetPassword() {
       <SEOHead
         title="Reset Password — WEC Pitwall"
         description="Set a new password for your WEC Pitwall account."
+        url="/reset-password"
         noIndex={true}
       />
       <Header />

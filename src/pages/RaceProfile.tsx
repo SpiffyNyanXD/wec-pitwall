@@ -1,12 +1,13 @@
 import { useParams } from 'react-router-dom';
 import NotFound from './NotFound';
 import { motion } from 'framer-motion';
-import { useEffect } from 'react';
 import { MapPin, Calendar, Clock, Trophy, Flag, Route, Timer, History } from 'lucide-react';
 import Header from '@/components/Header';
+import SEOHead from '@/components/SEOHead';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { RaceBadge } from '@/components/RaceBadge';
+import { computeAllRaceStatuses } from '@/utils/raceStatus';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { races2024, races2025, races2026, raceResults } from '@/data/wecData';
 import { useTimezone } from '@/hooks/useTimezone';
@@ -37,15 +38,16 @@ const RaceProfile = () => {
   const race = allRaces.find(r => r.id === id);
   const raceResult = raceResults.find(r => r.raceId === id);
 
-  useEffect(() => {
-    if (race) {
-      document.title = `${race.name} | Races | WEC Pitwall`;
-    }
-  }, [race]);
-
   if (!race) {
     return <NotFound />;
   }
+
+  const raceStatus = computeAllRaceStatuses(allRaces.map(r => ({
+    id: r.id,
+    scheduled_date: r.date,
+    duration_hours: r.duration_hours || 6,
+    status: r.status === 'postponed' ? 'cancelled' : r.status === 'completed' ? 'completed' : 'scheduled',
+  }))).get(race.id);
 
   const formatDate = (dateString: string, endDate?: string) => {
     const start = new Date(dateString);
@@ -245,6 +247,11 @@ const RaceProfile = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title={`${race.name} | Races | WEC Pitwall`}
+        description={`${race.name} (${race.season} FIA WEC) at ${race.circuit}, ${race.country}. View race schedule, circuit details, lap records, and results on WEC Pitwall.`}
+        url={`/race/${race.id}`}
+      />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
