@@ -29,58 +29,141 @@ import {
 } from "@/components/ui/alert-dialog";
 
 
-const SettingsPage = () => {
-  const { user, profile, refreshProfile, signOut } = useAuth();
-  const navigate = useNavigate();
-  const { timezone, setTimezone } = useTimezone();
-  const [editUsername, setEditUsername] = useState('');
-  const [editDisplayName, setEditDisplayName] = useState('');
-  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'unchanged'>('idle');
-  const [savingProfile, setSavingProfile] = useState(false);
-  const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
-  const { timeFormat, setTimeFormat } = useTimeFormat();
-  const { theme, setTheme } = useTheme();
+const getProfileFieldDefaults = (profile: ReturnType<typeof useAuth>['profile']) => ({
+  username: profile?.username ?? '',
+  displayName: profile?.display_name ?? '',
+  marketingConsent: profile?.marketing_emails ?? true,
+});
+
+const useNotificationSettings = (user: ReturnType<typeof useAuth>['user']) => {
   const [notifications, setNotifications] = useState({
     raceStartAlerts: true,
     favoriteTeamAlerts: true,
     pushNotifications: false,
   });
-  const [marketingConsent, setMarketingConsent] = useState<boolean>(profile?.marketing_emails ?? true);
-  const [loading, setLoading] = useState(true);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [loading, setLoading] = useState(Boolean(user && supabase));
+  const [prevUser, setPrevUser] = useState(user);
+
+  if (user !== prevUser) {
+    setPrevUser(user);
+    setLoading(Boolean(user && supabase));
+  }
 
   useEffect(() => {
-    if (user) {
-      loadNotificationSettings();
-    } else {
-      setLoading(false);
-    }
+    if (!user || !supabase) return;
+    let cancelled = false;
+
+    const loadNotificationSettings = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('notification_subscriptions')
+          .select('*')
+          .eq('user_id', user.id)
+          .single();
+
+        if (error && error.code !== 'PGRST116') {
+          console.error('Failed to load notification settings:', error);
+          toast.error('Failed to load notification settings');
+        } else if (data && !cancelled) {
+          setNotifications({
+            raceStartAlerts: data.race_start_alerts,
+            favoriteTeamAlerts: data.favorite_team_alerts,
+            pushNotifications: data.push_notifications,
+          });
+        }
+      } catch (err) {
+        console.error('Failed to load notification settings:', err);
+        toast.error('Failed to load notification settings');
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadNotificationSettings();
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
-  useEffect(() => {
+  return { notifications, setNotifications, loading };
+};
+
+const useSyncedProfileFields = (profile: ReturnType<typeof useAuth>['profile']) => {
+  const initialFields = getProfileFieldDefaults(profile);
+  const [editUsername, setEditUsername] = useState(initialFields.username);
+  const [editDisplayName, setEditDisplayName] = useState(initialFields.displayName);
+  const [marketingConsent, setMarketingConsent] = useState<boolean>(initialFields.marketingConsent);
+  const [prevProfile, setPrevProfile] = useState(profile);
+
+  if (profile !== prevProfile) {
+    setPrevProfile(profile);
     if (profile) {
-      setEditUsername(profile.username ?? '');
-      setEditDisplayName(profile.display_name ?? '');
+      const nextFields = getProfileFieldDefaults(profile);
+      setEditUsername(nextFields.username);
+      setEditDisplayName(nextFields.displayName);
       if (profile.marketing_emails !== undefined) {
         setMarketingConsent(profile.marketing_emails);
       }
     }
-  }, [profile]);
+  }
+
+  return {
+    editUsername,
+    setEditUsername,
+    editDisplayName,
+    setEditDisplayName,
+    marketingConsent,
+    setMarketingConsent,
+  };
+};
+
+const SettingsPage = () => {
+  const { user, profile, refreshProfile, signOut } = useAuth();
+  const navigate = useNavigate();
+  const { timezone, setTimezone } = useTimezone();
+  const {
+    editUsername,
+    setEditUsername,
+    editDisplayName,
+    setEditDisplayName,
+    marketingConsent,
+    setMarketingConsent,
+  } = useSyncedProfileFields(profile);
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'unchanged'>('idle');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
+  const { timeFormat, setTimeFormat } = useTimeFormat();
+  const { theme, setTheme } = useTheme();
+  const { notifications, setNotifications } = useNotificationSettings(user);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleMarketingConsentChange = async (checked: boolean) => {
     setMarketingConsent(checked);
     if (!user) return;
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .update({ marketing_emails: checked })
-      .eq('user_id', user?.id);
-    if (error) {
-      console.error('Failed to update marketing consent:', error);
+    if (!supabase) {
+      setMarketingConsent(!checked);
+      toast.error('Supabase is not configured');
+      return;
+    }
+    try {
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ marketing_emails: checked })
+        .eq('user_id', user.id);
+      if (profileError) {
+        console.error('Failed to update marketing consent:', profileError);
+        setMarketingConsent(!checked); // revert on error
+        toast.error('Failed to update privacy preferences');
+      } else {
+        toast.success('Privacy preferences updated');
+        await refreshProfile();
+      }
+    } catch (err) {
+      console.error('Failed to update marketing consent:', err);
       setMarketingConsent(!checked); // revert on error
       toast.error('Failed to update privacy preferences');
-    } else {
-      toast.success('Privacy preferences updated');
-      await refreshProfile();
     }
   };
 
@@ -101,11 +184,31 @@ const SettingsPage = () => {
       return;
     }
 
+    if (!supabase) {
+      if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
+      setUsernameStatus('idle');
+      return;
+    }
+
     setUsernameStatus('checking');
     if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
-      const { data } = await supabase.rpc('is_username_available', { uname: cleaned });
-      setUsernameStatus(data ? 'available' : 'taken');
+      if (!supabase) {
+        setUsernameStatus('idle');
+        return;
+      }
+      try {
+        const { data, error } = await supabase.rpc('is_username_available', { uname: cleaned });
+        if (error) {
+          console.error('Failed to check username availability:', error);
+          setUsernameStatus('idle');
+          return;
+        }
+        setUsernameStatus(data ? 'available' : 'taken');
+      } catch (err) {
+        console.error('Failed to check username availability:', err);
+        setUsernameStatus('idle');
+      }
     }, 500);
   };
 
@@ -137,28 +240,6 @@ const SettingsPage = () => {
       setUsernameStatus('idle');
     }
     setSavingProfile(false);
-  };
-
-  const loadNotificationSettings = async () => {
-    if (!user || !supabase) {
-      setLoading(false);
-      return;
-    }
-
-    const { data } = await supabase
-      .from('notification_subscriptions')
-      .select('*')
-      .eq('user_id', user?.id)
-      .single();
-
-    if (data) {
-      setNotifications({
-        raceStartAlerts: data.race_start_alerts,
-        favoriteTeamAlerts: data.favorite_team_alerts,
-        pushNotifications: data.push_notifications,
-      });
-    }
-    setLoading(false);
   };
 
   const updateNotificationSetting = async (key: string, value: boolean) => {
