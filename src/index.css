@@ -481,7 +481,7 @@
     display: flex !important;
     align-items: center !important;
     gap: 8px !important;
-    margin: 0 0 6px 0 !important;
+    margin: 0 0 6px !important;
     padding: 0 !important;
   }
 
@@ -500,7 +500,7 @@
   .t-consentPrompt [class*="termly-styles-message"] {
     font-size: 11px !important;
     line-height: 1.35 !important;
-    margin: 0 0 8px 0 !important;
+    margin: 0 0 8px !important;
     padding: 0 !important;
     color: hsl(var(--muted-foreground)) !important;
   }
