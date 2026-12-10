@@ -1,5 +1,11 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
 import { posthog } from '@/lib/posthog';
+import * as Sentry from "@sentry/react";
+import {
+  markRouteNavigationStart,
+  recordAppRouteReady,
+  resolveRoutePattern,
+} from "@/lib/telemetry";
 import { Toaster } from "@/components/ui/toaster";
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -71,6 +77,38 @@ const PageLoader = () => (
 );
 
 
+const SentryRoutes = Sentry.withSentryReactRouterV7Routing(Routes);
+
+const INNER_SUSPENSE_ROUTES = new Set([
+  "/notifications",
+  "/privacy",
+  "/cookie-policy",
+  "/compare",
+  "/reset-password",
+  "/data-request",
+  "/terms",
+]);
+
+const RouteTelemetry = () => {
+  const location = useLocation();
+  const route = resolveRoutePattern(location.pathname);
+
+  markRouteNavigationStart(location.pathname);
+
+  return <SpeedInsights route={route} />;
+};
+
+const RouteReadyReporter = () => {
+  const location = useLocation();
+  const route = resolveRoutePattern(location.pathname);
+
+  useEffect(() => {
+    recordAppRouteReady(route);
+  }, [location.pathname, route]);
+
+  return null;
+};
+
 const PageTracker = () => {
   const location = useLocation();
   useEffect(() => {
@@ -81,7 +119,13 @@ const PageTracker = () => {
 
 const RouteWrapper = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
-  return <div key={location.pathname}>{children}</div>;
+  const hasInnerSuspense = INNER_SUSPENSE_ROUTES.has(location.pathname);
+  return (
+    <div key={location.pathname}>
+      {children}
+      {!hasInnerSuspense && <RouteReadyReporter />}
+    </div>
+  );
 };
 
 const App = () => (
@@ -94,9 +138,10 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <RouteTelemetry />
           <Suspense fallback={<PageLoader />}>
             <PageTracker />
-            <RouteWrapper><Routes>
+            <RouteWrapper><SentryRoutes>
                 <Route path="/" element={<Index />} />
                 <Route path="/auth" element={<Auth />} />
               <Route path="/drivers" element={<Drivers />} />
@@ -125,49 +170,54 @@ const App = () => (
               <Route path="/notifications" element={
                 <Suspense fallback={<><Header /><PageLoader /></>}>
                   <Notifications />
+                  <RouteReadyReporter />
                 </Suspense>
               } />
               <Route path="/privacy" element={
                 <Suspense fallback={<><Header /></>}>
                   <PrivacyPolicy />
+                  <RouteReadyReporter />
                 </Suspense>
               } />
               <Route path="/cookie-policy" element={
                 <Suspense fallback={<><Header /></>}>
                   <CookiePolicy />
+                  <RouteReadyReporter />
                 </Suspense>
               } />
               <Route path="/compare" element={
                 <Suspense fallback={<><Header /><PageLoader /></>}>
                   <DriverComparison />
+                  <RouteReadyReporter />
                 </Suspense>
               } />
               <Route path="/reset-password" element={
                 <Suspense fallback={<div />}>
                   <ResetPassword />
+                  <RouteReadyReporter />
                 </Suspense>
               } />
               <Route path="/data-request" element={
                 <Suspense fallback={<><Header /><PageLoader /></>}>
                   <Dsar />
+                  <RouteReadyReporter />
                 </Suspense>
               } />
               <Route path="/terms" element={
                 <Suspense fallback={<><Header /><PageLoader /></>}>
                   <Terms />
+                  <RouteReadyReporter />
                 </Suspense>
               } />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
-              </Routes></RouteWrapper>
+              </SentryRoutes></RouteWrapper>
           </Suspense>
         </BrowserRouter>
         </TooltipProvider>
         </SeasonProvider>
       </AuthProvider>
     </ThemeProvider>
-
-    <SpeedInsights />
     </>
 
 );

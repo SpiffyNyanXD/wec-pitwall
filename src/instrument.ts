@@ -1,25 +1,56 @@
+import { useEffect } from "react";
 import * as Sentry from "@sentry/react";
+import {
+  createRoutesFromChildren,
+  matchRoutes,
+  useLocation,
+  useNavigationType,
+} from "react-router-dom";
+import {
+  applyTelemetryScopeTags,
+  applyTelemetryTransactionContext,
+  getTracesSampleRate,
+  startAppLcpObserver,
+} from "@/lib/telemetry";
 
-Sentry.init({
-  dsn: import.meta.env.VITE_SENTRY_DSN,
-  environment: import.meta.env.MODE,
+startAppLcpObserver();
 
-  sendDefaultPii: false,
-  enableLogs: true,
+const sentryDsn = import.meta.env.VITE_SENTRY_DSN?.trim();
 
-  integrations: [
-    Sentry.browserTracingIntegration(),
-    Sentry.replayIntegration({
-      maskAllText: true,
-      blockAllMedia: true,
-    }),
-  ],
+if (sentryDsn) {
+  Sentry.init({
+    dsn: sentryDsn,
+    environment: import.meta.env.MODE,
 
-  // Tracing
-  tracesSampleRate: 1.0,
-  tracePropagationTargets: ["localhost", /^https:\/\/wec-pitwall\.vercel\.app/],
+    sendDefaultPii: false,
+    enableLogs: true,
 
-  // Session Replay
-  replaysSessionSampleRate: 0.1,
-  replaysOnErrorSampleRate: 1.0,
-});
+    integrations: [
+      Sentry.reactRouterV7BrowserTracingIntegration({
+        useEffect,
+        useLocation,
+        useNavigationType,
+        createRoutesFromChildren,
+        matchRoutes,
+      }),
+      Sentry.replayIntegration({
+        maskAllText: true,
+        blockAllMedia: true,
+      }),
+    ],
+
+    // Tracing
+    tracesSampleRate: getTracesSampleRate(import.meta.env.MODE),
+    tracePropagationTargets: ["localhost", /^https:\/\/wec-pitwall\.vercel\.app/],
+
+    // Session Replay
+    replaysSessionSampleRate: 0.1,
+    replaysOnErrorSampleRate: 1.0,
+
+    beforeSendTransaction(event) {
+      return applyTelemetryTransactionContext(event);
+    },
+  });
+
+  applyTelemetryScopeTags();
+}
