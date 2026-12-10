@@ -3,10 +3,12 @@ import { useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Trophy, Medal, Calendar, MapPin, Users, Star } from 'lucide-react';
 import Header from '@/components/Header';
+import NotFound from './NotFound';
 import { AuthGate } from '@/components/AuthGate';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { getDriverById, getTeamById } from '@/data/wecData';
+import { useDriverProfile } from '@/hooks/useDriverProfile';
 import { getFlagEmoji } from '@/lib/flagUtils';
 
 
