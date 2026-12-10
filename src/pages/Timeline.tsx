@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SeasonFilterGroup } from '@/components/SeasonFilterGroup';
 import { raceResults, races2024, races2025 } from '@/data/wecData';
 import { Badge } from '@/components/ui/badge';
 
@@ -142,15 +142,14 @@ const Timeline = () => {
               <span className="text-gradient">Season Timeline</span>
             </h1>
 
-            <Tabs
-              value={selectedSeason.toString()}
-              onValueChange={(val) => setSelectedSeason(parseInt(val) as SeasonYear)}
-            >
-              <TabsList className="grid w-full max-w-[200px] grid-cols-2">
-                <TabsTrigger value="2025" className="text-sm md:text-base">2025</TabsTrigger>
-                <TabsTrigger value="2024" className="text-sm md:text-base">2024</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <SeasonFilterGroup
+              value={selectedSeason === 2025 ? '2025' : '2024'}
+              onValueChange={(val) => setSelectedSeason(val === '2024' ? 2024 : 2025)}
+              options={['2025', '2024'] as const}
+              ariaLabel="Select season"
+              className="grid w-full max-w-[200px] grid-cols-2"
+              itemClassName="text-sm md:text-base"
+            />
           </div>
         </motion.div>
 

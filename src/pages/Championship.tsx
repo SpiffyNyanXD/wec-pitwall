@@ -1,7 +1,7 @@
 import SEOHead from "@/components/SEOHead";
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SeasonFilterGroup } from '@/components/SeasonFilterGroup';
 import { AuthGate } from "@/components/AuthGate";
 import Header from '@/components/Header';
 import ManufacturerProgressionChart from '@/components/charts/ManufacturerProgressionChart';
@@ -185,13 +185,13 @@ export default function Championship() {
               <p className="text-muted-foreground">Round-by-round point progression</p>
             </div>
 
-            <Tabs value={season} onValueChange={(v) => setSeason(v as '2026' | '2025' | '2024')} className="w-[300px]">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="2026">2026</TabsTrigger>
-                <TabsTrigger value="2025">2025</TabsTrigger>
-                <TabsTrigger value="2024">2024</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <SeasonFilterGroup
+              value={season}
+              onValueChange={setSeason}
+              options={['2026', '2025', '2024'] as const}
+              ariaLabel="Select season"
+              className="grid w-[300px] grid-cols-3"
+            />
           </div>
 
           <div className="grid gap-8">
