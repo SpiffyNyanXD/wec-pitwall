@@ -193,7 +193,7 @@ const DriverProfile = () => {
 
       <Header />
 
-      <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
+      <main id="main-content" tabIndex={-1} className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
         <AuthGate featureName="Driver Profiles">
 
 

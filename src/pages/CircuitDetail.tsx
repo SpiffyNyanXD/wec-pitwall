@@ -88,14 +88,14 @@ const CircuitDetail = () => {
 
       <Header />
 
-      <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
+      <main id="main-content" tabIndex={-1} className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           className="mb-6"
         >
           <nav className="text-sm text-zinc-400 mb-2">
-            <Link to="/circuits" className="hover:text-primary transition-colors">Circuits</Link>
+            <Link to="/circuits" className="rounded-sm hover:text-primary transition-colors">Circuits</Link>
             {' › '}
             <span className="text-white">{circuit.shortName || circuit.name}</span>
           </nav>
