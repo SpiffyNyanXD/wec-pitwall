@@ -6,7 +6,7 @@ import { Trophy, Flag, Users, MapPin, Search, X } from 'lucide-react';
 import Header from '@/components/Header';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useTeamProfile } from '@/hooks/useTeamProfile';
+import { useTeamProfileSummaries, type TeamProfileSummary } from '@/hooks/useTeamProfile';
 
 import { teams2025 } from '@/data/wecData';
 
@@ -22,10 +22,10 @@ const getClassBadge = (carClass: string) => {
 interface TeamCardProps {
   team: typeof teams2025[0];
   index: number;
+  profile?: TeamProfileSummary;
 }
 
-const TeamCard = ({ team, index }: TeamCardProps) => {
-  const { data: profile } = useTeamProfile(team.name);
+const TeamCard = ({ team, index, profile }: TeamCardProps) => {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -93,6 +93,12 @@ const TeamCard = ({ team, index }: TeamCardProps) => {
 const Teams = () => {
   const [activeFilter, setActiveFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const teamNames = useMemo(
+    () => Array.from(new Set(teams2025.map((team) => team.name))),
+    []
+  );
+  const { data: teamProfiles } = useTeamProfileSummaries(teamNames);
 
   // Use 2025 data to match active season
   const filteredTeams = useMemo(() => {
@@ -190,7 +196,12 @@ const Teams = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredHypercars.map((team, index) => (
-                <TeamCard key={`${team.id}-${index}`} team={team} index={index} />
+                <TeamCard
+                  key={`${team.id}-${index}`}
+                  team={team}
+                  index={index}
+                  profile={teamProfiles?.get(team.name)}
+                />
               ))}
               {filteredHypercars.length === 0 && (
                 <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
@@ -203,7 +214,12 @@ const Teams = () => {
           <TabsContent value="LMP2">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {lmp2.map((team, index) => (
-                <TeamCard key={`${team.id}-${index}`} team={team} index={index} />
+                <TeamCard
+                  key={`${team.id}-${index}`}
+                  team={team}
+                  index={index}
+                  profile={teamProfiles?.get(team.name)}
+                />
               ))}
               {lmp2.length === 0 && (
                 <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
@@ -216,7 +232,12 @@ const Teams = () => {
           <TabsContent value="LMGT3">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {lmgt3.map((team, index) => (
-                <TeamCard key={`${team.id}-${index}`} team={team} index={index} />
+                <TeamCard
+                  key={`${team.id}-${index}`}
+                  team={team}
+                  index={index}
+                  profile={teamProfiles?.get(team.name)}
+                />
               ))}
               {lmgt3.length === 0 && (
                 <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
