@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import { buildSportsEventSchema } from '@/lib/structuredData';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -6,7 +7,7 @@ import { Calendar, Clock, Trophy, MapPin, Flag, ChevronRight } from 'lucide-reac
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BackButton from '@/components/BackButton';
-import { races } from '@/data/wecData';
+import { races2026 } from '@/data/wecData';
 import { useTimezone, CIRCUIT_TIMEZONES } from '@/hooks/useTimezone';
 
 interface TimeLeft {
@@ -59,7 +60,10 @@ const LeMans = () => {
   const [hasUpcomingRace, setHasUpcomingRace] = useState(true);
   const { convertTime, timezone } = useTimezone();
 
-  const nextRace = races.find(r => r.id === '2026-3'); // 2026 Le Mans
+  const nextRace = races2026.find(r => r.id === '2026-4'); // 2026 Le Mans
+  const leMansJsonLd = nextRace
+    ? buildSportsEventSchema(nextRace, { url: '/le-mans' })
+    : undefined;
 
   useEffect(() => {
     if (!nextRace) {
@@ -117,6 +121,7 @@ const LeMans = () => {
         title="24 Hours of Le Mans"
         description="Everything about the 24 Hours of Le Mans — the most iconic endurance race in the world."
         url="/le-mans"
+        jsonLd={leMansJsonLd}
       />
       {/* Background effects with Gold */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">

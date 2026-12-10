@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import { buildStandingsTableSchema } from '@/lib/structuredData';
 import { useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Users, User, Factory, Info, Crown, Medal, Award, Calendar } from 'lucide-react';
@@ -684,6 +685,17 @@ const Standings = () => {
     </div>
   );
 
+  const standingsJsonLd = useMemo(
+    () =>
+      buildStandingsTableSchema({
+        name: `${selectedSeason} FIA WEC Championship Standings`,
+        about: `${selectedSeason} FIA World Endurance Championship standings for Hypercar drivers, manufacturers, and LMGT3`,
+        description: `${selectedSeason} FIA WEC Championship standings — Hypercar drivers, manufacturers and LMGT3 after each round.`,
+        url: '/standings',
+      }),
+    [selectedSeason]
+  );
+
   return (
     <div className="min-h-screen bg-background">
 
@@ -692,6 +704,7 @@ const Standings = () => {
         title="Championship Standings 2026 | WEC Pitwall"
         description="2026 FIA WEC Championship standings — Hypercar drivers, manufacturers and LMGT3 after each round."
         url="/standings"
+        jsonLd={standingsJsonLd}
       />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">

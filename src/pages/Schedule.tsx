@@ -8,7 +8,7 @@ import { computeAllRaceStatuses } from '@/utils/raceStatus';
 import { RaceBadge } from '@/components/RaceBadge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { races2024, races2025, races2026 } from '@/data/wecData';
-import { JsonLd } from "@/components/seo/JsonLd";
+import { buildRaceScheduleSchema } from '@/lib/structuredData';
 import { AuthGate } from "@/components/AuthGate";
 import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
 import { RaceCardSkeleton } from '@/components/PageSkeleton';
@@ -30,6 +30,22 @@ const Schedule = () => {
       return (a.round ?? 0) - (b.round ?? 0);
     });
   }, [dbRaces2026]);
+
+  const scheduleJsonLd = useMemo(
+    () =>
+      buildRaceScheduleSchema(
+        mappedRaces2026.map((race) => ({
+          id: race.id,
+          name: race.name,
+          date: race.date,
+          endDate: 'endDate' in race ? (race.endDate as string | undefined) : undefined,
+          circuit: race.circuit,
+          country: 'country' in race ? (race.country as string | undefined) : undefined,
+          status: race.status as string | undefined,
+        }))
+      ),
+    [mappedRaces2026]
+  );
 
   const allRaces = useMemo(() => [...mappedRaces2026, ...races2025, ...races2024], [mappedRaces2026]);
   const raceStatuses = React.useMemo(() => computeAllRaceStatuses(
@@ -143,39 +159,11 @@ const Schedule = () => {
 
   return (
     <div className="min-h-screen bg-background">
-
-
-
-      <JsonLd data={{
-        "@context": "https://schema.org",
-        "@type": "SportsEvent",
-        "name": "24 Hours of Le Mans 2026",
-        "startDate": "2026-06-13",
-        "endDate": "2026-06-14",
-        "location": {
-          "@type": "Place",
-          "name": "Circuit de la Sarthe",
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Le Mans",
-            "addressCountry": "FR"
-          }
-        },
-        "sport": "Endurance Racing",
-        "organizer": {
-          "@type": "Organization",
-          "name": "Automobile Club de l'Ouest",
-          "url": "https://www.24h-lemans.com"
-        },
-        "url": "https://wec-pitwall.vercel.app/schedule",
-        "eventStatus": "https://schema.org/EventScheduled",
-        "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode"
-      }} />
-
       <SEOHead
         title="2026 WEC Race Schedule | WEC Pitwall"
         description="Full 2026 FIA World Endurance Championship calendar. Dates, circuits and results for all 8 rounds including the 24 Hours of Le Mans."
         url="/schedule"
+        jsonLd={scheduleJsonLd}
       />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">

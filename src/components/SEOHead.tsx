@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import type { JsonLdObject } from '@/lib/structuredData';
 export const BASE_URL = 'https://wec-pitwall.vercel.app';
 
 interface SEOHeadProps {
@@ -9,6 +10,7 @@ interface SEOHeadProps {
   ogDescription?: string;
   canonical?: string;
   noIndex?: boolean;
+  jsonLd?: JsonLdObject | JsonLdObject[];
 }
 
 const DEFAULT_DESCRIPTION = 'Track WEC standings, race schedules, teams and drivers for the FIA World Endurance Championship.';
@@ -20,10 +22,12 @@ const SEOHead = ({
   ogTitle,
   ogDescription,
   canonical: propCanonical,
-  noIndex = false
+  noIndex = false,
+  jsonLd,
 }: SEOHeadProps) => {
   const metaDescription = description || DEFAULT_DESCRIPTION;
   const canonical = propCanonical || (url ? `${BASE_URL}${url}` : BASE_URL);
+  const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
   return (
     <Helmet>
@@ -34,6 +38,11 @@ const SEOHead = ({
       <meta property="og:title" content={ogTitle || title} />
       <meta property="og:description" content={ogDescription || metaDescription} />
       <meta property="og:url" content={canonical} />
+      {jsonLdItems.map((schema, index) => (
+        <script key={index} type="application/ld+json">
+          {JSON.stringify(schema).replace(/</g, '\\u003c')}
+        </script>
+      ))}
     </Helmet>
   );
 };

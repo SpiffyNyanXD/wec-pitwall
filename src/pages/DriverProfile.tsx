@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import { buildDriverSchema } from '@/lib/structuredData';
 import { useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Trophy, Medal, Calendar, MapPin, Users, Star } from 'lucide-react';
@@ -176,7 +177,16 @@ const DriverProfile = () => {
     return <NotFound />;
   }
 
-
+  const driverJsonLd = buildDriverSchema({
+    id: driver.id,
+    name: driver.name,
+    nationality: driver.nationality,
+    dateOfBirth: (typeof profile?.date_of_birth === 'string' ? profile.date_of_birth : undefined) || driver.dateOfBirth,
+    team: team?.name || driver.team,
+    teamId: team?.id || driver.teamId,
+    description: (typeof profile?.bio === 'string' ? profile.bio : undefined) || driver.biography,
+    url: `/drivers/${driver.id}`,
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -184,6 +194,7 @@ const DriverProfile = () => {
         title={`${driver.name} — WEC Pitwall`}
         description={`WEC career profile for ${driver.name}. ${profile?.bio?.slice(0, 120) ?? ''}`}
         url={`/drivers/${driver.id}`}
+        jsonLd={driverJsonLd}
       />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">

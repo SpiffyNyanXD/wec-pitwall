@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import { buildManufacturersListSchema } from '@/lib/structuredData';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Calendar, Car, Shield, Milestone, Flag } from 'lucide-react';
@@ -47,6 +48,13 @@ const Manufacturers = () => {
     return acc;
   }, {} as Record<string, typeof hypercars2026>);
 
+  const manufacturersJsonLd = buildManufacturersListSchema(
+    Object.entries(carsByManufacturer).map(([name, cars]) => ({
+      name,
+      country: cars[0]?.country,
+    }))
+  );
+
   return (
     <div className="min-h-screen pb-20 bg-background">
 
@@ -54,6 +62,7 @@ const Manufacturers = () => {
         title="WEC Manufacturers Championship 2026 | WEC Pitwall"
         description="2026 FIA WEC Manufacturers Championship — Toyota, Ferrari, BMW, Alpine, Aston Martin, Cadillac, Peugeot, Genesis."
         url="/manufacturers"
+        jsonLd={manufacturersJsonLd}
       />
       <Header />
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">

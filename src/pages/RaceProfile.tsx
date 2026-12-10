@@ -1,7 +1,8 @@
 import { useParams } from 'react-router-dom';
 import NotFound from './NotFound';
 import { motion } from 'framer-motion';
-import { useEffect } from 'react';
+import SEOHead from '@/components/SEOHead';
+import { buildSportsEventSchema } from '@/lib/structuredData';
 import { MapPin, Calendar, Clock, Trophy, Flag, Route, Timer, History } from 'lucide-react';
 import Header from '@/components/Header';
 import BackButton from '@/components/BackButton';
@@ -37,15 +38,11 @@ const RaceProfile = () => {
   const race = allRaces.find(r => r.id === id);
   const raceResult = raceResults.find(r => r.raceId === id);
 
-  useEffect(() => {
-    if (race) {
-      document.title = `${race.name} | Races | WEC Pitwall`;
-    }
-  }, [race]);
-
   if (!race) {
     return <NotFound />;
   }
+
+  const raceJsonLd = buildSportsEventSchema(race);
 
   const formatDate = (dateString: string, endDate?: string) => {
     const start = new Date(dateString);
@@ -245,6 +242,12 @@ const RaceProfile = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title={`${race.name} | Races | WEC Pitwall`}
+        description={`${race.name} at ${race.circuit}, ${race.country} — ${race.duration} FIA World Endurance Championship race schedule, circuit guide and results.`}
+        url={`/race/${race.id}`}
+        jsonLd={raceJsonLd}
+      />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
