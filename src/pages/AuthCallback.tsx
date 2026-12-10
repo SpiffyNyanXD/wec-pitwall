@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'react-toastify';
 import { Loader2 } from 'lucide-react';
+import SEOHead from '@/components/SEOHead';
 
 const AuthCallback = () => {
   const navigate = useNavigate();
@@ -47,6 +48,7 @@ const AuthCallback = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
+      <SEOHead title="Signing In | WEC Pitwall" noIndex={true} />
       <Loader2 className="w-8 h-8 animate-spin text-primary" />
     </div>
   );
