@@ -101,10 +101,23 @@ const SettingsPage = () => {
       return;
     }
 
+    if (!supabase || !user) {
+      setUsernameStatus('idle');
+      return;
+    }
+
     setUsernameStatus('checking');
     if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
-      const { data } = await supabase.rpc('is_username_available', { uname: cleaned });
+      if (!supabase || !user) {
+        setUsernameStatus('idle');
+        return;
+      }
+      const { data, error } = await supabase.rpc('is_username_available', { uname: cleaned });
+      if (error) {
+        setUsernameStatus('idle');
+        return;
+      }
       setUsernameStatus(data ? 'available' : 'taken');
     }, 500);
   };
@@ -130,7 +143,12 @@ const SettingsPage = () => {
       .eq('user_id', user?.id);
 
     if (profileError) {
-      toast.error('Failed to save profile');
+      if (profileError.code === '23505') {
+        setUsernameStatus('taken');
+        toast.error('That username is already taken. Please choose another.');
+      } else {
+        toast.error('Failed to save profile');
+      }
     } else {
       toast.success('Profile updated');
       await refreshProfile();
