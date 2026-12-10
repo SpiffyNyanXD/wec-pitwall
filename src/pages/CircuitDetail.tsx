@@ -138,7 +138,7 @@ const CircuitDetail = () => {
           >
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle as="h2" className="flex items-center gap-2">
                   <Info className="w-5 h-5 text-primary" />
                   Circuit Information
                 </CardTitle>
@@ -221,7 +221,7 @@ const CircuitDetail = () => {
           >
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle as="h2" className="flex items-center gap-2">
                   <Calendar className="w-5 h-5 text-secondary" />
                   2026 WEC RACE
                 </CardTitle>

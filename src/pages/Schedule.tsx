@@ -79,7 +79,7 @@ const Schedule = () => {
               <p className="text-xs text-muted-foreground uppercase tracking-wider">
                 {race.round !== null ? `Round ${race.round}` : 'Postponed'}
               </p>
-              <p className={`text-base font-bold truncate ${isCancelled ? "line-through text-muted-foreground" : ""}`}>{race.name}</p>
+              <h2 className={`text-base font-bold truncate ${isCancelled ? "line-through text-muted-foreground" : ""}`}>{race.name}</h2>
             </div>
             <div className="md:hidden">
               {raceStatuses.has(race.id as string) && <RaceBadge status={raceStatuses.get(race.id as string)!} />}
@@ -92,9 +92,9 @@ const Schedule = () => {
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
                 {race.round !== null ? `Round ${race.round}` : 'Postponed — TBC'}
               </p>
-              <h3 className={`text-xl font-bold transition-colors truncate ${isCancelled ? "line-through text-muted-foreground" : "text-foreground group-hover:text-primary"}`}>
+              <h2 className={`text-xl font-bold transition-colors truncate ${isCancelled ? "line-through text-muted-foreground" : "text-foreground group-hover:text-primary"}`}>
                 {race.name}
-              </h3>
+              </h2>
             </div>
             
             <div className="flex flex-wrap gap-3 md:gap-4 mt-1 md:mt-2 text-sm text-muted-foreground">
