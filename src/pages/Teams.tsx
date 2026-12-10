@@ -33,12 +33,12 @@ const TeamCard = ({ team, index }: TeamCardProps) => {
       transition={{ delay: index * 0.05 }}
     >
       <Link to={`/teams/${team.id}`}>
-        <div className="glass-card p-6 hover:border-primary/50 transition-all duration-300 group h-full flex flex-col">
-          <div className="flex items-start gap-4 flex-1">
+        <div className="glass-card p-4 sm:p-6 hover:border-primary/50 transition-all duration-300 group h-full flex flex-col">
+          <div className="flex items-start gap-3 sm:gap-4 flex-1">
             {/* Team Color & Position */}
-            <div className="flex flex-col items-center gap-2">
+            <div className="flex flex-col items-center gap-2 shrink-0">
               <div 
-                className="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-racing font-bold shrink-0"
+                className="min-w-12 w-12 h-12 sm:w-16 sm:h-16 px-1 rounded-xl flex items-center justify-center text-base sm:text-2xl font-racing font-bold shrink-0 whitespace-nowrap"
                 style={{ background: `${team.color}30`, color: team.color }}
               >
                 {team.carNumber}
@@ -59,7 +59,7 @@ const TeamCard = ({ team, index }: TeamCardProps) => {
                 <span className="text-lg">{team.countryFlag}</span>
               </div>
               
-              <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors truncate">
+              <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug break-words">
                 {team.name}
               </h3>
               <p className="text-sm text-muted-foreground">{team.manufacturer}</p>

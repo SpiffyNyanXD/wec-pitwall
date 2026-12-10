@@ -38,16 +38,16 @@ const Drivers = () => {
           to={`/drivers/${driver.id}`}
           className="group glass-card p-5 flex flex-col gap-4 hover:border-primary/50 transition-all duration-300 h-full"
         >
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-2xl font-racing">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start gap-3 min-w-0 flex-1">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-2xl font-racing shrink-0">
                 {profile?.nationality_code ? getFlagEmoji(profile.nationality_code) : driver.countryFlag}
               </div>
-              <div>
-                <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug break-words">
                   {driver.name}
                 </h3>
-                <p className="text-sm text-muted-foreground line-clamp-1">{driver.team}</p>
+                <p className="text-sm text-muted-foreground mt-0.5 break-words">{driver.team}</p>
                 {profile && (
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {profile.total_wec_starts} WEC starts
@@ -55,7 +55,7 @@ const Drivers = () => {
                 )}
               </div>
             </div>
-            <Badge variant="outline" className={`${getClassBadge(driver.class)} text-xs shrink-0 ml-2`}>
+            <Badge variant="outline" className={`${getClassBadge(driver.class)} text-xs shrink-0`}>
               {driver.class}
             </Badge>
           </div>

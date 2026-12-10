@@ -105,13 +105,13 @@ const CalendarWidget = () => {
               transition={{ delay: index * 0.05 }}
             >
               <div className="flex items-start justify-between gap-2 mb-2">
-                <div className="flex items-center gap-2 min-w-0 flex-1">
+                <div className="flex items-start gap-2 min-w-0 flex-1">
                   <span className="text-lg shrink-0">{race.flag ?? '🏁'}</span>
                   <div className="min-w-0 flex-1">
-                    <h4 className="font-medium text-foreground text-sm truncate">{race.name}</h4>
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
-                      <MapPin className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{race.circuit}</span>
+                    <h4 className="font-medium text-foreground text-sm leading-snug break-words">{race.name}</h4>
+                    <p className="text-xs text-muted-foreground flex items-start gap-1 mt-0.5">
+                      <MapPin className="w-3 h-3 shrink-0 mt-0.5" />
+                      <span className="break-words">{race.circuit}</span>
                     </p>
                   </div>
                 </div>
