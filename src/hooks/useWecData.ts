@@ -51,8 +51,11 @@ export function getStaleTimeForSeason(seasonId: string | null, defaultStaleTime:
 // Active season ID hook
 export function useActiveSeasonId() {
   const [seasonId, setSeasonId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(supabase));
   useEffect(() => {
+    if (!supabase) {
+      return;
+    }
     supabase.from('seasons').select('id, year').eq('is_active', true).single()
       .then(({ data }) => {
         if (data) {
@@ -98,6 +101,7 @@ export function useRaces(seasonId: string | null) {
   const { data = [], isLoading, error } = useQuery({
     queryKey: ['races', seasonId],
     queryFn: async () => {
+      if (!supabase) return [];
       const { data: racesData, error: racesError } = await supabase
         .from('races')
         .select('*')
@@ -154,7 +158,7 @@ export function useRaces(seasonId: string | null) {
 
       return races.map(normalize);
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 48),
   });
