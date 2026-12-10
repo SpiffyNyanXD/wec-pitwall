@@ -32,9 +32,9 @@ function hslToRgb(h: number, s: number, l: number): RGB {
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
   const m = lNorm - c / 2;
 
-  let r = 0;
-  let g = 0;
-  let b = 0;
+  let r: number;
+  let g: number;
+  let b: number;
 
   if (h < 60) {
     [r, g, b] = [c, x, 0];
