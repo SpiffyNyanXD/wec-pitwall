@@ -44,13 +44,31 @@ const Auth = () => {
       return;
     }
 
+    if (!supabase) {
+      if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
+      setUsernameStatus('idle');
+      return;
+    }
+
     // Debounced availability check
     setUsernameStatus('checking');
     if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
-      const { data, error } = await supabase.rpc('is_username_available', { uname: cleaned });
-      if (!error) {
-        setUsernameStatus(data ? 'available' : 'taken');
+      if (!supabase) {
+        setUsernameStatus('idle');
+        return;
+      }
+      try {
+        const { data, error } = await supabase.rpc('is_username_available', { uname: cleaned });
+        if (error) {
+          console.error('Failed to check username availability:', error);
+          setUsernameStatus('idle');
+        } else {
+          setUsernameStatus(data ? 'available' : 'taken');
+        }
+      } catch (err) {
+        console.error('Failed to check username availability:', err);
+        setUsernameStatus('idle');
       }
     }, 500);
   };
@@ -131,10 +149,19 @@ const Auth = () => {
         toast.error(error.message);
       }
     } else {
-      await supabase
-        .from('profiles')
-        .update({ username, display_name: displayName || null })
-        .eq('user_id', session?.user?.id || '');
+      if (supabase) {
+        try {
+          const { error: profileError } = await supabase
+            .from('profiles')
+            .update({ username, display_name: displayName || null })
+            .eq('user_id', session?.user?.id || '');
+          if (profileError) {
+            console.error('Failed to update profile on signup:', profileError);
+          }
+        } catch (err) {
+          console.error('Failed to update profile on signup:', err);
+        }
+      }
       toast.success('Account created! Please check your email to verify.');
       const from = (location.state as { from?: string })?.from || '/';
       navigate(from, { replace: true });
@@ -146,15 +173,25 @@ const Auth = () => {
       toast.error('Please enter your email address first.');
       return;
     }
+    if (!supabase) {
+      toast.error('Authentication service is not configured.');
+      return;
+    }
     setIsSubmitting(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    setIsSubmitting(false);
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success('Password reset email sent. Check your inbox.');
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) {
+        toast.error(error.message);
+      } else {
+        toast.success('Password reset email sent. Check your inbox.');
+      }
+    } catch (err) {
+      console.error('Failed to send password reset email:', err);
+      toast.error(err instanceof Error ? err.message : 'Failed to send password reset email.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 

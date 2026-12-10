@@ -51,16 +51,38 @@ export function getStaleTimeForSeason(seasonId: string | null, defaultStaleTime:
 // Active season ID hook
 export function useActiveSeasonId() {
   const [seasonId, setSeasonId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!!supabase);
   useEffect(() => {
-    supabase.from('seasons').select('id, year').eq('is_active', true).single()
-      .then(({ data }) => {
-        if (data) {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    const fetchActiveSeason = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('seasons')
+          .select('id, year')
+          .eq('is_active', true)
+          .single();
+        if (error) {
+          console.error('Failed to fetch active season:', error);
+        } else if (data && !cancelled) {
           seasonYearMap[data.id] = data.year;
           setSeasonId(data.id);
         }
-        setTimeout(() => setLoading(false), 0);
-      });
+      } catch (err) {
+        console.error('Failed to fetch active season:', err);
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+    fetchActiveSeason();
+    return () => {
+      cancelled = true;
+    };
   }, []);
   return { seasonId, loading };
 }
@@ -68,27 +90,52 @@ export function useActiveSeasonId() {
 // Season by year hook
 export function useSeasonByYear(year: number | null) {
   const [seasonId, setSeasonId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!!year && !!supabase);
   const [prevYear, setPrevYear] = useState<number | null>(null);
 
   if (year !== prevYear) {
     setPrevYear(year);
     setSeasonId(null);
-    setLoading(!!year);
+    setLoading(!!year && !!supabase);
   }
 
   useEffect(() => {
-    if (!year) return;
-    supabase.from('seasons').select('id').eq('year', year).maybeSingle()
-      .then(({ data }) => {
-        if (data) {
-          seasonYearMap[data.id] = year;
-          setSeasonId(data.id);
-        } else {
-          setSeasonId(null);
+    if (!year || !supabase) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    const fetchSeasonByYear = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('seasons')
+          .select('id')
+          .eq('year', year)
+          .maybeSingle();
+        if (error) {
+          console.error('Failed to fetch season by year:', error);
+          if (!cancelled) setSeasonId(null);
+        } else if (!cancelled) {
+          if (data) {
+            seasonYearMap[data.id] = year;
+            setSeasonId(data.id);
+          } else {
+            setSeasonId(null);
+          }
         }
-        setLoading(false);
-      });
+      } catch (err) {
+        console.error('Failed to fetch season by year:', err);
+        if (!cancelled) setSeasonId(null);
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+    fetchSeasonByYear();
+    return () => {
+      cancelled = true;
+    };
   }, [year]);
   return { seasonId, loading };
 }
@@ -98,6 +145,7 @@ export function useRaces(seasonId: string | null) {
   const { data = [], isLoading, error } = useQuery({
     queryKey: ['races', seasonId],
     queryFn: async () => {
+      if (!supabase) return [];
       const { data: racesData, error: racesError } = await supabase
         .from('races')
         .select('*')
@@ -154,7 +202,7 @@ export function useRaces(seasonId: string | null) {
 
       return races.map(normalize);
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 48),
   });
@@ -166,6 +214,7 @@ export function useHypercarDriversStandings(seasonId: string | null) {
   const { data = [], isLoading, error } = useQuery({
     queryKey: ['hypercar-drivers', seasonId],
     queryFn: async () => {
+      if (!supabase) return [];
       const { data, error } = await supabase
         .from('v_hypercar_drivers_standings')
         .select('*')
@@ -174,7 +223,7 @@ export function useHypercarDriversStandings(seasonId: string | null) {
       if (error) throw error;
       return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
   });
@@ -186,6 +235,7 @@ export function useHypercarManufacturersStandings(seasonId: string | null) {
   const { data = [], isLoading, error } = useQuery({
     queryKey: ['manufacturers', seasonId],
     queryFn: async () => {
+      if (!supabase) return [];
       const { data, error } = await supabase
         .from('v_hypercar_manufacturers_standings')
         .select('*')
@@ -194,7 +244,7 @@ export function useHypercarManufacturersStandings(seasonId: string | null) {
       if (error) throw error;
       return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
   });
@@ -206,6 +256,7 @@ export function useLmgt3TeamsStandings(seasonId: string | null) {
   const { data = [], isLoading, error } = useQuery({
     queryKey: ['lmgt3-teams', seasonId],
     queryFn: async () => {
+      if (!supabase) return [];
       const { data, error } = await supabase
         .from('v_lmgt3_teams_standings')
         .select('*')
@@ -214,7 +265,7 @@ export function useLmgt3TeamsStandings(seasonId: string | null) {
       if (error) throw error;
       return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
   });
@@ -226,6 +277,7 @@ export function useLmgt3DriversStandings(seasonId: string | null) {
   const { data = [], isLoading, error } = useQuery({
     queryKey: ['lmgt3-drivers', seasonId],
     queryFn: async () => {
+      if (!supabase) return [];
       const { data, error } = await supabase
         .from('v_lmgt3_drivers_standings')
         .select('*')
@@ -234,7 +286,7 @@ export function useLmgt3DriversStandings(seasonId: string | null) {
       if (error) throw error;
       return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
   });
@@ -246,6 +298,7 @@ export function useRaceResults(raceId: string | null) {
   const { data = [], isLoading, error } = useQuery({
     queryKey: ['race-results', raceId],
     queryFn: async () => {
+      if (!supabase) return [];
       const { data, error } = await supabase
         .from('race_results')
         .select(`*, cars!inner(car_number, team_name, category, manufacturers!inner(name))`)
@@ -270,7 +323,7 @@ export function useRaceResults(raceId: string | null) {
         manufacturer: r.cars.manufacturers.name,
       }));
     },
-    enabled: !!raceId,
+    enabled: !!raceId && !!supabase,
     staleTime: 1000 * 60 * 10,
     gcTime: 1000 * 60 * 60,
   });
@@ -282,6 +335,7 @@ export function useSeasonStats(seasonId: string | null) {
   const { data = null, isLoading } = useQuery({
     queryKey: ['season-stats', seasonId],
     queryFn: async () => {
+      if (!supabase) return null;
       const [racesRes, carsRes, mfrsRes] = await Promise.all([
         supabase.from('races').select('id, duration_hours', { count: 'exact' }).eq('season_id', seasonId!),
         supabase.from('cars').select('id', { count: 'exact' }).eq('season_id', seasonId!),
@@ -300,7 +354,7 @@ export function useSeasonStats(seasonId: string | null) {
         seasonHours: calculatedHours || override.seasonHours || 0,
       };
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 48),
   });
@@ -320,6 +374,7 @@ export function useSeasonDrivers(seasonId: string | null) {
   const { data = {}, isLoading, error } = useQuery({
     queryKey: ['drivers', seasonId],
     queryFn: async () => {
+      if (!supabase) return {};
       const { data: rows, error: err } = await supabase
         .from('drivers')
         .select('full_name, cars!inner(season_id, car_number, team_name)')
@@ -342,7 +397,7 @@ export function useSeasonDrivers(seasonId: string | null) {
       }
       return result;
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 6),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
   });
@@ -355,6 +410,7 @@ export function useCarSeasonStats(seasonId: string | null) {
   const { data = [], isLoading, error } = useQuery({
     queryKey: ['car-season-stats', seasonId],
     queryFn: async () => {
+      if (!supabase) return [];
       const { data, error } = await supabase
         .from('v_car_season_stats')
         .select('*')
@@ -362,7 +418,7 @@ export function useCarSeasonStats(seasonId: string | null) {
       if (error) throw error;
       return data ?? [];
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
   });
@@ -374,6 +430,7 @@ export function useLastRace() {
   const { data = null, isLoading, error } = useQuery({
     queryKey: ['last-race'],
     queryFn: async () => {
+      if (!supabase) return null;
       // Find the most recent completed race
       const { data: raceData, error: raceError } = await supabase
         .from('races')
@@ -424,6 +481,7 @@ export function useLastRace() {
         winningTeam: winningTeam,
       };
     },
+    enabled: !!supabase,
     staleTime: 5 * 60 * 1000,
   });
 

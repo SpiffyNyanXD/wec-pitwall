@@ -70,17 +70,28 @@ const SettingsPage = () => {
   const handleMarketingConsentChange = async (checked: boolean) => {
     setMarketingConsent(checked);
     if (!user) return;
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .update({ marketing_emails: checked })
-      .eq('user_id', user?.id);
-    if (error) {
-      console.error('Failed to update marketing consent:', error);
+    if (!supabase) {
+      setMarketingConsent(!checked);
+      toast.error('Supabase is not configured');
+      return;
+    }
+    try {
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({ marketing_emails: checked })
+        .eq('user_id', user.id);
+      if (profileError) {
+        console.error('Failed to update marketing consent:', profileError);
+        setMarketingConsent(!checked); // revert on error
+        toast.error('Failed to update privacy preferences');
+      } else {
+        toast.success('Privacy preferences updated');
+        await refreshProfile();
+      }
+    } catch (err) {
+      console.error('Failed to update marketing consent:', err);
       setMarketingConsent(!checked); // revert on error
       toast.error('Failed to update privacy preferences');
-    } else {
-      toast.success('Privacy preferences updated');
-      await refreshProfile();
     }
   };
 
@@ -101,11 +112,31 @@ const SettingsPage = () => {
       return;
     }
 
+    if (!supabase) {
+      if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
+      setUsernameStatus('idle');
+      return;
+    }
+
     setUsernameStatus('checking');
     if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
-      const { data } = await supabase.rpc('is_username_available', { uname: cleaned });
-      setUsernameStatus(data ? 'available' : 'taken');
+      if (!supabase) {
+        setUsernameStatus('idle');
+        return;
+      }
+      try {
+        const { data, error } = await supabase.rpc('is_username_available', { uname: cleaned });
+        if (error) {
+          console.error('Failed to check username availability:', error);
+          setUsernameStatus('idle');
+          return;
+        }
+        setUsernameStatus(data ? 'available' : 'taken');
+      } catch (err) {
+        console.error('Failed to check username availability:', err);
+        setUsernameStatus('idle');
+      }
     }, 500);
   };
 
@@ -145,20 +176,29 @@ const SettingsPage = () => {
       return;
     }
 
-    const { data } = await supabase
-      .from('notification_subscriptions')
-      .select('*')
-      .eq('user_id', user?.id)
-      .single();
+    try {
+      const { data, error } = await supabase
+        .from('notification_subscriptions')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
 
-    if (data) {
-      setNotifications({
-        raceStartAlerts: data.race_start_alerts,
-        favoriteTeamAlerts: data.favorite_team_alerts,
-        pushNotifications: data.push_notifications,
-      });
+      if (error && error.code !== 'PGRST116') {
+        console.error('Failed to load notification settings:', error);
+        toast.error('Failed to load notification settings');
+      } else if (data) {
+        setNotifications({
+          raceStartAlerts: data.race_start_alerts,
+          favoriteTeamAlerts: data.favorite_team_alerts,
+          pushNotifications: data.push_notifications,
+        });
+      }
+    } catch (err) {
+      console.error('Failed to load notification settings:', err);
+      toast.error('Failed to load notification settings');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const updateNotificationSetting = async (key: string, value: boolean) => {

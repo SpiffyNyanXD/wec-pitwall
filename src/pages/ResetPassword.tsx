@@ -17,6 +17,7 @@ export default function ResetPassword() {
   // Supabase sends the user back with a session in the URL hash.
   // The Supabase client picks this up automatically on mount.
   useEffect(() => {
+    if (!supabase) return;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
         // User is authenticated via the reset link — they can now set a new password.
@@ -26,6 +27,8 @@ export default function ResetPassword() {
   }, []);
 
   const handleReset = async () => {
+    setError('');
+    setSuccess('');
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
       return;
@@ -34,14 +37,24 @@ export default function ResetPassword() {
       setError('Password must be at least 8 characters.');
       return;
     }
+    if (!supabase) {
+      setError('Authentication service is not configured.');
+      return;
+    }
     setIsLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setIsLoading(false);
-    if (error) {
-      setError(error.message);
-    } else {
-      setSuccess('Password updated successfully. Redirecting...');
-      setTimeout(() => navigate('/'), 2000);
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        setError(error.message);
+      } else {
+        setSuccess('Password updated successfully. Redirecting...');
+        setTimeout(() => navigate('/'), 2000);
+      }
+    } catch (err) {
+      console.error('Failed to update password:', err);
+      setError(err instanceof Error ? err.message : 'Failed to update password. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 

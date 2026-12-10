@@ -37,15 +37,24 @@ const FavoritesPage = () => {
       return;
     }
 
-    const { data } = await supabase
-      .from('favorite_teams')
-      .select('*')
-      .eq('user_id', user?.id);
+    try {
+      const { data, error } = await supabase
+        .from('favorite_teams')
+        .select('*')
+        .eq('user_id', user?.id);
 
-    if (data) {
-      setFavoriteTeams(data);
+      if (error) {
+        console.error('Failed to load favorites:', error);
+        toast.error('Failed to load favorites');
+      } else if (data) {
+        setFavoriteTeams(data);
+      }
+    } catch (err) {
+      console.error('Failed to load favorites:', err);
+      toast.error('Failed to load favorites');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => {
