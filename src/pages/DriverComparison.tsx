@@ -104,7 +104,7 @@ const DriverComparison = () => {
                 <p className="text-lg mt-1">{driver1.countryFlag}</p>
               </div>
               <div className="p-4 text-center flex items-center justify-center">
-                <span className="text-2xl font-black text-muted-foreground/30">VS</span>
+                <span className="text-2xl font-black text-muted-foreground">VS</span>
               </div>
               <div className="p-4 text-center border-l border-border">
                 <p className="font-racing text-lg font-bold text-primary">{driver2.carNumber}</p>
