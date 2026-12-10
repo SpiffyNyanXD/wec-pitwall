@@ -2,7 +2,6 @@ import SEOHead from "@/components/SEOHead";
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { raceResults, races2024, races2025 } from '@/data/wecData';
@@ -128,9 +127,7 @@ const Timeline = () => {
         <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-[100px]" />
       </div>
 
-      <Header />
-
-      <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4 relative z-10">
+      <div className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4 relative z-10">
         <AuthGate featureName="Historical Data">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -289,7 +286,7 @@ const Timeline = () => {
         )}
 
       </AuthGate>
-      </main>
+      </div>
     </div>
   );
 };

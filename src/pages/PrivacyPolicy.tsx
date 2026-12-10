@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
 import { Link } from 'react-router-dom';
 
@@ -19,8 +18,7 @@ const PrivacyPolicy = () => {
         url="/privacy"
         noIndex={false}
       />
-      <Header />
-      <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-12">
+      <div className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-12">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
 
           {/* Title */}
@@ -159,7 +157,7 @@ const PrivacyPolicy = () => {
           </Section>
 
         </motion.div>
-      </main>
+      </div>
     </div>
   );
 };
