@@ -1,6 +1,5 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
 import { posthog } from '@/lib/posthog';
-import { Toaster } from "@/components/ui/toaster";
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,12 +12,8 @@ import { SkeletonBox } from "@/components/PageSkeleton";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { CookieConsentListener } from "@/components/CookieConsentListener";
 
-// Keep Index as eager (it's the first page)
-import Index from "./pages/Index";
-
-import Header from "@/components/Header";
-
-// Lazy load everything else
+// Lazy load pages
+const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Drivers = lazy(() => import("./pages/Drivers"));
 const DriverProfile = lazy(() => import("./pages/DriverProfile"));
@@ -91,7 +86,6 @@ const App = () => (
       <AuthProvider>
         <SeasonProvider>
         <TooltipProvider>
-        <Toaster />
         <Sonner />
         <BrowserRouter>
           <Suspense fallback={<PageLoader />}>
@@ -123,22 +117,22 @@ const App = () => (
               <Route path="/le-mans" element={<LeMans />} />
               <Route path="/manufacturers" element={<Manufacturers />} />
               <Route path="/notifications" element={
-                <Suspense fallback={<><Header /><PageLoader /></>}>
+                <Suspense fallback={<PageLoader />}>
                   <Notifications />
                 </Suspense>
               } />
               <Route path="/privacy" element={
-                <Suspense fallback={<><Header /></>}>
+                <Suspense fallback={<PageLoader />}>
                   <PrivacyPolicy />
                 </Suspense>
               } />
               <Route path="/cookie-policy" element={
-                <Suspense fallback={<><Header /></>}>
+                <Suspense fallback={<PageLoader />}>
                   <CookiePolicy />
                 </Suspense>
               } />
               <Route path="/compare" element={
-                <Suspense fallback={<><Header /><PageLoader /></>}>
+                <Suspense fallback={<PageLoader />}>
                   <DriverComparison />
                 </Suspense>
               } />
@@ -148,12 +142,12 @@ const App = () => (
                 </Suspense>
               } />
               <Route path="/data-request" element={
-                <Suspense fallback={<><Header /><PageLoader /></>}>
+                <Suspense fallback={<PageLoader />}>
                   <Dsar />
                 </Suspense>
               } />
               <Route path="/terms" element={
-                <Suspense fallback={<><Header /><PageLoader /></>}>
+                <Suspense fallback={<PageLoader />}>
                   <Terms />
                 </Suspense>
               } />
