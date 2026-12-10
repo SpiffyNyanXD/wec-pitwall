@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { posthog } from '@/lib/posthog';
+import { resetConsentBannerHeight } from '@/lib/consentBannerHeight';
 
 export type ConsentStatus = 'accepted' | 'rejected' | 'pending' | 'blocked';
 
@@ -82,9 +83,16 @@ export function useCookieConsent() {
     }
   }, []);
 
+  useEffect(() => {
+    if (consent !== 'pending') {
+      resetConsentBannerHeight();
+    }
+  }, [consent]);
+
   function acceptAll() {
     persistConsent('accepted');
     setConsent('accepted');
+    resetConsentBannerHeight();
     posthog.opt_in_capturing();
     try { window.Termly?.acceptAll?.(); } catch {
       // empty
@@ -94,6 +102,7 @@ export function useCookieConsent() {
   function rejectAll() {
     persistConsent('rejected');
     setConsent('rejected');
+    resetConsentBannerHeight();
     posthog.opt_out_capturing();
     try { window.Termly?.rejectAll?.(); } catch {
       // empty

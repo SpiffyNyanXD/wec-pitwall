@@ -8,7 +8,10 @@ const Footer = () => {
 
 
   return (
-    <footer className="border-t border-border/50 mt-8">
+    <footer
+      className="border-t border-border/50 mt-8"
+      style={{ paddingBottom: 'var(--consent-banner-height, 0px)' }}
+    >
       <div className="container py-6 px-4">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
           <p>© {new Date().getFullYear()} {APP_INFO.NAME}. {APP_INFO.DISCLAIMER}</p>
