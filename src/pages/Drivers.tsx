@@ -33,21 +33,22 @@ const Drivers = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: index * 0.05 }}
+        className="min-w-0"
       >
         <Link
           to={`/drivers/${driver.id}`}
-          className="group glass-card p-5 flex flex-col gap-4 hover:border-primary/50 transition-all duration-300 h-full"
+          className="group glass-card p-4 sm:p-5 flex flex-col gap-4 hover:border-primary/50 transition-all duration-300 h-full min-w-0"
         >
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-2xl font-racing">
+          <div className="flex items-start justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="w-12 h-12 shrink-0 rounded-full bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-2xl font-racing">
                 {profile?.nationality_code ? getFlagEmoji(profile.nationality_code) : driver.countryFlag}
               </div>
-              <div>
-                <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors break-words leading-snug">
                   {driver.name}
                 </h3>
-                <p className="text-sm text-muted-foreground line-clamp-1">{driver.team}</p>
+                <p className="text-sm text-muted-foreground break-words leading-snug">{driver.team}</p>
                 {profile && (
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {profile.total_wec_starts} WEC starts
@@ -55,7 +56,7 @@ const Drivers = () => {
                 )}
               </div>
             </div>
-            <Badge variant="outline" className={`${getClassBadge(driver.class)} text-xs shrink-0 ml-2`}>
+            <Badge variant="outline" className={`${getClassBadge(driver.class)} text-xs shrink-0`}>
               {driver.class}
             </Badge>
           </div>
@@ -147,7 +148,7 @@ const Drivers = () => {
         </div>
 
         <Tabs defaultValue="HYPERCAR" className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-3 mb-8">
+          <TabsList className="grid w-full max-w-md grid-cols-3 h-auto mb-8">
             <TabsTrigger value="HYPERCAR" className="">Hypercar</TabsTrigger>
             <TabsTrigger value="LMP2" className="">LMP2</TabsTrigger>
             <TabsTrigger value="LMGT3" className="">LMGT3</TabsTrigger>
