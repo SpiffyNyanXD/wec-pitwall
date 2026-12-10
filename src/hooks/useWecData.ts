@@ -1,7 +1,81 @@
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { SeasonStats } from '@/types/wec';
+
+interface EmbeddedManufacturer {
+  name?: string | null;
+}
+
+interface EmbeddedCar {
+  car_number?: string | null;
+  team_name?: string | null;
+  category?: string | null;
+  manufacturers?: EmbeddedManufacturer | EmbeddedManufacturer[] | null;
+}
+
+interface EmbeddedRaceResult {
+  finish_position?: number | null;
+  cars?: EmbeddedCar | EmbeddedCar[] | null;
+}
+
+interface RawRaceWithResults extends Record<string, unknown> {
+  id: string;
+  name: string;
+  country_code?: string | null;
+  scheduled_date?: string | null;
+  date?: string | null;
+  duration?: string | null;
+  duration_hours?: number | null;
+  status?: string | null;
+  race_results?: EmbeddedRaceResult[] | null;
+}
+
+const RACE_WITH_WINNER_SELECT = `
+  *,
+  race_results (
+    finish_position,
+    cars (
+      car_number,
+      team_name,
+      category,
+      manufacturers (name)
+    )
+  )
+`;
+
+function extractHypercarWinner(
+  results: EmbeddedRaceResult[] | null | undefined,
+): { winner: string | null; winningTeam: string | null } | null {
+  if (!Array.isArray(results) || results.length === 0) return null;
+
+  const hypercarResults = results
+    .map((result) => {
+      const car = Array.isArray(result.cars) ? result.cars[0] : result.cars;
+      return { finish_position: result.finish_position, car };
+    })
+    .filter((entry) => entry.car?.category === 'Hypercar')
+    .sort(
+      (a, b) =>
+        (a.finish_position ?? Number.MAX_SAFE_INTEGER) -
+        (b.finish_position ?? Number.MAX_SAFE_INTEGER),
+    );
+
+  const top = hypercarResults[0];
+  if (!top?.car) return null;
+
+  const manufacturer = Array.isArray(top.car.manufacturers)
+    ? top.car.manufacturers[0]
+    : top.car.manufacturers;
+  const mfrName = manufacturer?.name ?? '';
+  const winnerName = top.car.car_number ? `${mfrName} #${top.car.car_number}`.trim() : null;
+  const winningTeam = top.car.team_name ?? null;
+
+  return {
+    winner: winnerName,
+    winningTeam,
+  };
+}
 
 interface RawRaceResultRow {
   id: string;
@@ -50,47 +124,55 @@ export function getStaleTimeForSeason(seasonId: string | null, defaultStaleTime:
 
 // Active season ID hook
 export function useActiveSeasonId() {
-  const [seasonId, setSeasonId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    supabase.from('seasons').select('id, year').eq('is_active', true).single()
-      .then(({ data }) => {
-        if (data) {
-          seasonYearMap[data.id] = data.year;
-          setSeasonId(data.id);
-        }
-        setTimeout(() => setLoading(false), 0);
-      });
-  }, []);
-  return { seasonId, loading };
+  const { data = null, isLoading } = useQuery({
+    queryKey: ['active-season-id'],
+    queryFn: async () => {
+      if (!supabase) return null;
+      const { data, error } = await supabase
+        .from('seasons')
+        .select('id, year')
+        .eq('is_active', true)
+        .single();
+      if (error) {
+        if (error.code === 'PGRST116') return null;
+        throw error;
+      }
+      if (data) {
+        seasonYearMap[data.id] = data.year;
+        return data.id as string;
+      }
+      return null;
+    },
+    enabled: !!supabase,
+    staleTime: 1000 * 60 * 60,
+    gcTime: 1000 * 60 * 60 * 24,
+  });
+  return { seasonId: data, loading: isLoading };
 }
 
 // Season by year hook
 export function useSeasonByYear(year: number | null) {
-  const [seasonId, setSeasonId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [prevYear, setPrevYear] = useState<number | null>(null);
-
-  if (year !== prevYear) {
-    setPrevYear(year);
-    setSeasonId(null);
-    setLoading(!!year);
-  }
-
-  useEffect(() => {
-    if (!year) return;
-    supabase.from('seasons').select('id').eq('year', year).maybeSingle()
-      .then(({ data }) => {
-        if (data) {
-          seasonYearMap[data.id] = year;
-          setSeasonId(data.id);
-        } else {
-          setSeasonId(null);
-        }
-        setLoading(false);
-      });
-  }, [year]);
-  return { seasonId, loading };
+  const { data = null, isLoading } = useQuery({
+    queryKey: ['season-by-year', year],
+    queryFn: async () => {
+      if (!supabase || !year) return null;
+      const { data, error } = await supabase
+        .from('seasons')
+        .select('id')
+        .eq('year', year)
+        .maybeSingle();
+      if (error) throw error;
+      if (data) {
+        seasonYearMap[data.id] = year;
+        return data.id as string;
+      }
+      return null;
+    },
+    enabled: !!supabase && !!year,
+    staleTime: year === 2024 || year === 2025 ? Infinity : 1000 * 60 * 60,
+    gcTime: year === 2024 || year === 2025 ? Infinity : 1000 * 60 * 60 * 24,
+  });
+  return { seasonId: data, loading: isLoading };
 }
 
 // Races hook
@@ -98,63 +180,33 @@ export function useRaces(seasonId: string | null) {
   const { data = [], isLoading, error } = useQuery({
     queryKey: ['races', seasonId],
     queryFn: async () => {
+      if (!supabase || !seasonId) return [];
       const { data: racesData, error: racesError } = await supabase
         .from('races')
-        .select('*')
-        .eq('season_id', seasonId!)
+        .select(RACE_WITH_WINNER_SELECT)
+        .eq('season_id', seasonId)
+        .eq('race_results.finish_position', 1)
         .order('scheduled_date');
       if (racesError) throw racesError;
 
-      const races = racesData ?? [];
+      const races = (racesData ?? []) as unknown as RawRaceWithResults[];
 
-      const normalize = (race: typeof races[number]) => ({
-        ...race,
-        flag: race.country_code ? getFlagEmoji(race.country_code) : '🏁',
-        date: race.scheduled_date || race.date,
-        duration: race.duration || (race.duration_hours ? `${race.duration_hours} Hours` : undefined),
+      return races.map((race) => {
+        const { race_results: embeddedResults, ...raceFields } = race;
+        const normalized = {
+          ...raceFields,
+          flag: raceFields.country_code ? getFlagEmoji(raceFields.country_code) : '🏁',
+          date: raceFields.scheduled_date || raceFields.date,
+          duration:
+            raceFields.duration ||
+            (raceFields.duration_hours ? `${raceFields.duration_hours} Hours` : undefined),
+        };
+        const winnerInfo =
+          raceFields.status === 'completed' ? extractHypercarWinner(embeddedResults) : null;
+        return winnerInfo ? { ...normalized, ...winnerInfo } : normalized;
       });
-
-      // Fetch winners for completed races
-      const completedRaceIds = races.filter(r => r.status === 'completed').map(r => r.id);
-      if (completedRaceIds.length > 0) {
-        const { data: resultsData, error: resultsError } = await supabase
-          .from('race_results')
-          .select(`
-            race_id,
-            finish_position,
-            cars!inner (
-              car_number,
-              team_name,
-              category,
-              manufacturers!inner(name)
-            )
-          `)
-          .in('race_id', completedRaceIds)
-          .eq('finish_position', 1)
-          .eq('cars.category', 'Hypercar');
-
-        if (!resultsError && resultsData) {
-          const winnerMap = new Map();
-          for (const result of resultsData) {
-            const car = result.cars as Record<string, unknown>;
-            const mfrName = car?.manufacturers ? (car.manufacturers as Record<string, unknown>).name : '';
-            const winnerName = car?.car_number ? `${mfrName} #${car.car_number}`.trim() : null;
-            winnerMap.set(result.race_id, {
-              winner: winnerName,
-              winningTeam: car?.team_name
-            });
-          }
-
-          return races.map(race => {
-            const winnerInfo = winnerMap.get(race.id);
-            return winnerInfo ? { ...normalize(race), ...winnerInfo } : normalize(race);
-          });
-        }
-      }
-
-      return races.map(normalize);
     },
-    enabled: !!seasonId,
+    enabled: !!supabase && !!seasonId,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 48),
   });
@@ -282,16 +334,20 @@ export function useSeasonStats(seasonId: string | null) {
   const { data = null, isLoading } = useQuery({
     queryKey: ['season-stats', seasonId],
     queryFn: async () => {
-      const [racesRes, carsRes, mfrsRes] = await Promise.all([
-        supabase.from('races').select('id, duration_hours', { count: 'exact' }).eq('season_id', seasonId!),
-        supabase.from('cars').select('id', { count: 'exact' }).eq('season_id', seasonId!),
-        supabase.from('cars').select('manufacturer_id').eq('season_id', seasonId!),
+      if (!supabase || !seasonId) return null;
+      const [racesRes, carsRes] = await Promise.all([
+        supabase.from('races').select('id, duration_hours', { count: 'exact' }).eq('season_id', seasonId),
+        supabase.from('cars').select('manufacturer_id', { count: 'exact' }).eq('season_id', seasonId),
       ]);
       const calculatedHours = (racesRes.data ?? []).reduce((sum, r) => sum + (r.duration_hours ?? 0), 0);
-      const uniqueMfrs = new Set((mfrsRes.data ?? []).map(c => c.manufacturer_id)).size;
+      const uniqueMfrs = new Set(
+        (carsRes.data ?? [])
+          .map((c) => c.manufacturer_id)
+          .filter((id): id is string => Boolean(id)),
+      ).size;
 
-      const year = seasonId ? seasonYearMap[seasonId] : null;
-      const override = (seasonId ? SEASON_STAT_OVERRIDES[seasonId] : null) || (year ? SEASON_STAT_OVERRIDES[String(year)] : null) || {};
+      const year = seasonYearMap[seasonId];
+      const override = SEASON_STAT_OVERRIDES[seasonId] || (year ? SEASON_STAT_OVERRIDES[String(year)] : null) || {};
 
       return {
         totalRaces: racesRes.count ?? override.totalRaces ?? 0,
@@ -300,7 +356,7 @@ export function useSeasonStats(seasonId: string | null) {
         seasonHours: calculatedHours || override.seasonHours || 0,
       };
     },
-    enabled: !!seasonId,
+    enabled: !!supabase && !!seasonId,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 48),
   });
@@ -371,63 +427,88 @@ export function useCarSeasonStats(seasonId: string | null) {
 
 // Last race hook
 export function useLastRace() {
-  const { data = null, isLoading, error } = useQuery({
-    queryKey: ['last-race'],
+  const { seasonId, loading: seasonLoading } = useActiveSeasonId();
+  const { data: activeRaces, loading: racesLoading, error: racesError } = useRaces(seasonId);
+
+  const derivedLastRace = useMemo(() => {
+    const completedRaces = activeRaces
+      .filter((r) => r.status === 'completed')
+      .sort((a, b) => {
+        const dateA = String(a.scheduled_date ?? a.date ?? '');
+        const dateB = String(b.scheduled_date ?? b.date ?? '');
+        return dateB.localeCompare(dateA);
+      });
+
+    const latest = completedRaces[0] as
+      | (RawRaceWithResults & { flag?: string; winner?: string | null; winningTeam?: string | null })
+      | undefined;
+    if (!latest) return null;
+
+    return {
+      id: latest.id,
+      name: latest.name,
+      date: latest.scheduled_date || latest.date,
+      flag: latest.flag ?? (latest.country_code ? getFlagEmoji(latest.country_code) : '🏁'),
+      winner: latest.winner ?? null,
+      winningTeam: latest.winningTeam ?? null,
+    };
+  }, [activeRaces]);
+
+  const shouldFetchFallback =
+    !!supabase && !seasonLoading && !racesLoading && !racesError && !derivedLastRace;
+
+  const {
+    data: fallbackData = null,
+    isLoading: fallbackLoading,
+    error: fallbackError,
+  } = useQuery({
+    queryKey: ['last-race-fallback'],
     queryFn: async () => {
-      // Find the most recent completed race
+      if (!supabase) return null;
       const { data: raceData, error: raceError } = await supabase
         .from('races')
-        .select('*')
+        .select(RACE_WITH_WINNER_SELECT)
         .eq('status', 'completed')
+        .eq('race_results.finish_position', 1)
         .order('scheduled_date', { ascending: false })
         .limit(1)
         .single();
 
-      if (raceError && raceError.code !== 'PGRST116') throw raceError;
+      if (raceError) {
+        if (raceError.code === 'PGRST116') return null;
+        throw raceError;
+      }
       if (!raceData) return null;
 
-      // Find the winner (first position) for this race
-      const { data: resultData, error: resultError } = await supabase
-        .from('race_results')
-        .select(`
-          finish_position,
-          cars!inner (
-            car_number,
-            team_name,
-            category,
-            manufacturers!inner(name)
-          )
-        `)
-        .eq('race_id', raceData.id)
-        .eq('cars.category', 'Hypercar')
-        .order('finish_position', { ascending: true })
-        .limit(1)
-        .single();
-
-      if (resultError) {
-        if (resultError.code !== 'PGRST116') {
-          console.error('Winner query failed:', resultError.message);
-        }
-      }
-
-      const winnerCar = resultData?.cars as Record<string, unknown> | null;
-      const mfrName = winnerCar?.manufacturers ? (winnerCar.manufacturers as Record<string, unknown>).name : '';
-      const winnerName = winnerCar?.car_number ? `${mfrName} #${winnerCar.car_number}`.trim() : null;
-      const winningTeam = winnerCar?.team_name as string | null;
+      const typedRace = raceData as unknown as RawRaceWithResults;
+      const winnerInfo = extractHypercarWinner(typedRace.race_results);
 
       return {
-        id: raceData.id,
-        name: raceData.name,
-        date: raceData.scheduled_date,
-        flag: raceData.country_code ? getFlagEmoji(raceData.country_code) : '🏁',
-        winner: winnerName,
-        winningTeam: winningTeam,
+        id: typedRace.id,
+        name: typedRace.name,
+        date: typedRace.scheduled_date,
+        flag: typedRace.country_code ? getFlagEmoji(typedRace.country_code) : '🏁',
+        winner: winnerInfo?.winner ?? null,
+        winningTeam: winnerInfo?.winningTeam ?? null,
       };
     },
+    enabled: shouldFetchFallback,
     staleTime: 5 * 60 * 1000,
   });
 
-  return { data, loading: isLoading, error: error?.message ?? null };
+  if (!supabase) {
+    return { data: null, loading: false, error: null };
+  }
+
+  if (derivedLastRace) {
+    return { data: derivedLastRace, loading: false, error: null };
+  }
+
+  return {
+    data: fallbackData,
+    loading: seasonLoading || racesLoading || fallbackLoading,
+    error: racesError ?? fallbackError?.message ?? null,
+  };
 }
 
 function getFlagEmoji(countryCode: string) {
