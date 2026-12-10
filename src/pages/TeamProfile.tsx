@@ -1,4 +1,3 @@
-import { AUTH_ENABLED } from '@/lib/featureFlags';
 import SEOHead from "@/components/SEOHead";
 import { useParams, Link } from 'react-router-dom';
 
@@ -20,7 +19,7 @@ import { toast } from 'sonner';
 import { getFlagEmoji } from '@/lib/flagUtils';
 
 
-const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading, teamData, profile }: { teamDrivers: Record<string, unknown>[]; dbDrivers: Record<string, unknown>[] | undefined; db[...]
+const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading, teamData, profile }: { teamDrivers: Record<string, unknown>[]; dbDrivers: Record<string, unknown>[] | undefined; dbDriversError: Error | null; isDriversLoading: boolean; teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined }) => (
   <div className="glass-card p-6">
     <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
       <Wrench className="w-5 h-5 text-primary" />
@@ -98,7 +97,7 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
   </div>
 );
 
-const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined; teamClass: string; teamPosition[...]
+const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined; teamClass: string; teamPosition: number | string }) => (
   <div className="glass-card p-6">
     <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
       <Trophy className="w-5 h-5 text-wec-gold" />
@@ -128,7 +127,7 @@ const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { team
 );
 
 
-const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClassBadge }: { team: Record<string, unknown>; teamData: Record<string, unknown>; profile: Record<string, unknown> | nu[...]
+const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClassBadge }: { team: Record<string, unknown>; teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined; isFavorite: boolean; toggleFavorite: () => void; getClassBadge: (c: string) => string }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -218,6 +217,62 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
   </motion.div>
 );
 
+type WecTeam = NonNullable<ReturnType<typeof getTeamById>>;
+
+const GT3_ENGINES: Record<string, string> = {
+  'Aston Martin': 'Aston Martin 4.0L Twin-Turbo V8',
+  'Porsche': 'Porsche 4.0L Flat-Six',
+  'Lamborghini': 'Lamborghini 5.2L V10',
+  'Ford': 'Ford 5.0L Coyote V8',
+  'Ferrari': 'Ferrari 3.0L Twin-Turbo V6',
+  'BMW': 'BMW 4.4L Twin-Turbo V8',
+  'Mercedes': 'Mercedes-AMG 4.0L Twin-Turbo V8',
+};
+
+const getClassBadge = (carClass: string) => {
+  switch (carClass) {
+    case 'HYPERCAR': return 'bg-primary/20 text-primary border-primary/30';
+    case 'LMP2': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+    case 'LMGT3': return 'bg-green-500/20 text-green-400 border-green-500/30';
+    default: return 'bg-muted text-muted-foreground';
+  }
+};
+
+const getDefaultChassis = (team: WecTeam) => {
+  if (team.class === 'LMP2') return 'Oreca 07';
+  if (team.class === 'LMGT3') return `${team.manufacturer} GT3`;
+  return `${team.manufacturer} Hypercar`;
+};
+
+const getDefaultEngine = (team: WecTeam) => {
+  if (team.class === 'LMP2') return 'Gibson GK428 4.2L V8';
+  if (team.class === 'LMGT3') {
+    return GT3_ENGINES[team.manufacturer] || `${team.manufacturer} Engine`;
+  }
+  return `${team.manufacturer} Hybrid Power Unit`;
+};
+
+const buildTeamData = (team: WecTeam) => ({
+  fullName: team.fullName || team.name,
+  chassis: team.chassis || getDefaultChassis(team),
+  engine: team.engine || getDefaultEngine(team),
+  teamPrincipal: team.teamPrincipal || 'TBC',
+  base: team.base || team.country,
+  founded: team.founded || '-',
+  wecDebut: team.wecDebut || '-',
+  championships: team.championships || 0,
+  leMansWins: team.leMansWins || 0,
+  wecWins: team.wecWins || 0,
+  poles: team.poles || 0,
+  fastestLaps: team.fastestLaps || 0,
+  about: team.about || `${team.name} is a professional endurance racing team competing in the FIA World Endurance Championship ${team.class} category with ${team.manufacturer} machinery.`,
+  facts: team.facts || [
+    `Based in ${team.country}`,
+    `Competes with ${team.manufacturer} machinery`,
+    `Running car number ${team.carNumber}`,
+  ],
+});
+
 const TeamProfile = () => {
   const { id } = useParams<{ id: string }>();
   const team = getTeamById(id || '');
@@ -275,29 +330,31 @@ const TeamProfile = () => {
   const [favoriteId, setFavoriteId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user && team) {
-      checkFavorite();
-    }
+    if (!user || !team || !supabase) return;
+    let cancelled = false;
+
+    const checkFavorite = async () => {
+      const { data } = await supabase
+        .from('favorite_teams')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('team_id', team.id)
+        .single();
+
+      if (!cancelled && data) {
+        setIsFavorite(true);
+        setFavoriteId(data.id);
+      }
+    };
+
+    checkFavorite();
+    return () => {
+      cancelled = true;
+    };
   }, [user, team]);
 
-  const checkFavorite = async () => {
-    if (!user || !supabase) return;
-
-    const { data } = await supabase
-      .from('favorite_teams')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('team_id', team.id)
-      .single();
-
-    if (data) {
-      setIsFavorite(true);
-      setFavoriteId(data.id);
-    }
-  };
-
   const toggleFavorite = async () => {
-    if (AUTH_ENABLED && !user) {
+    if (!user) {
       toast.error('Please sign in to add favorites');
       return;
     }
@@ -349,62 +406,7 @@ const TeamProfile = () => {
     return <NotFound />;
   }
 
-  const getClassBadge = (carClass: string) => {
-    switch (carClass) {
-      case 'HYPERCAR': return 'bg-primary/20 text-primary border-primary/30';
-      case 'LMP2': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-      case 'LMGT3': return 'bg-green-500/20 text-green-400 border-green-500/30';
-      default: return 'bg-muted text-muted-foreground';
-    }
-  };
-
-  // Get class-appropriate default values
-  const getDefaultChassis = () => {
-    if (team.class === 'LMP2') return 'Oreca 07';
-    if (team.class === 'LMGT3') return `${team.manufacturer} GT3`;
-    return `${team.manufacturer} Hypercar`;
-  };
-
-  const getDefaultEngine = () => {
-    if (team.class === 'LMP2') return 'Gibson GK428 4.2L V8';
-    if (team.class === 'LMGT3') {
-      const gt3Engines: Record<string, string> = {
-        'Aston Martin': 'Aston Martin 4.0L Twin-Turbo V8',
-        'Porsche': 'Porsche 4.0L Flat-Six',
-        'Lamborghini': 'Lamborghini 5.2L V10',
-        'Ford': 'Ford 5.0L Coyote V8',
-        'Ferrari': 'Ferrari 3.0L Twin-Turbo V6',
-        'BMW': 'BMW 4.4L Twin-Turbo V8',
-        'Mercedes': 'Mercedes-AMG 4.0L Twin-Turbo V8',
-      };
-      return gt3Engines[team.manufacturer] || `${team.manufacturer} Engine`;
-    }
-    return `${team.manufacturer} Hybrid Power Unit`;
-  };
-
-
-
-  // Default values for extended data
-  const teamData = {
-    fullName: team.fullName || team.name,
-    chassis: team.chassis || getDefaultChassis(),
-    engine: team.engine || getDefaultEngine(),
-    teamPrincipal: team.teamPrincipal || 'TBC',
-    base: team.base || team.country,
-    founded: team.founded || '-',
-    wecDebut: team.wecDebut || '-',
-    championships: team.championships || 0,
-    leMansWins: team.leMansWins || 0,
-    wecWins: team.wecWins || 0,
-    poles: team.poles || 0,
-    fastestLaps: team.fastestLaps || 0,
-    about: team.about || `${team.name} is a professional endurance racing team competing in the FIA World Endurance Championship ${team.class} category with ${team.manufacturer} machinery.`,
-    facts: team.facts || [
-      `Based in ${team.country}`,
-      `Competes with ${team.manufacturer} machinery`,
-      `Running car number ${team.carNumber}`,
-    ],
-  };
+  const teamData = buildTeamData(team);
 
   return (
     <div className="min-h-screen bg-background">
@@ -434,7 +436,7 @@ const TeamProfile = () => {
           <BackButton to="/teams" label="Back to Teams" />
         </motion.div>
 
-        <TeamHero team={team} teamData={teamData as unknown as Record<string, unknown>} profile={profile as unknown as Record<string, unknown>} isFavorite={isFavorite} toggleFavorite={toggleFavor[...]
+        <TeamHero team={team} teamData={teamData as unknown as Record<string, unknown>} profile={profile as unknown as Record<string, unknown>} isFavorite={isFavorite} toggleFavorite={toggleFavorite} getClassBadge={getClassBadge} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column - Team Info */}
