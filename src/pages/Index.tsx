@@ -58,21 +58,21 @@ const Index = () => {
 
           {/* Beta banner — dismiss stores in localStorage */}
           {showBetaBanner && (
-            <div className="col-span-full flex items-center justify-between p-3 rounded-lg bg-primary/10 border border-primary/20 text-sm">
-              <div className="flex items-center gap-2">
+            <div className="col-span-full flex items-center justify-between gap-2 p-3 rounded-lg bg-primary/10 border border-primary/20 text-sm">
+              <div className="flex items-center gap-2 min-w-0">
                 <span>WEC Pitwall is in beta — found something? Share feedback:</span>
                 <a
                   href="https://forms.gle/YHTZtoX59xzVsoUP9"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:underline font-medium"
+                  className="inline-flex items-center min-h-[44px] md:min-h-0 px-1 text-primary hover:underline font-medium whitespace-nowrap shrink-0"
                 >
                   Give Feedback
                 </a>
               </div>
               <button
                 onClick={dismissBetaBanner}
-                className="text-muted-foreground hover:text-foreground transition-colors p-1"
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 p-2 md:p-1 shrink-0 text-muted-foreground hover:text-foreground transition-colors"
                 aria-label="Dismiss banner"
               >
                 <X className="w-4 h-4" />

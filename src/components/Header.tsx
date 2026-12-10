@@ -164,7 +164,7 @@ const Header = () => {
             </SheetContent>
           </Sheet>
           
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/" className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-3">
             <WecLogo />
             <div className="hidden sm:block">
               <p className="text-xl font-bold text-foreground tracking-wide">
