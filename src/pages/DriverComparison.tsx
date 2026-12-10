@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { AuthGate } from "@/components/AuthGate";
-import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
 import { drivers2025 } from '@/data/wecData';
 
@@ -38,7 +37,6 @@ const DriverComparison = () => {
         description="Head-to-head WEC driver comparison — points, wins, podiums, pole positions and fastest laps side by side."
         url="/compare"
       />
-      <Header />
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4">
         <AuthGate featureName="Driver Comparison">
         <div className="mb-8 pt-2">
