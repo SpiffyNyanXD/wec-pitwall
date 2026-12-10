@@ -22,7 +22,6 @@ const CountdownWidget = () => {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [hasUpcomingRace, setHasUpcomingRace] = useState(true);
   const [fallbackRaces, setFallbackRaces] = useState<Race[] | null>(null);
-  const [fallbackLoading, setFallbackLoading] = useState(false);
   const { convertTime } = useTimezone();
 
   const { seasonId, loading: seasonLoading } = useActiveSeasonId();
@@ -53,7 +52,6 @@ const CountdownWidget = () => {
     }
 
     let cancelled = false;
-    setFallbackLoading(true);
 
     import('@/data/seasons/2026Races')
       .then(({ races2026 }) => {
@@ -65,11 +63,6 @@ const CountdownWidget = () => {
         console.error('Failed to load fallback countdown races:', err);
         if (!cancelled) {
           setFallbackRaces([]);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setFallbackLoading(false);
         }
       });
 
@@ -155,7 +148,7 @@ const CountdownWidget = () => {
     </motion.div>
   );
 
-  if (isRacesLoading || fallbackLoading || (needsFallback && fallbackRaces === null)) {
+  if (isRacesLoading || (needsFallback && fallbackRaces === null)) {
     return (
       <motion.div
         className="glass-card p-6 md:p-8 relative overflow-hidden"

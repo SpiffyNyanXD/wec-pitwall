@@ -31,7 +31,7 @@ const StandingsWidget = () => {
     teams: Team[];
     drivers: StandingDriverEntry[];
   } | null>(null);
-  const [isLoading2025, setIsLoading2025] = useState(false);
+  const isLoading2025 = selectedSeason === 2025 && season2025Data === null;
   const { user } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const navigate = useNavigate();
@@ -42,7 +42,6 @@ const StandingsWidget = () => {
     }
 
     let cancelled = false;
-    setIsLoading2025(true);
 
     import('@/data/seasons/2025Standings')
       .then(({ teams2025, standings2025 }) => {
@@ -57,11 +56,6 @@ const StandingsWidget = () => {
         console.error('Failed to load 2025 standings data:', err);
         if (!cancelled) {
           setSeason2025Data({ teams: [], drivers: [] });
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setIsLoading2025(false);
         }
       });
 

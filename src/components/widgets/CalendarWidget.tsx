@@ -18,7 +18,6 @@ const CalendarWidget = () => {
   const isRacesLoading = seasonLoading || racesLoading;
   const hasDbRaces = Boolean(dbRaces && dbRaces.length > 0);
   const [fallbackRaces, setFallbackRaces] = useState<Race[] | null>(null);
-  const [fallbackLoading, setFallbackLoading] = useState(false);
 
   const [now, setNow] = useState(Date.now());
 
@@ -35,7 +34,6 @@ const CalendarWidget = () => {
     }
 
     let cancelled = false;
-    setFallbackLoading(true);
 
     import('@/data/seasons/2025Races')
       .then(({ races2025 }) => {
@@ -48,11 +46,6 @@ const CalendarWidget = () => {
         if (!cancelled) {
           setFallbackRaces([]);
         }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setFallbackLoading(false);
-        }
       });
 
     return () => {
@@ -60,7 +53,7 @@ const CalendarWidget = () => {
     };
   }, [isRacesLoading, hasDbRaces, fallbackRaces]);
 
-  if (isRacesLoading || fallbackLoading || (!hasDbRaces && fallbackRaces === null)) {
+  if (isRacesLoading || (!hasDbRaces && fallbackRaces === null)) {
     return (
       <motion.div
         className="glass-card p-4 md:p-5 col-span-full md:col-span-1"
