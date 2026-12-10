@@ -39,7 +39,7 @@ const FavoritesPage = () => {
 
     const { data } = await supabase
       .from('favorite_teams')
-      .select('*')
+      .select('id, team_id, team_name, car_class')
       .eq('user_id', user?.id);
 
     if (data) {

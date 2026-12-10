@@ -25,7 +25,7 @@ interface TeamCardProps {
 }
 
 const TeamCard = ({ team, index }: TeamCardProps) => {
-  const { data: profile } = useTeamProfile(team.name);
+  const { data: profile } = useTeamProfile(team.name, 'founded_year, headquarters');
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}

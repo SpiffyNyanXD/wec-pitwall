@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { supabase } from '../integrations/supabase/client'
+import { supabase } from '@/integrations/supabase/client'
 
-export function useProfileQuery(table: string, column: string, value: string) {
+export function useProfileQuery(table: string, column: string, value: string, columns: string) {
   return useQuery({
-    queryKey: [`${table}-profile`, value],
+    queryKey: [`${table}-profile`, value, columns],
     queryFn: async () => {
       if (!supabase) return null;
       const { data, error } = await supabase
         .from(table)
-        .select('*')
+        .select(columns)
         .eq(column, value)
         .maybeSingle()
       if (error) throw error

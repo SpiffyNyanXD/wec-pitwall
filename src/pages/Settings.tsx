@@ -147,7 +147,7 @@ const SettingsPage = () => {
 
     const { data } = await supabase
       .from('notification_subscriptions')
-      .select('*')
+      .select('race_start_alerts, favorite_team_alerts, push_notifications')
       .eq('user_id', user?.id)
       .single();
 
