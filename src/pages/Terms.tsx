@@ -1,5 +1,4 @@
 import SEOHead from '@/components/SEOHead';
-import Header from '@/components/Header';
 
 const termsHTML = `
 <style>
@@ -133,7 +132,6 @@ export default function Terms() {
         title="Terms of Use — WEC Pitwall"
         description="Terms of Use for WEC Pitwall analytics platform."
       />
-      <Header />
       <div className="min-h-screen bg-background px-4 py-16">
         <div className="max-w-3xl mx-auto">
           <div

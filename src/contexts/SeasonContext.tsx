@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, useMemo, ReactNode } from 'react';
 
 export type SeasonYear = 2024 | 2025 | 2026;
 
@@ -14,6 +14,8 @@ export const SEASONS: Record<SeasonYear, SeasonInfo> = {
   2026: { year: 2026, status: 'upcoming', label: '2026 Season' },
 };
 
+const AVAILABLE_SEASONS: SeasonYear[] = [2024, 2025, 2026];
+
 interface SeasonContextType {
   currentSeason: SeasonYear;
   setCurrentSeason: (season: SeasonYear) => void;
@@ -25,12 +27,19 @@ const SeasonContext = createContext<SeasonContextType | undefined>(undefined);
 
 export const SeasonProvider = ({ children }: { children: ReactNode }) => {
   const [currentSeason, setCurrentSeason] = useState<SeasonYear>(2025);
-  
-  const seasonInfo = SEASONS[currentSeason];
-  const availableSeasons: SeasonYear[] = [2024, 2025, 2026];
+
+  const value = useMemo<SeasonContextType>(
+    () => ({
+      currentSeason,
+      setCurrentSeason,
+      seasonInfo: SEASONS[currentSeason],
+      availableSeasons: AVAILABLE_SEASONS,
+    }),
+    [currentSeason]
+  );
 
   return (
-    <SeasonContext.Provider value={{ currentSeason, setCurrentSeason, seasonInfo, availableSeasons }}>
+    <SeasonContext.Provider value={value}>
       {children}
     </SeasonContext.Provider>
   );
