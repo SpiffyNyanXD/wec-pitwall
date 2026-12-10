@@ -4,18 +4,19 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Trophy, Flag, Users, MapPin, Search, X } from 'lucide-react';
 import Header from '@/components/Header';
-import { Badge } from '@/components/ui/badge';
+import { CarNumberChip } from '@/components/CarNumberChip';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTeamProfile } from '@/hooks/useTeamProfile';
 
 import { teams2025 } from '@/data/wecData';
 
-const getClassBadge = (carClass: string) => {
+const getClassBadgeVariant = (carClass: string): BadgeProps['variant'] => {
   switch (carClass) {
-    case 'HYPERCAR': return 'bg-wec-red/20 text-wec-red border-wec-red/30';
-    case 'LMP2': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-    case 'LMGT3': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
-    default: return 'bg-muted text-muted-foreground';
+    case 'HYPERCAR': return 'hypercar';
+    case 'LMP2': return 'lmp2';
+    case 'LMGT3': return 'lmgt3';
+    default: return 'outline';
   }
 };
 
@@ -37,22 +38,17 @@ const TeamCard = ({ team, index }: TeamCardProps) => {
           <div className="flex items-start gap-4 flex-1">
             {/* Team Color & Position */}
             <div className="flex flex-col items-center gap-2">
-              <div 
-                className="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-racing font-bold shrink-0"
-                style={{ background: `${team.color}30`, color: team.color }}
-              >
-                {team.carNumber}
-              </div>
+              <CarNumberChip carNumber={team.carNumber} color={team.color} size="lg" />
             </div>
 
             {/* Team Info */}
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <Badge variant="outline" className={getClassBadge(team.class)}>
+                <Badge variant={getClassBadgeVariant(team.class)}>
                   {team.class}
                 </Badge>
                 {team.class === 'LMP2' && (
-                  <Badge variant="outline" className="bg-wec-gold/10 text-wec-gold border-wec-gold/30 text-xs">
+                  <Badge variant="outline" className="text-wec-gold border-wec-gold/40 bg-wec-gold/10 text-xs">
                     Le Mans 24h
                   </Badge>
                 )}

@@ -58,14 +58,14 @@ const Index = () => {
 
           {/* Beta banner — dismiss stores in localStorage */}
           {showBetaBanner && (
-            <div className="col-span-full flex items-center justify-between p-3 rounded-lg bg-primary/10 border border-primary/20 text-sm">
+            <div className="col-span-full flex items-center justify-between p-3 rounded-lg bg-badge-tinted-primary-bg border border-badge-tinted-primary-border text-sm">
               <div className="flex items-center gap-2">
                 <span>WEC Pitwall is in beta — found something? Share feedback:</span>
                 <a
                   href="https://forms.gle/YHTZtoX59xzVsoUP9"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:underline font-medium"
+                  className="text-primary-text hover:underline font-medium"
                 >
                   Give Feedback
                 </a>

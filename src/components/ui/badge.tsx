@@ -12,6 +12,12 @@ const badgeVariants = cva(
         secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
         destructive: "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
         outline: "text-foreground",
+        hypercar: "bg-badge-hypercar-bg text-badge-hypercar-fg border-badge-hypercar-border",
+        lmp2: "bg-badge-lmp2-bg text-badge-lmp2-fg border-badge-lmp2-border",
+        lmgt3: "bg-badge-lmgt3-bg text-badge-lmgt3-fg border-badge-lmgt3-border",
+        "status-active": "bg-badge-status-active-bg text-badge-status-active-fg border-badge-status-active-border",
+        "status-completed": "bg-badge-status-completed-bg text-badge-status-completed-fg border-badge-status-completed-border",
+        "tinted-primary": "bg-badge-tinted-primary-bg text-badge-tinted-primary-fg border-badge-tinted-primary-border",
       },
     },
     defaultVariants: {

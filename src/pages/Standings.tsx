@@ -54,13 +54,14 @@ const Standings = () => {
     switch (status) {
       case 'completed':
         return (
-          <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30">
+          <Badge variant="status-completed">
             {SEASON_STATUS.COMPLETED}
           </Badge>
         );
       case 'in-progress':
         return (
-          <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 animate-pulse">
+          <Badge variant="status-active" className="gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-current animate-pulse" aria-hidden="true" />
             {SEASON_STATUS.IN_PROGRESS}
           </Badge>
         );
@@ -395,7 +396,7 @@ const Standings = () => {
         <div className="flex items-center gap-3 mb-6">
           <Trophy className="w-6 h-6 text-wec-gold" />
           <h2 className="text-2xl font-bold">Hypercar</h2>
-          <Badge className="bg-primary/20 text-primary border-primary/30">
+          <Badge variant="hypercar">
             {CLASS_BADGES.HYPERCAR}
           </Badge>
         </div>
@@ -516,7 +517,7 @@ const Standings = () => {
         <div className="flex items-center gap-3 mb-6">
           <Trophy className="w-6 h-6 text-green-400" />
           <h2 className="text-2xl font-bold">LMGT3</h2>
-          <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
+          <Badge variant="lmgt3">
             {CLASS_BADGES.LMGT3}
           </Badge>
         </div>
@@ -603,7 +604,7 @@ const Standings = () => {
         <div className="flex items-center gap-3 mb-6">
           <Trophy className="w-6 h-6 text-blue-400" />
           <h2 className="text-2xl font-bold">LMP2</h2>
-          <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30">
+          <Badge variant="lmp2">
             {CLASS_BADGES.LMP2}
           </Badge>
         </div>
@@ -731,7 +732,7 @@ const Standings = () => {
           
           <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
             <span>{selectedSeason} FIA World Endurance Championship</span>
-            <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
+            <Badge variant="tinted-primary">
               {completedRounds}/{totalRounds} Rounds
             </Badge>
             {getSeasonStatusBadge()}

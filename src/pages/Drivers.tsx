@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Trophy, Flag, Medal, ChevronRight, Search, X } from 'lucide-react';
 import Header from '@/components/Header';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { drivers2024, drivers2026, getDriversByClass } from '@/data/wecData';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDriverProfile } from '@/hooks/useDriverProfile';
@@ -14,12 +14,12 @@ import { getFlagEmoji } from '@/lib/flagUtils';
 const Drivers = () => {
   const [searchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') ?? '');
-  const getClassBadge = (carClass: string) => {
+  const getClassBadgeVariant = (carClass: string): BadgeProps['variant'] => {
     switch (carClass) {
-      case 'HYPERCAR': return 'bg-primary/20 text-primary border-primary/30';
-      case 'LMP2': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-      case 'LMGT3': return 'bg-green-500/20 text-green-400 border-green-500/30';
-      default: return 'bg-muted text-muted-foreground';
+      case 'HYPERCAR': return 'hypercar';
+      case 'LMP2': return 'lmp2';
+      case 'LMGT3': return 'lmgt3';
+      default: return 'outline';
     }
   };
 
@@ -55,7 +55,7 @@ const Drivers = () => {
                 )}
               </div>
             </div>
-            <Badge variant="outline" className={`${getClassBadge(driver.class)} text-xs shrink-0 ml-2`}>
+            <Badge variant={getClassBadgeVariant(driver.class)} className="text-xs shrink-0 ml-2">
               {driver.class}
             </Badge>
           </div>

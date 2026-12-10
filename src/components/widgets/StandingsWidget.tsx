@@ -184,7 +184,7 @@ const StandingsWidget = () => {
         </div>
 
         <div className="flex items-center justify-between mb-3">
-          <Badge variant="outline" className={`text-xs ${selectedSeason === 2026 ? 'bg-primary/20 text-primary border-primary/30' : 'bg-green-500/10 text-green-400 border-green-500/30'}`}>
+          <Badge variant={selectedSeason === 2026 ? 'tinted-primary' : 'status-completed'} className="text-xs">
             {selectedSeason === 2026 ? 'Round 2 / 8' : `${selectedSeason} Season Complete`}
           </Badge>
           <Link to="/standings" className="text-xs text-primary hover:underline">All Championships</Link>

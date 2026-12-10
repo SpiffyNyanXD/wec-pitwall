@@ -290,7 +290,7 @@ const LeMans = () => {
                   <span className="text-muted-foreground">Lap Record (Hypercar)</span>
                   <span className="font-medium">3:26.9</span>
                 </div>
-                <span className="text-sm text-muted-foreground/80 text-right">Kamui Kobayashi (2024)</span>
+                <span className="text-sm text-muted-foreground text-right">Kamui Kobayashi (2024)</span>
               </li>
             </ul>
           </div>

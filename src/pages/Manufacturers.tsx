@@ -5,6 +5,7 @@ import { Trophy, Calendar, Car, Shield, Milestone, Flag } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { CarNumberChip } from '@/components/CarNumberChip';
 import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
 import BackButton from '@/components/BackButton';
@@ -70,7 +71,7 @@ const Manufacturers = () => {
             animate={{ opacity: 1, y: 0 }}
             className="mt-6"
           >
-            <Badge variant="outline" className="mb-4 border-primary/50 text-primary uppercase tracking-widest bg-primary/10">
+            <Badge variant="tinted-primary" className="mb-4 uppercase tracking-widest">
               <Car className="w-3 h-3 mr-2" />
               World Endurance Championship
             </Badge>
@@ -269,18 +270,7 @@ const Manufacturers = () => {
                   {cars.map((car, cIndex) => (
                     <Card key={`${car.id}-${cIndex}`} className="glass-card hover:border-primary/50 transition-colors">
                       <CardContent className="p-4 flex items-center gap-4">
-                        <div
-                          className="w-12 h-12 rounded-lg flex items-center justify-center shrink-0 shadow-lg relative overflow-hidden"
-                          style={{ backgroundColor: `${car.color}22`, border: `1px solid ${car.color}55` }}
-                        >
-                          <div
-                            className="absolute inset-0 opacity-20"
-                            style={{ backgroundColor: car.color }}
-                          />
-                          <span className="font-racing text-lg font-bold relative z-10" style={{ color: car.color }}>
-                            {car.carNumber}
-                          </span>
-                        </div>
+                        <CarNumberChip carNumber={car.carNumber} color={car.color} size="sm" />
                         <div>
                           <p className="font-medium text-sm leading-tight line-clamp-2">{car.name}</p>
                           <p className="text-xs text-muted-foreground mt-0.5">{car.manufacturer}</p>
