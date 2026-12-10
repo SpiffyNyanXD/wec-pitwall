@@ -1,4 +1,3 @@
-import { AUTH_ENABLED } from '@/lib/featureFlags';
 import SEOHead from "@/components/SEOHead";
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
@@ -32,7 +31,7 @@ const FavoritesPage = () => {
   const teamsList: Record<string, unknown>[] = [];
 
   const loadFavorites = async () => {
-    if ((AUTH_ENABLED && !user) || !supabase) {
+    if (!user || !supabase) {
       setLoading(false);
       return;
     }
@@ -57,7 +56,7 @@ const FavoritesPage = () => {
   }, [user]);
 
   const addFavorite = async (team: Record<string, unknown>) => {
-    if (AUTH_ENABLED && !user) {
+    if (!user) {
       toast.error('Please sign in to add favorites');
       return;
     }
@@ -84,7 +83,7 @@ const FavoritesPage = () => {
   };
 
   const removeFavorite = async (favoriteId: string) => {
-    if ((AUTH_ENABLED && !user) || !supabase) return;
+    if (!user || !supabase) return;
 
     const { error } = await supabase
       .from('favorite_teams')
@@ -113,7 +112,7 @@ const FavoritesPage = () => {
     }
   };
 
-  if (AUTH_ENABLED && !user) {
+  if (!user) {
     return (
       <div className="min-h-screen bg-background">
         <Header />

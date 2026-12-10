@@ -1,4 +1,3 @@
-import { AUTH_ENABLED } from '@/lib/featureFlags';
 import SEOHead from "@/components/SEOHead";
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
@@ -68,14 +67,18 @@ const SettingsPage = () => {
   }, [profile]);
 
   const handleMarketingConsentChange = async (checked: boolean) => {
-    setMarketingConsent(checked);
     if (!user) return;
+    if (!supabase) {
+      toast.error('Supabase is not configured');
+      return;
+    }
+    setMarketingConsent(checked);
     const { error: profileError } = await supabase
       .from('profiles')
       .update({ marketing_emails: checked })
-      .eq('user_id', user?.id);
-    if (error) {
-      console.error('Failed to update marketing consent:', error);
+      .eq('user_id', user.id);
+    if (profileError) {
+      console.error('Failed to update marketing consent:', profileError);
       setMarketingConsent(!checked); // revert on error
       toast.error('Failed to update privacy preferences');
     } else {
@@ -104,6 +107,10 @@ const SettingsPage = () => {
     setUsernameStatus('checking');
     if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
+      if (!supabase) {
+        setUsernameStatus('idle');
+        return;
+      }
       const { data } = await supabase.rpc('is_username_available', { uname: cleaned });
       setUsernameStatus(data ? 'available' : 'taken');
     }, 500);
@@ -162,7 +169,7 @@ const SettingsPage = () => {
   };
 
   const updateNotificationSetting = async (key: string, value: boolean) => {
-    if (AUTH_ENABLED && !user) {
+    if (!user) {
       toast.error('Please sign in to update settings');
       return;
     }
@@ -188,7 +195,7 @@ const SettingsPage = () => {
     }
   };
 
-  if (AUTH_ENABLED && !user) {
+  if (!user) {
     return (
       <div className="min-h-screen bg-background">
         <Header />
@@ -457,67 +464,73 @@ const SettingsPage = () => {
           </Link>
 
           {/* Danger Zone */}
-          <div className="glass-card p-6 mt-6 border-destructive/20">
-            <h3 className="text-lg font-bold text-destructive mb-2">Danger Zone</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Once you delete your account, there is no going back. Please be certain.
-            </p>
-            <div className="flex gap-4">
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="destructive">Delete Account</Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Delete Account</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This will permanently delete your account and all associated data. This action cannot be undone.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-                    <AlertDialogAction
-                      disabled={isDeleting}
-                      onClick={async (e) => {
-                        e.preventDefault();
-                        setIsDeleting(true);
+          {user && (
+            <div className="glass-card p-6 mt-6 border-destructive/20">
+              <h3 className="text-lg font-bold text-destructive mb-2">Danger Zone</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Once you delete your account, there is no going back. Please be certain.
+              </p>
+              <div className="flex gap-4">
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive">Delete Account</Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete Account</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This will permanently delete your account and all associated data. This action cannot be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        disabled={isDeleting}
+                        onClick={async (e) => {
+                          e.preventDefault();
+                          if (!user) {
+                            toast.error('Please sign in to delete your account.');
+                            return;
+                          }
+                          setIsDeleting(true);
 
-                        if (!supabase) {
-                          setIsDeleting(false);
-                          toast.error('Failed to delete account. Please contact support.');
-                          return;
-                        }
-
-                        try {
-                          const { error } = await supabase.functions.invoke('delete-user');
-                          if (error) {
+                          if (!supabase) {
                             setIsDeleting(false);
                             toast.error('Failed to delete account. Please contact support.');
                             return;
                           }
-                          await signOut();
-                          toast.success('Account deleted successfully.');
-                          navigate('/');
-                        } catch (err) {
-                          setIsDeleting(false);
-                          toast.error('Failed to delete account. Please contact support.');
-                        }
-                      }}
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                    >
-                      {isDeleting ? 'Deleting...' : 'Delete Forever'}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-              <Button variant="outline" onClick={async () => {
-                await signOut();
-                navigate('/');
-              }}>
-                Sign Out
-              </Button>
+
+                          try {
+                            const { error } = await supabase.functions.invoke('delete-user');
+                            if (error) {
+                              setIsDeleting(false);
+                              toast.error('Failed to delete account. Please contact support.');
+                              return;
+                            }
+                            await signOut();
+                            toast.success('Account deleted successfully.');
+                            navigate('/');
+                          } catch (err) {
+                            setIsDeleting(false);
+                            toast.error('Failed to delete account. Please contact support.');
+                          }
+                        }}
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      >
+                        {isDeleting ? 'Deleting...' : 'Delete Forever'}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+                <Button variant="outline" onClick={async () => {
+                  await signOut();
+                  navigate('/');
+                }}>
+                  Sign Out
+                </Button>
+              </div>
             </div>
-          </div>
+          )}
 
         </motion.div>
       </main>

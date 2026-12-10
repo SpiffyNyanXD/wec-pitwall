@@ -20,6 +20,7 @@ import Header from "@/components/Header";
 
 // Lazy load everything else
 const Auth = lazy(() => import("./pages/Auth"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
 const Drivers = lazy(() => import("./pages/Drivers"));
 const DriverProfile = lazy(() => import("./pages/DriverProfile"));
 const Teams = lazy(() => import("./pages/Teams"));
@@ -99,6 +100,7 @@ const App = () => (
             <RouteWrapper><Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/auth" element={<Auth />} />
+                <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/drivers" element={<Drivers />} />
               <Route path="/drivers/:id" element={<DriverProfile />} />
               <Route path="/teams" element={<Teams />} />
@@ -123,9 +125,11 @@ const App = () => (
               <Route path="/le-mans" element={<LeMans />} />
               <Route path="/manufacturers" element={<Manufacturers />} />
               <Route path="/notifications" element={
-                <Suspense fallback={<><Header /><PageLoader /></>}>
-                  <Notifications />
-                </Suspense>
+                <RequireAuth>
+                  <Suspense fallback={<><Header /><PageLoader /></>}>
+                    <Notifications />
+                  </Suspense>
+                </RequireAuth>
               } />
               <Route path="/privacy" element={
                 <Suspense fallback={<><Header /></>}>
