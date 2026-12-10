@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import { SEO_METADATA } from "@/lib/seoMetadata";
 import { useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Users, User, Factory, Info, Crown, Medal, Award, Calendar } from 'lucide-react';
@@ -688,11 +689,7 @@ const Standings = () => {
     <div className="min-h-screen bg-background">
 
 
-            <SEOHead
-        title="Championship Standings 2026 | WEC Pitwall"
-        description="2026 FIA WEC Championship standings — Hypercar drivers, manufacturers and LMGT3 after each round."
-        url="/standings"
-      />
+      <SEOHead routeKey="/standings" />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
@@ -709,7 +706,7 @@ const Standings = () => {
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <h1 className="text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold">
-              <span className="text-gradient">Championship Standings</span>
+              <span className="text-gradient">{SEO_METADATA['/standings'].h1}</span>
             </h1>
             
             {/* Season Selector */}

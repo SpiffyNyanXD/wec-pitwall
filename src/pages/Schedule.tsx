@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import { SEO_METADATA } from "@/lib/seoMetadata";
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, Clock, Trophy, ChevronRight } from 'lucide-react';
@@ -172,11 +173,7 @@ const Schedule = () => {
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode"
       }} />
 
-      <SEOHead
-        title="2026 WEC Race Schedule | WEC Pitwall"
-        description="Full 2026 FIA World Endurance Championship calendar. Dates, circuits and results for all 8 rounds including the 24 Hours of Le Mans."
-        url="/schedule"
-      />
+      <SEOHead routeKey="/schedule" />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
@@ -192,7 +189,7 @@ const Schedule = () => {
           className="mb-6 md:mb-8"
         >
           <h1 className="text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold mb-1 md:mb-2">
-            <span className="text-gradient">Race Calendar</span>
+            <span className="text-gradient">{SEO_METADATA['/schedule'].h1}</span>
           </h1>
           <p className="text-sm md:text-base text-muted-foreground">FIA World Endurance Championship</p>
         </motion.div>

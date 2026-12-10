@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import { SEO_METADATA } from "@/lib/seoMetadata";
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -30,11 +31,7 @@ const Index = () => {
 
 
 
-            <SEOHead
-        title="WEC Pitwall — Fan-Made WEC Companion"
-        description="Track WEC standings, race schedules, teams and drivers for the FIA World Endurance Championship."
-        url="/"
-      />
+      <SEOHead routeKey="/" />
       {/* Background effects */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
@@ -44,7 +41,7 @@ const Index = () => {
       <Header />
       
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 relative z-10">
-        <h1 className="sr-only">WEC Pitwall Dashboard - FIA World Endurance Championship Companion</h1>
+        <h1 className="sr-only">{SEO_METADATA['/'].h1}</h1>
         <motion.div 
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6"
           initial={{ opacity: 0 }}
