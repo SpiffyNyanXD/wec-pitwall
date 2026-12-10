@@ -148,13 +148,21 @@ describe('vercel.json security headers configuration', () => {
   it('loads Clarity from static /clarity.js with no inline executable scripts in index.html', () => {
     expect(fs.existsSync(clarityScriptPath)).toBe(true);
     const html = fs.readFileSync(indexHtmlPath, 'utf-8');
-    expect(html).toContain('<script src="/clarity.js" defer></script>');
 
-    const scriptTags = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
-    const inlineExecutableScripts = scriptTags.filter(([, attrs, body]) => {
-      const hasSrc = /\bsrc\s*=/i.test(attrs);
-      const isJsonLd = /type\s*=\s*["']application\/ld\+json["']/i.test(attrs);
-      return !hasSrc && !isJsonLd && body.trim().length > 0;
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const scriptElements = Array.from(doc.querySelectorAll('script'));
+
+    const clarityScript = scriptElements.find(
+      (script) => script.getAttribute('src') === '/clarity.js'
+    );
+    expect(clarityScript).toBeDefined();
+    expect(clarityScript?.hasAttribute('defer')).toBe(true);
+
+    const inlineExecutableScripts = scriptElements.filter((script) => {
+      const hasSrc = script.hasAttribute('src');
+      const isJsonLd =
+        script.getAttribute('type')?.toLowerCase() === 'application/ld+json';
+      return !hasSrc && !isJsonLd && (script.textContent?.trim().length ?? 0) > 0;
     });
 
     expect(inlineExecutableScripts).toHaveLength(0);
