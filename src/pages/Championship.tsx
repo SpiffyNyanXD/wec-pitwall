@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AuthGate } from "@/components/AuthGate";
 import Header from '@/components/Header';
+import { ChampionshipRowSkeleton } from '@/components/PageSkeleton';
 import ManufacturerProgressionChart from '@/components/charts/ManufacturerProgressionChart';
 import { standings2025, standings2024 } from '@/data/wecData';
 import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useSeasonDrivers, useRaces, useSeasonStats, useCarSeasonStats } from '@/hooks/useWecData';
@@ -46,80 +47,90 @@ const driversData2024 = [
   { round: 'R8 Bahrain', '#6 Porsche': 152, '#50 Ferrari': 115, '#7 Toyota': 113, '#51 Ferrari': 137, '#5 Porsche': 114, '#8 Toyota': 134 },
 ];
 
-const ManufacturerStandingsTable = ({ season, hcMfg, standings }: { season: string, hcMfg: Record<string, unknown>[], standings: Record<string, unknown> }) => (
-  <div className="glass-card p-6 rounded-xl">
-    <h3 className="font-bold text-xl mb-4 text-gradient">
-      {season === '2026' ? "Manufacturers Championship" : "Final Manufacturer Standings"}
-    </h3>
-    <div className="space-y-3">
-      {season === '2026' ? (
-        hcMfg.map((mfg: Record<string, unknown>, idx: number) => {
-          const isTied = hcMfg.filter((m: Record<string, unknown>) => m.total_points === mfg.total_points).length > 1;
-          return (
-            <div key={mfg.manufacturer} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-muted-foreground w-4">{mfg.position}</span>
-                  {isTied && <span className="text-[10px] font-bold text-yellow-500 bg-yellow-500/20 px-1 rounded">TIE</span>}
+const ManufacturerStandingsTable = ({ season, hcMfg, standings, loading = false }: { season: string, hcMfg: Record<string, unknown>[], standings: Record<string, unknown>, loading?: boolean }) => {
+  const isLoading = season === '2026' && loading;
+  return (
+    <div className="glass-card p-6 rounded-xl">
+      <h3 className="font-bold text-xl mb-4 text-gradient">
+        {season === '2026' ? "Manufacturers Championship" : "Final Manufacturer Standings"}
+      </h3>
+      <div className="space-y-3" aria-busy={isLoading ? true : undefined}>
+        {isLoading ? (
+          Array.from({ length: 8 }).map((_, idx) => <ChampionshipRowSkeleton key={idx} />)
+        ) : season === '2026' ? (
+          hcMfg.map((mfg: Record<string, unknown>, idx: number) => {
+            const isTied = hcMfg.filter((m: Record<string, unknown>) => m.total_points === mfg.total_points).length > 1;
+            return (
+              <div key={mfg.manufacturer} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-muted-foreground w-4">{mfg.position}</span>
+                    {isTied && <span className="text-[10px] font-bold text-yellow-500 bg-yellow-500/20 px-1 rounded">TIE</span>}
+                  </div>
+                  <span className="font-medium">{mfg.manufacturer}</span>
                 </div>
-                <span className="font-medium">{mfg.manufacturer}</span>
+                <span className="font-racing text-lg">{mfg.total_points}</span>
               </div>
-              <span className="font-racing text-lg">{mfg.total_points}</span>
+            );
+          })
+        ) : (
+          standings.hypercars.manufacturers.slice(0, 5).map((mfg: Record<string, unknown>, idx: number) => (
+            <div key={`item-${idx}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
+              <div className="flex items-center gap-3">
+                <span className="font-bold text-muted-foreground w-4">{mfg.position}</span>
+                <span className="font-medium">{mfg.manufacturer as string}</span>
+              </div>
+              <span className="font-racing text-lg">{mfg.points as string}</span>
             </div>
-          );
-        })
-      ) : (
-        standings.hypercars.manufacturers.slice(0, 5).map((mfg: Record<string, unknown>, idx: number) => (
-          <div key={`item-${idx}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-            <div className="flex items-center gap-3">
-              <span className="font-bold text-muted-foreground w-4">{mfg.position}</span>
-              <span className="font-medium">{mfg.manufacturer as string}</span>
-            </div>
-            <span className="font-racing text-lg">{mfg.points as string}</span>
-          </div>
-        ))
-      )}
+          ))
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
-const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: { season: string, hcDrivers: Record<string, unknown>[], standings: Record<string, unknown>, driverNamesMap: Record<string, string> }) => (
-  <div className="glass-card p-6 rounded-xl">
-    <h3 className="font-bold text-xl mb-4 text-gradient">
-      {season === '2026' ? "Hypercar Drivers Championship" : "Final Driver Standings"}
-    </h3>
-    <div className="space-y-3">
-      {season === '2026' ? (
-        hcDrivers.map((driver: Record<string, unknown>) => {
-          const names = driverNamesMap[driver.car_number] || driver.team_name;
-          return (
-            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
+const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap, loading = false }: { season: string, hcDrivers: Record<string, unknown>[], standings: Record<string, unknown>, driverNamesMap: Record<string, string>, loading?: boolean }) => {
+  const isLoading = season === '2026' && loading;
+  return (
+    <div className="glass-card p-6 rounded-xl">
+      <h3 className="font-bold text-xl mb-4 text-gradient">
+        {season === '2026' ? "Hypercar Drivers Championship" : "Final Driver Standings"}
+      </h3>
+      <div className="space-y-3" aria-busy={isLoading ? true : undefined}>
+        {isLoading ? (
+          Array.from({ length: 8 }).map((_, idx) => <ChampionshipRowSkeleton key={idx} />)
+        ) : season === '2026' ? (
+          hcDrivers.map((driver: Record<string, unknown>) => {
+            const names = driverNamesMap[driver.car_number] || driver.team_name;
+            return (
+              <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
+                <div className="flex items-center gap-3">
+                  <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
+                  <span className="font-medium text-sm truncate max-w-[200px]" title={names}>
+                    #{driver.car_number} {driver.manufacturer} — {names}
+                  </span>
+                </div>
+                <span className="font-racing text-lg">{driver.total_points}</span>
+              </div>
+            );
+          })
+        ) : (
+          standings.hypercars.drivers.slice(0, 6).map((driver: Record<string, unknown>, idx: number) => (
+            <div key={`item-${idx}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
               <div className="flex items-center gap-3">
                 <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-                <span className="font-medium text-sm truncate max-w-[200px]" title={names}>
-                  #{driver.car_number} {driver.manufacturer} — {names}
-                </span>
+                <span className="font-medium text-sm truncate max-w-[200px]">{driver.drivers as string}</span>
               </div>
-              <span className="font-racing text-lg">{driver.total_points}</span>
+              <span className="font-racing text-lg">{driver.points as string}</span>
             </div>
-          );
-        })
-      ) : (
-        standings.hypercars.drivers.slice(0, 6).map((driver: Record<string, unknown>, idx: number) => (
-          <div key={`item-${idx}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-            <div className="flex items-center gap-3">
-              <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-              <span className="font-medium text-sm truncate max-w-[200px]">{driver.drivers as string}</span>
-            </div>
-            <span className="font-racing text-lg">{driver.points as string}</span>
-          </div>
-        ))
-      )}
+          ))
+        )}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
-const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap }: { lmgt3Drivers: Record<string, unknown>[], driverNamesMap: Record<string, string> }) => (
+const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap, loading = false }: { lmgt3Drivers: Record<string, unknown>[], driverNamesMap: Record<string, string>, loading?: boolean }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -127,21 +138,25 @@ const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap }: { lmgt3Drivers: R
   >
     <div className="glass-card p-6 rounded-xl">
       <h3 className="font-bold text-xl mb-4 text-gradient">LMGT3 Drivers Championship</h3>
-      <div className="space-y-3">
-        {lmgt3Drivers.map((driver: Record<string, unknown>) => {
-          const names = driverNamesMap[driver.car_number] || driver.team_name;
-          return (
-            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-              <div className="flex items-center gap-3">
-                <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-                <span className="font-medium text-sm truncate max-w-[200px]" title={names}>
-                  #{driver.car_number} {driver.team_name} — {names}
-                </span>
+      <div className="space-y-3" aria-busy={loading ? true : undefined}>
+        {loading ? (
+          Array.from({ length: 8 }).map((_, idx) => <ChampionshipRowSkeleton key={idx} />)
+        ) : (
+          lmgt3Drivers.map((driver: Record<string, unknown>) => {
+            const names = driverNamesMap[driver.car_number] || driver.team_name;
+            return (
+              <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
+                <div className="flex items-center gap-3">
+                  <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
+                  <span className="font-medium text-sm truncate max-w-[200px]" title={names}>
+                    #{driver.car_number} {driver.team_name} — {names}
+                  </span>
+                </div>
+                <span className="font-racing text-lg">{driver.total_points}</span>
               </div>
-              <span className="font-racing text-lg">{driver.total_points}</span>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   </motion.div>
@@ -152,9 +167,9 @@ export default function Championship() {
 
   const selectedSeason = Number(season);
   const is2026 = selectedSeason === 2026;
-  const { data: hcDrivers }   = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: hcMfg }       = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: lmgt3Drivers }= useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: hcDrivers, loading: hcDriversLoading }   = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: hcMfg, loading: hcMfgLoading }           = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: lmgt3Drivers, loading: lmgt3Loading }    = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
   const { data: driverNamesMap } = useSeasonDrivers(SEASON_2026_ID);
   const { data: races }       = useRaces(is2026 ? SEASON_2026_ID : null);
   useLmgt3TeamsStandings(SEASON_2026_ID);
@@ -202,12 +217,12 @@ export default function Championship() {
               animate={{ opacity: 1, y: 0 }}
               className="grid md:grid-cols-2 gap-8"
             >
-              <ManufacturerStandingsTable season={season} hcMfg={hcMfg} standings={standings} />
-              <DriverStandingsTable season={season} hcDrivers={hcDrivers} standings={standings} driverNamesMap={driverNamesMap} />
+              <ManufacturerStandingsTable season={season} hcMfg={hcMfg} standings={standings} loading={is2026 && hcMfgLoading} />
+              <DriverStandingsTable season={season} hcDrivers={hcDrivers} standings={standings} driverNamesMap={driverNamesMap} loading={is2026 && hcDriversLoading} />
             </motion.div>
 
-            {season === '2026' && lmgt3Drivers.length > 0 && (
-              <Lmgt3StandingsTable lmgt3Drivers={lmgt3Drivers} driverNamesMap={driverNamesMap} />
+            {season === '2026' && (lmgt3Loading || lmgt3Drivers.length > 0) && (
+              <Lmgt3StandingsTable lmgt3Drivers={lmgt3Drivers} driverNamesMap={driverNamesMap} loading={lmgt3Loading} />
             )}
 
             <motion.div
