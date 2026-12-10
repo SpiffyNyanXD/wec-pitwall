@@ -65,12 +65,12 @@ const StandingsWidget = () => {
   const EntryRow = ({ team, index }: { team: typeof teams[0]; index: number }) => (
     <Link to={`/teams/${team.id.replace('-2025', '')}`}>
       <motion.div
-        className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors group tap-highlight"
+        className="flex items-start sm:items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors group tap-highlight"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: index * 0.1 }}
       >
-        <div className="flex items-center w-6">
+        <div className="flex items-center w-6 shrink-0 pt-0.5 sm:pt-0">
           {getMedalIcon(index + 1) || (
             <span className={`font-racing text-sm ${getMedalColor(index + 1)}`}>
               {index + 1}
@@ -79,14 +79,14 @@ const StandingsWidget = () => {
         </div>
 
         <div
-          className="w-1 h-6 rounded-full"
+          className="w-1 h-6 rounded-full shrink-0 mt-0.5 sm:mt-0"
           style={{ backgroundColor: team.color }}
         />
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="font-racing text-xs font-bold text-primary">{team.carNumber}</span>
-            <p className="font-medium text-foreground text-sm truncate group-hover:text-primary transition-colors">
+          <div className="flex items-start sm:items-center gap-1.5">
+            <span className="font-racing text-xs font-bold text-primary shrink-0 leading-snug">{team.carNumber}</span>
+            <p className="font-medium text-foreground text-sm leading-snug break-words group-hover:text-primary transition-colors">
               {team.name}
             </p>
           </div>
@@ -95,7 +95,7 @@ const StandingsWidget = () => {
           </p>
         </div>
 
-        <div className="text-right">
+        <div className="text-right shrink-0 whitespace-nowrap">
           <span className="font-racing text-sm font-bold text-foreground">
             {team.points}
           </span>
@@ -119,21 +119,21 @@ const StandingsWidget = () => {
     return (
       <div onClick={handleClick} className="cursor-pointer relative">
         <motion.div
-          className={`flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors tap-highlight ${AUTH_ENABLED && !user ? 'opacity-80' : ''}`}
+          className={`flex items-start sm:items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors tap-highlight ${AUTH_ENABLED && !user ? 'opacity-80' : ''}`}
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: index * 0.1 }}
         >
-          <div className="flex items-center w-6">
+          <div className="flex items-center w-6 shrink-0">
             {getMedalIcon(index + 1) || (
               <span className={`font-racing text-sm ${getMedalColor(index + 1)}`}>
                 {index + 1}
               </span>
             )}
           </div>
-          <span className="text-sm">{driver.countryFlag}</span>
-          <span className="flex-1 text-foreground text-sm truncate">{driver.displayName}</span>
-          <span className="font-racing text-sm font-bold">{driver.points} <span className="text-xs text-muted-foreground">pts</span></span>
+          <span className="text-sm shrink-0">{driver.countryFlag}</span>
+          <span className="flex-1 min-w-0 text-foreground text-sm leading-snug break-words">{driver.displayName}</span>
+          <span className="font-racing text-sm font-bold shrink-0 whitespace-nowrap">{driver.points} <span className="text-xs text-muted-foreground">pts</span></span>
         </motion.div>
         {AUTH_ENABLED && !user && (
           <div className="absolute top-2 right-2">

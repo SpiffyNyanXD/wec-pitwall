@@ -155,9 +155,9 @@ const Standings = () => {
     >
       <Link
         to={`/drivers/${driver.id}`}
-        className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
+        className="flex items-start sm:items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
       >
-        <div className="flex items-center gap-2 w-12">
+        <div className="flex items-center gap-2 w-8 sm:w-12 shrink-0">
           {getMedalIcon(position) || (
             <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
               {position}
@@ -165,18 +165,18 @@ const Standings = () => {
           )}
         </div>
         
-        <div className="w-8 h-8 rounded-full bg-muted/50 flex items-center justify-center text-sm">
+        <div className="w-8 h-8 rounded-full bg-muted/50 flex items-center justify-center text-sm shrink-0">
           {driver.countryFlag}
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-foreground text-sm truncate group-hover:text-primary transition-colors">
+          <p className="font-medium text-foreground text-sm leading-snug break-words group-hover:text-primary transition-colors">
             {driver.displayName}
           </p>
-          <p className="text-xs text-muted-foreground truncate">{driver.team} {driver.carNumber}</p>
+          <p className="text-xs text-muted-foreground break-words">{driver.team} {driver.carNumber}</p>
         </div>
 
-        <div className="text-right">
+        <div className="text-right shrink-0 whitespace-nowrap">
           <span className="font-racing text-lg 3xl:text-2xl font-bold text-foreground">{driver.points}</span>
           <span className="text-xs text-muted-foreground ml-1">pts</span>
         </div>
@@ -192,9 +192,9 @@ const Standings = () => {
     >
       <Link
         to={`/teams/${team.id}`}
-        className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
+        className="flex items-start sm:items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
       >
-        <div className="flex items-center gap-2 w-12">
+        <div className="flex items-center gap-2 w-8 sm:w-12 shrink-0">
           {getMedalIcon(position) || (
             <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
               {position}
@@ -206,7 +206,7 @@ const Standings = () => {
           <Tooltip>
             <TooltipTrigger asChild>
               <div 
-                className="w-8 h-8 rounded-md flex items-center justify-center border-2"
+                className="w-8 h-8 rounded-md flex items-center justify-center border-2 shrink-0"
                 style={{ 
                   backgroundColor: `${team.color}20`,
                   borderColor: team.color 
@@ -225,16 +225,16 @@ const Standings = () => {
         </TooltipProvider>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-racing text-sm font-bold text-primary">{team.carNumber}</span>
-            <p className="font-medium text-foreground text-sm truncate group-hover:text-primary transition-colors">
+          <div className="flex items-start sm:items-center gap-2">
+            <span className="font-racing text-sm font-bold text-primary shrink-0 leading-snug">{team.carNumber}</span>
+            <p className="font-medium text-foreground text-sm leading-snug break-words group-hover:text-primary transition-colors">
               {team.name}
             </p>
           </div>
-          <p className="text-xs text-muted-foreground truncate">{team.manufacturer} • {team.chassis || team.manufacturer}</p>
+          <p className="text-xs text-muted-foreground break-words">{team.manufacturer} • {team.chassis || team.manufacturer}</p>
         </div>
 
-        <div className="text-right">
+        <div className="text-right shrink-0 whitespace-nowrap">
           <span className="font-racing text-lg 3xl:text-2xl font-bold text-foreground">{team.points}</span>
           <span className="text-xs text-muted-foreground ml-1">pts</span>
         </div>
@@ -247,9 +247,9 @@ const Standings = () => {
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: position * 0.03 }}
-      className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all tap-highlight"
+      className="flex items-start sm:items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all tap-highlight"
     >
-      <div className="flex items-center gap-2 w-12">
+      <div className="flex items-center gap-2 w-8 sm:w-12 shrink-0">
         {getMedalIcon(position) || (
           <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
             {position}
@@ -258,7 +258,7 @@ const Standings = () => {
       </div>
       
       <div 
-        className="w-10 h-10 rounded-lg flex items-center justify-center border-2"
+        className="w-10 h-10 rounded-lg flex items-center justify-center border-2 shrink-0"
         style={{ 
           backgroundColor: `${manufacturer.color}20`,
           borderColor: manufacturer.color 
@@ -268,11 +268,11 @@ const Standings = () => {
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-foreground text-sm">{manufacturer.name}</p>
+        <p className="font-medium text-foreground text-sm leading-snug break-words">{manufacturer.name}</p>
         <p className="text-xs text-muted-foreground">{manufacturer.entries} entries</p>
       </div>
 
-      <div className="text-right">
+      <div className="text-right shrink-0 whitespace-nowrap">
         <span className="font-racing text-lg 3xl:text-2xl font-bold text-foreground">{manufacturer.points}</span>
         <span className="text-xs text-muted-foreground ml-1">pts</span>
       </div>
@@ -431,12 +431,12 @@ const Standings = () => {
                         <DriverRow key={`${driver.id}-${index}`} driver={driver} position={index + 1} />
                       ))
                     : historicData!.hypercars.drivers.map((driver: Record<string, unknown>, index: number) => (
-                        <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-muted-foreground w-4">{String(driver.position)}</span>
-                            <span className="font-medium text-sm">{String(driver.drivers)}</span>
+                        <div key={`${index}`} className="flex justify-between items-start sm:items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+                          <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                            <span className="font-bold text-muted-foreground w-4 shrink-0">{String(driver.position)}</span>
+                            <span className="font-medium text-sm leading-snug break-words min-w-0 flex-1">{String(driver.drivers)}</span>
                           </div>
-                          <span className="font-racing text-lg">{String(driver.points)} pts</span>
+                          <span className="font-racing text-lg shrink-0 whitespace-nowrap">{String(driver.points)} pts</span>
                         </div>
                       ))
                   }
@@ -462,12 +462,12 @@ const Standings = () => {
                         <EntryRow key={`${team.id}-${index}`} team={team} position={index + 1} />
                       ))
                     : historicData!.hypercars.teams.map((team: Record<string, unknown>, index: number) => (
-                        <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-muted-foreground w-4">{String(team.position)}</span>
-                            <span className="font-medium text-sm">{String(team.team)}</span>
+                        <div key={`${index}`} className="flex justify-between items-start sm:items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+                          <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                            <span className="font-bold text-muted-foreground w-4 shrink-0">{String(team.position)}</span>
+                            <span className="font-medium text-sm leading-snug break-words min-w-0 flex-1">{String(team.team)}</span>
                           </div>
-                          <span className="font-racing text-lg">{String(team.points)} pts</span>
+                          <span className="font-racing text-lg shrink-0 whitespace-nowrap">{String(team.points)} pts</span>
                         </div>
                       ))
                   }
@@ -493,12 +493,12 @@ const Standings = () => {
                         <ManufacturerRow key={`${manufacturer.name}-${index}`} manufacturer={manufacturer} position={index + 1} />
                       ))
                     : historicData!.hypercars.manufacturers.map((manufacturer: Record<string, unknown>, index: number) => (
-                        <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-muted-foreground w-4">{String(manufacturer.position)}</span>
-                            <span className="font-medium text-sm">{String(manufacturer.manufacturer)}</span>
+                        <div key={`${index}`} className="flex justify-between items-start sm:items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+                          <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                            <span className="font-bold text-muted-foreground w-4 shrink-0">{String(manufacturer.position)}</span>
+                            <span className="font-medium text-sm leading-snug break-words min-w-0 flex-1">{String(manufacturer.manufacturer)}</span>
                           </div>
-                          <span className="font-racing text-lg">{String(manufacturer.points)} pts</span>
+                          <span className="font-racing text-lg shrink-0 whitespace-nowrap">{String(manufacturer.points)} pts</span>
                         </div>
                       ))
                   }
@@ -548,12 +548,12 @@ const Standings = () => {
                         <DriverRow key={`${driver.id}-${index}`} driver={driver} position={index + 1} />
                       ))
                     : historicData!.lmgt3.drivers.map((driver: Record<string, unknown>, index: number) => (
-                        <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-muted-foreground w-4">{String(driver.position)}</span>
-                            <span className="font-medium text-sm">{String(driver.drivers)}</span>
+                        <div key={`${index}`} className="flex justify-between items-start sm:items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+                          <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                            <span className="font-bold text-muted-foreground w-4 shrink-0">{String(driver.position)}</span>
+                            <span className="font-medium text-sm leading-snug break-words min-w-0 flex-1">{String(driver.drivers)}</span>
                           </div>
-                          <span className="font-racing text-lg">{String(driver.points)} pts</span>
+                          <span className="font-racing text-lg shrink-0 whitespace-nowrap">{String(driver.points)} pts</span>
                         </div>
                       ))
                   }
@@ -579,12 +579,12 @@ const Standings = () => {
                         <EntryRow key={`${team.id}-${index}`} team={team} position={index + 1} />
                       ))
                     : historicData!.lmgt3.teams.map((team: Record<string, unknown>, index: number) => (
-                        <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-muted-foreground w-4">{String(team.position)}</span>
-                            <span className="font-medium text-sm">{String(team.team)}</span>
+                        <div key={`${index}`} className="flex justify-between items-start sm:items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+                          <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                            <span className="font-bold text-muted-foreground w-4 shrink-0">{String(team.position)}</span>
+                            <span className="font-medium text-sm leading-snug break-words min-w-0 flex-1">{String(team.team)}</span>
                           </div>
-                          <span className="font-racing text-lg">{String(team.points)} pts</span>
+                          <span className="font-racing text-lg shrink-0 whitespace-nowrap">{String(team.points)} pts</span>
                         </div>
                       ))
                   }
@@ -637,12 +637,12 @@ const Standings = () => {
                           <EntryRow key={`${team.id}-${index}`} team={team} position={index + 1} />
                         ))
                       : historicData!.lmp2.teams.map((team: Record<string, unknown>, index: number) => (
-                          <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                            <div className="flex items-center gap-3">
-                              <span className="font-bold text-muted-foreground w-4">{String(team.position)}</span>
-                              <span className="font-medium text-sm">{String(team.team)}</span>
+                          <div key={`${index}`} className="flex justify-between items-start sm:items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+                            <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                              <span className="font-bold text-muted-foreground w-4 shrink-0">{String(team.position)}</span>
+                              <span className="font-medium text-sm leading-snug break-words min-w-0 flex-1">{String(team.team)}</span>
                             </div>
-                            <span className="font-racing text-lg">{String(team.points)} pts</span>
+                            <span className="font-racing text-lg shrink-0 whitespace-nowrap">{String(team.points)} pts</span>
                           </div>
                         ))
                     }
@@ -660,12 +660,12 @@ const Standings = () => {
                           <DriverRow key={`${driver.id}-${index}`} driver={driver} position={index + 1} />
                         ))
                       : historicData!.lmp2.drivers.map((driver: Record<string, unknown>, index: number) => (
-                          <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                            <div className="flex items-center gap-3">
-                              <span className="font-bold text-muted-foreground w-4">{String(driver.position)}</span>
-                              <span className="font-medium text-sm">{String(driver.drivers)}</span>
+                          <div key={`${index}`} className="flex justify-between items-start sm:items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+                            <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                              <span className="font-bold text-muted-foreground w-4 shrink-0">{String(driver.position)}</span>
+                              <span className="font-medium text-sm leading-snug break-words min-w-0 flex-1">{String(driver.drivers)}</span>
                             </div>
-                            <span className="font-racing text-lg">{String(driver.points)} pts</span>
+                            <span className="font-racing text-lg shrink-0 whitespace-nowrap">{String(driver.points)} pts</span>
                           </div>
                         ))
                     }

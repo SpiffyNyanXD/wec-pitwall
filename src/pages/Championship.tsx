@@ -93,25 +93,25 @@ const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: 
         hcDrivers.map((driver: Record<string, unknown>) => {
           const names = driverNamesMap[driver.car_number] || driver.team_name;
           return (
-            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-              <div className="flex items-center gap-3">
-                <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-                <span className="font-medium text-sm truncate max-w-[200px]" title={names}>
+            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-start sm:items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+              <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                <span className="font-bold text-muted-foreground w-4 shrink-0">{driver.position}</span>
+                <span className="font-medium text-sm leading-snug break-words min-w-0 flex-1" title={names}>
                   #{driver.car_number} {driver.manufacturer} — {names}
                 </span>
               </div>
-              <span className="font-racing text-lg">{driver.total_points}</span>
+              <span className="font-racing text-lg shrink-0">{driver.total_points}</span>
             </div>
           );
         })
       ) : (
         standings.hypercars.drivers.slice(0, 6).map((driver: Record<string, unknown>, idx: number) => (
-          <div key={`item-${idx}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-            <div className="flex items-center gap-3">
-              <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-              <span className="font-medium text-sm truncate max-w-[200px]">{driver.drivers as string}</span>
+          <div key={`item-${idx}`} className="flex justify-between items-start sm:items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+            <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+              <span className="font-bold text-muted-foreground w-4 shrink-0">{driver.position}</span>
+              <span className="font-medium text-sm leading-snug break-words min-w-0 flex-1">{driver.drivers as string}</span>
             </div>
-            <span className="font-racing text-lg">{driver.points as string}</span>
+            <span className="font-racing text-lg shrink-0">{driver.points as string}</span>
           </div>
         ))
       )}
@@ -131,14 +131,14 @@ const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap }: { lmgt3Drivers: R
         {lmgt3Drivers.map((driver: Record<string, unknown>) => {
           const names = driverNamesMap[driver.car_number] || driver.team_name;
           return (
-            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-              <div className="flex items-center gap-3">
-                <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-                <span className="font-medium text-sm truncate max-w-[200px]" title={names}>
+            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-start sm:items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+              <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                <span className="font-bold text-muted-foreground w-4 shrink-0">{driver.position}</span>
+                <span className="font-medium text-sm leading-snug break-words min-w-0 flex-1" title={names}>
                   #{driver.car_number} {driver.team_name} — {names}
                 </span>
               </div>
-              <span className="font-racing text-lg">{driver.total_points}</span>
+              <span className="font-racing text-lg shrink-0">{driver.total_points}</span>
             </div>
           );
         })}

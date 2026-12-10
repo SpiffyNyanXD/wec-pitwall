@@ -270,19 +270,19 @@ const Manufacturers = () => {
                     <Card key={`${car.id}-${cIndex}`} className="glass-card hover:border-primary/50 transition-colors">
                       <CardContent className="p-4 flex items-center gap-4">
                         <div
-                          className="w-12 h-12 rounded-lg flex items-center justify-center shrink-0 shadow-lg relative overflow-hidden"
+                          className="min-w-[3.5rem] h-12 px-2 rounded-lg flex items-center justify-center shrink-0 shadow-lg relative"
                           style={{ backgroundColor: `${car.color}22`, border: `1px solid ${car.color}55` }}
                         >
                           <div
-                            className="absolute inset-0 opacity-20"
+                            className="absolute inset-0 rounded-lg opacity-20"
                             style={{ backgroundColor: car.color }}
                           />
-                          <span className="font-racing text-lg font-bold relative z-10" style={{ color: car.color }}>
+                          <span className="font-racing text-lg font-bold relative z-10 whitespace-nowrap" style={{ color: car.color }}>
                             {car.carNumber}
                           </span>
                         </div>
-                        <div>
-                          <p className="font-medium text-sm leading-tight line-clamp-2">{car.name}</p>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium text-sm leading-tight break-words">{car.name}</p>
                           <p className="text-xs text-muted-foreground mt-0.5">{car.manufacturer}</p>
                           <div className="flex items-center gap-2 mt-1">
                             <span className="text-xs text-muted-foreground">{car.class}</span>
