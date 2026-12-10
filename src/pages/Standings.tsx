@@ -35,15 +35,21 @@ const SEASON_2026_ID = 'a1b2c3d4-0001-0001-0001-000000000001';
 
 const Standings = () => {
   const [selectedSeason, setSelectedSeason] = useState<SeasonYear>(2026);
+  const [hypercarTab, setHypercarTab] = useState<string>('drivers');
+  const [lmgt3Tab, setLmgt3Tab] = useState<string>('drivers');
 
   const { drivers, teams, races, status } = SEASON_DATA[selectedSeason];
   
   // Use DB hooks for 2026
   const is2026 = selectedSeason === 2026;
   const { data: dbHypercarDrivers } = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: dbHypercarMfg } = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: dbHypercarMfg, loading: loadingHypercarMfg } = useHypercarManufacturersStandings(
+    is2026 && hypercarTab === 'manufacturers' ? SEASON_2026_ID : null
+  );
   const { data: dbLmgt3Drivers } = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: dbLmgt3Teams } = useLmgt3TeamsStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: dbLmgt3Teams, loading: loadingLmgt3Teams } = useLmgt3TeamsStandings(
+    is2026 && lmgt3Tab === 'teams' ? SEASON_2026_ID : null
+  );
 
   // Calculate completed rounds
   const completedRounds = races.filter(r => r.status === 'completed').length;
@@ -400,7 +406,7 @@ const Standings = () => {
           </Badge>
         </div>
 
-        <Tabs defaultValue="drivers" className="w-full">
+        <Tabs value={hypercarTab} onValueChange={setHypercarTab} className="w-full">
           <TabsList className="grid w-full max-w-md grid-cols-3 mb-6">
             <TabsTrigger value="drivers" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
               <User className="w-3 h-3" />
@@ -503,6 +509,12 @@ const Standings = () => {
                       ))
                   }
                 </div>
+              ) : !isHistoric && loadingHypercarMfg ? (
+                <div className="space-y-2 py-2" role="status" aria-label="Loading manufacturers standings">
+                  {[1, 2, 3].map((item) => (
+                    <div key={item} className="h-16 rounded-lg bg-muted/30 animate-pulse border border-border/50" />
+                  ))}
+                </div>
               ) : (
                 <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
               )}
@@ -521,7 +533,7 @@ const Standings = () => {
           </Badge>
         </div>
 
-        <Tabs defaultValue="drivers" className="w-full">
+        <Tabs value={lmgt3Tab} onValueChange={setLmgt3Tab} className="w-full">
           <TabsList className="grid w-full max-w-xs grid-cols-2 mb-6">
             <TabsTrigger value="drivers" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
               <User className="w-3 h-3" />
@@ -588,6 +600,12 @@ const Standings = () => {
                         </div>
                       ))
                   }
+                </div>
+              ) : !isHistoric && loadingLmgt3Teams ? (
+                <div className="space-y-2 py-2" role="status" aria-label="Loading LMGT3 teams standings">
+                  {[1, 2, 3].map((item) => (
+                    <div key={item} className="h-16 rounded-lg bg-muted/30 animate-pulse border border-border/50" />
+                  ))}
                 </div>
               ) : (
                 <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
