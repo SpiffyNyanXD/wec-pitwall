@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Flag, Calendar, Clock, CheckCircle, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { races } from '@/data/wecData';
+import type { Race } from '@/data/types';
 import { useTimezone } from '@/hooks/useTimezone';
 import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
-import { useMemo } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface TimeLeft {
   days: number;
@@ -21,13 +21,58 @@ interface TimeLeft {
 const CountdownWidget = () => {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [hasUpcomingRace, setHasUpcomingRace] = useState(true);
+  const [fallbackRaces, setFallbackRaces] = useState<Race[] | null>(null);
   const { convertTime } = useTimezone();
 
-  const { seasonId } = useActiveSeasonId();
-  const { data: dbRaces } = useRaces(seasonId);
+  const { seasonId, loading: seasonLoading } = useActiveSeasonId();
+  const { data: dbRaces, loading: racesLoading } = useRaces(seasonId);
+  const isRacesLoading = seasonLoading || racesLoading;
+
+  const hasDbRaces = Boolean(dbRaces && dbRaces.length > 0);
+
+  const dbUpcomingRace = useMemo(() => {
+    if (!hasDbRaces || !dbRaces) return undefined;
+    const now = new Date();
+    return dbRaces.find(r => {
+      const d = r.date || (r as Record<string, unknown>).scheduled_date as string;
+      return d && new Date(d) > now && r.status !== 'completed' && r.status !== 'cancelled' && r.status !== 'postponed';
+    });
+  }, [dbRaces, hasDbRaces]);
+
+  const dbLastCompletedRace = useMemo(() => {
+    if (!hasDbRaces || !dbRaces) return undefined;
+    return [...dbRaces].reverse().find(r => r.status === 'completed');
+  }, [dbRaces, hasDbRaces]);
+
+  const needsFallback = !isRacesLoading && (!hasDbRaces || (!dbUpcomingRace && !dbLastCompletedRace));
+
+  useEffect(() => {
+    if (!needsFallback || fallbackRaces !== null) {
+      return;
+    }
+
+    let cancelled = false;
+
+    import('@/data/seasons/2026Races')
+      .then(({ races2026 }) => {
+        if (!cancelled) {
+          setFallbackRaces(races2026);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load fallback countdown races:', err);
+        if (!cancelled) {
+          setFallbackRaces([]);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [needsFallback, fallbackRaces]);
 
   const nextRace = useMemo(() => {
-    const raceList = dbRaces && dbRaces.length > 0 ? dbRaces : races;
+    const raceList = hasDbRaces ? dbRaces : (fallbackRaces ?? []);
     const now = new Date();
     const upcoming = raceList.find(r => {
       const d = r.date || (r as Record<string, unknown>).scheduled_date as string;
@@ -45,7 +90,13 @@ const CountdownWidget = () => {
       duration: upcoming.duration || `${(upcoming as Record<string, unknown>).duration_hours || 6} Hours`,
       sessions: upcoming.sessions,
     };
-  }, [dbRaces]);
+  }, [dbRaces, hasDbRaces, fallbackRaces]);
+
+  const lastCompletedRace = useMemo(() => {
+    if (dbLastCompletedRace) return dbLastCompletedRace;
+    if (!fallbackRaces) return undefined;
+    return [...fallbackRaces].reverse().find(r => r.status === 'completed');
+  }, [dbLastCompletedRace, fallbackRaces]);
   
   useEffect(() => {
     if (!nextRace) {
@@ -97,10 +148,34 @@ const CountdownWidget = () => {
     </motion.div>
   );
 
+  if (isRacesLoading || (needsFallback && fallbackRaces === null)) {
+    return (
+      <motion.div
+        className="glass-card p-6 md:p-8 relative overflow-hidden"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className="space-y-4">
+          <Skeleton className="h-4 w-24" />
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <div className="space-y-2 flex-1">
+              <Skeleton className="h-8 w-64 max-w-full" />
+              <Skeleton className="h-4 w-48 max-w-full" />
+            </div>
+            <div className="flex gap-2 md:gap-4">
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="h-16 w-14 md:h-20 md:w-20 rounded-lg" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
   // If no upcoming races, show season complete message
   if (!nextRace || !hasUpcomingRace) {
-    const lastCompletedRace = [...races].reverse().find(r => r.status === 'completed');
-    
     return (
       <motion.div 
         className="glass-card p-6 md:p-8 relative overflow-hidden"

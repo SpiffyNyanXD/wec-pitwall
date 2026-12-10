@@ -13,12 +13,10 @@ import { SkeletonBox } from "@/components/PageSkeleton";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { CookieConsentListener } from "@/components/CookieConsentListener";
 
-// Keep Index as eager (it's the first page)
-import Index from "./pages/Index";
-
 import Header from "@/components/Header";
 
-// Lazy load everything else
+// Lazy load all route pages
+const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Drivers = lazy(() => import("./pages/Drivers"));
 const DriverProfile = lazy(() => import("./pages/DriverProfile"));
