@@ -1,5 +1,5 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback, memo } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Users, User, Crown, Medal, Award, Lock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
@@ -9,63 +9,101 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 
-const StandingsWidget = () => {
-  const [selectedSeason, setSelectedSeason] = useState<2025 | 2026>(2026);
-  const { user } = useAuth();
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const navigate = useNavigate();
+type StandingsTeam =
+  | (typeof hypercars2026)[number]
+  | (typeof teams2025)[number]
+  | (typeof teams2024)[number];
 
-  const teams = selectedSeason === 2026 ? hypercars2026 : (selectedSeason === 2025 ? teams2025 : teams2024);
-  const drivers = selectedSeason === 2026 ? standings2026.hypercars.drivers : (selectedSeason === 2025 ? standings2025.hypercars.drivers : drivers2024);
+type StandingsDriver = (
+  | (typeof standings2026.hypercars.drivers)[number]
+  | (typeof standings2025.hypercars.drivers)[number]
+  | (typeof drivers2024)[number]
+) & {
+  displayName: string;
+};
 
-  const getMedalIcon = (position: number) => {
-    switch (position) {
-      case 1: return <Crown className="w-4 h-4 text-wec-gold" />;
-      case 2: return <Medal className="w-4 h-4 text-wec-silver" />;
-      case 3: return <Award className="w-4 h-4 text-wec-bronze" />;
-      default: return null;
-    }
+const getMedalIcon = (position: number) => {
+  switch (position) {
+    case 1: return <Crown className="w-4 h-4 text-wec-gold" />;
+    case 2: return <Medal className="w-4 h-4 text-wec-silver" />;
+    case 3: return <Award className="w-4 h-4 text-wec-bronze" />;
+    default: return null;
+  }
+};
+
+const getMedalColor = (position: number) => {
+  switch (position) {
+    case 1: return 'text-wec-gold font-bold';
+    case 2: return 'text-wec-silver';
+    case 3: return 'text-wec-bronze';
+    default: return 'text-muted-foreground';
+  }
+};
+
+const EntryRow = memo(({ team, index }: { team: StandingsTeam; index: number }) => (
+  <Link to={`/teams/${team.id.replace('-2025', '')}`}>
+    <motion.div
+      className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors group tap-highlight"
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: index * 0.1 }}
+    >
+      <div className="flex items-center w-6">
+        {getMedalIcon(index + 1) || (
+          <span className={`font-racing text-sm ${getMedalColor(index + 1)}`}>
+            {index + 1}
+          </span>
+        )}
+      </div>
+
+      <div
+        className="w-1 h-6 rounded-full"
+        style={{ backgroundColor: team.color }}
+      />
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-1.5">
+          <span className="font-racing text-xs font-bold text-primary">{team.carNumber}</span>
+          <p className="font-medium text-foreground text-sm truncate group-hover:text-primary transition-colors">
+            {team.name}
+          </p>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {team.manufacturer}
+        </p>
+      </div>
+
+      <div className="text-right">
+        <span className="font-racing text-sm font-bold text-foreground">
+          {team.points}
+        </span>
+        <span className="text-xs text-muted-foreground ml-0.5">pts</span>
+      </div>
+    </motion.div>
+  </Link>
+));
+EntryRow.displayName = 'EntryRow';
+
+const DriverRow = memo(({
+  driver,
+  index,
+  isLocked,
+  onSelect,
+}: {
+  driver: StandingsDriver;
+  index: number;
+  isLocked: boolean;
+  onSelect: (driverId: string) => void;
+}) => {
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    onSelect(driver.id);
   };
 
-  const getMedalColor = (position: number) => {
-    switch (position) {
-      case 1: return 'text-wec-gold font-bold';
-      case 2: return 'text-wec-silver';
-      case 3: return 'text-wec-bronze';
-      default: return 'text-muted-foreground';
-    }
-  };
-
-  // Get drivers grouped by crew (shared points)
-  const getDriversStandings = useMemo(() => {
-    return () => {
-      const hypercarDrivers = drivers.filter(d => d.class === 'HYPERCAR');
-      const driverGroups: Record<string, typeof hypercarDrivers> = {};
-
-      hypercarDrivers.forEach(driver => {
-        const key = `${driver.teamId}-${driver.points}`;
-        if (!driverGroups[key]) {
-          driverGroups[key] = [];
-        }
-        driverGroups[key].push(driver);
-      });
-
-      return Object.values(driverGroups)
-        .map(crew => ({
-          ...crew[0],
-          displayName: crew.map(d => d.lastName || d.name.split(' ').pop()).join(' / ')
-        }))
-        .sort((a, b) => b.points - a.points);
-    };
-  }, [drivers]);
-
-  const hypercarTeams = teams.filter(t => t.class === 'HYPERCAR').sort((a, b) => b.points - a.points);
-  const driversStandings = useMemo(() => getDriversStandings(), [getDriversStandings]);
-
-  const EntryRow = ({ team, index }: { team: typeof teams[0]; index: number }) => (
-    <Link to={`/teams/${team.id.replace('-2025', '')}`}>
+  return (
+    <div onClick={handleClick} className="cursor-pointer relative">
       <motion.div
-        className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors group tap-highlight"
+        className={`flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors tap-highlight ${isLocked ? 'opacity-80' : ''}`}
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: index * 0.1 }}
@@ -77,72 +115,64 @@ const StandingsWidget = () => {
             </span>
           )}
         </div>
-
-        <div
-          className="w-1 h-6 rounded-full"
-          style={{ backgroundColor: team.color }}
-        />
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="font-racing text-xs font-bold text-primary">{team.carNumber}</span>
-            <p className="font-medium text-foreground text-sm truncate group-hover:text-primary transition-colors">
-              {team.name}
-            </p>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {team.manufacturer}
-          </p>
+        <span className="text-sm">{driver.countryFlag}</span>
+        <span className="flex-1 text-foreground text-sm truncate">{driver.displayName}</span>
+        <span className="font-racing text-sm font-bold">{driver.points} <span className="text-xs text-muted-foreground">pts</span></span>
+      </motion.div>
+      {isLocked && (
+        <div className="absolute top-2 right-2">
+          <Lock className="w-3 h-3 text-zinc-400" />
         </div>
+      )}
+    </div>
+  );
+});
+DriverRow.displayName = 'DriverRow';
 
-        <div className="text-right">
-          <span className="font-racing text-sm font-bold text-foreground">
-            {team.points}
-          </span>
-          <span className="text-xs text-muted-foreground ml-0.5">pts</span>
-        </div>
-        {AUTH_ENABLED && showAuthModal && <AuthModal featureName="Driver Profiles" onClose={() => setShowAuthModal(false)} />}
-    </motion.div>
-    </Link>
+const StandingsWidget = () => {
+  const [selectedSeason, setSelectedSeason] = useState<2025 | 2026>(2026);
+  const { user } = useAuth();
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const navigate = useNavigate();
+
+  const teams = selectedSeason === 2026 ? hypercars2026 : (selectedSeason === 2025 ? teams2025 : teams2024);
+  const drivers = selectedSeason === 2026 ? standings2026.hypercars.drivers : (selectedSeason === 2025 ? standings2025.hypercars.drivers : drivers2024);
+
+  const hypercarTeams = useMemo(
+    () => teams.filter(t => t.class === 'HYPERCAR').sort((a, b) => b.points - a.points),
+    [teams]
   );
 
-  const DriverRow = ({ driver, index }: { driver: ReturnType<typeof getDriversStandings>[0]; index: number }) => {
-    const handleClick = (e: React.MouseEvent) => {
-      e.preventDefault();
-      if (!AUTH_ENABLED || user) {
-        navigate(`/drivers/${driver.id.replace('-2025', '')}`);
-      } else {
-        setShowAuthModal(true);
-      }
-    };
+  // Get drivers grouped by crew (shared points)
+  const driversStandings = useMemo<StandingsDriver[]>(() => {
+    const hypercarDrivers = drivers.filter(d => d.class === 'HYPERCAR');
+    const driverGroups: Record<string, typeof hypercarDrivers> = {};
 
-    return (
-      <div onClick={handleClick} className="cursor-pointer relative">
-        <motion.div
-          className={`flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors tap-highlight ${AUTH_ENABLED && !user ? 'opacity-80' : ''}`}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: index * 0.1 }}
-        >
-          <div className="flex items-center w-6">
-            {getMedalIcon(index + 1) || (
-              <span className={`font-racing text-sm ${getMedalColor(index + 1)}`}>
-                {index + 1}
-              </span>
-            )}
-          </div>
-          <span className="text-sm">{driver.countryFlag}</span>
-          <span className="flex-1 text-foreground text-sm truncate">{driver.displayName}</span>
-          <span className="font-racing text-sm font-bold">{driver.points} <span className="text-xs text-muted-foreground">pts</span></span>
-        </motion.div>
-        {AUTH_ENABLED && !user && (
-          <div className="absolute top-2 right-2">
-            <Lock className="w-3 h-3 text-zinc-400" />
-          </div>
-        )}
-      </div>
-    );
-  };
+    hypercarDrivers.forEach(driver => {
+      const key = `${driver.teamId}-${driver.points}`;
+      if (!driverGroups[key]) {
+        driverGroups[key] = [];
+      }
+      driverGroups[key].push(driver);
+    });
+
+    return Object.values(driverGroups)
+      .map(crew => ({
+        ...crew[0],
+        displayName: crew.map(d => d.lastName || d.name.split(' ').pop()).join(' / ')
+      }))
+      .sort((a, b) => b.points - a.points);
+  }, [drivers]);
+
+  const isDriverLocked = AUTH_ENABLED && !user;
+
+  const handleDriverSelect = useCallback((driverId: string) => {
+    if (!AUTH_ENABLED || user) {
+      navigate(`/drivers/${driverId.replace('-2025', '')}`);
+    } else {
+      setShowAuthModal(true);
+    }
+  }, [navigate, user]);
 
   return (
     <motion.div
@@ -209,12 +239,20 @@ const StandingsWidget = () => {
 
         <TabsContent value="drivers" className="mt-0 space-y-1">
           {driversStandings.slice(0, 6).map((driver, index) => (
-            <DriverRow key={driver.id} driver={driver} index={index} />
+            <DriverRow
+              key={driver.id}
+              driver={driver}
+              index={index}
+              isLocked={isDriverLocked}
+              onSelect={handleDriverSelect}
+            />
           ))}
         </TabsContent>
       </Tabs>
 
-
+      {AUTH_ENABLED && showAuthModal && (
+        <AuthModal featureName="Driver Profiles" onClose={() => setShowAuthModal(false)} />
+      )}
     </motion.div>
   );
 };

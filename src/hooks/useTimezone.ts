@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { formatInTimeZone, toDate } from 'date-fns-tz';
 
 export type TimezonePreference = 'auto' | 'UTC' | 'Europe/Paris' | 'Asia/Kolkata' | 'Asia/Tokyo' | 'America/Sao_Paulo' | 'America/Chicago' | 'Asia/Riyadh';
@@ -10,10 +10,10 @@ export const useTimeFormat = () => {
     () => (localStorage.getItem('wec-time-format') as TimeFormat) || '24h'
   );
 
-  const updateTimeFormat = (format: TimeFormat) => {
+  const updateTimeFormat = useCallback((format: TimeFormat) => {
     setTimeFormat(format);
     localStorage.setItem('wec-time-format', format);
-  };
+  }, []);
 
   return { timeFormat, setTimeFormat: updateTimeFormat };
 };
@@ -52,20 +52,30 @@ export const useTimezone = () => {
     localStorage.setItem('wec-timezone', timezone);
   }, [timezone]);
 
-  const getTargetTimezone = () => {
+  const targetTimezone = useMemo(() => {
     if (timezone === 'auto') {
       return Intl.DateTimeFormat().resolvedOptions().timeZone;
     }
     return timezone;
-  };
+  }, [timezone]);
+
+  const getTargetTimezone = useCallback(() => targetTimezone, [targetTimezone]);
 
   const { timeFormat } = useTimeFormat();
 
-  const convertTime = (dateStr: string, timeStr: string, circuitName: string) => {
+  const conversionCacheRef = useRef(new Map<string, string>());
+
+  const convertTime = useCallback((dateStr: string, timeStr: string, circuitName: string) => {
     if (!dateStr || !timeStr || !circuitName) return timeStr;
+
+    const cacheKey = `${dateStr}|${timeStr}|${circuitName}|${targetTimezone}|${timeFormat}`;
+    const cached = conversionCacheRef.current.get(cacheKey);
+    if (cached !== undefined) {
+      return cached;
+    }
+
     try {
       const sourceTimezone = CIRCUIT_TIMEZONES[circuitName] || 'UTC';
-      const targetTimezone = getTargetTimezone();
 
       const [hours, minutes] = timeStr.split(':');
       // Create a string that can be parsed as UTC, then we will pretend it's the local time
@@ -82,12 +92,13 @@ export const useTimezone = () => {
       const formatString = timeFormat === '12h' ? 'hh:mm a' : 'HH:mm';
       const formattedTime = formatInTimeZone(dateInSourceTZ, targetTimezone, formatString);
 
+      conversionCacheRef.current.set(cacheKey, formattedTime);
       return formattedTime;
     } catch (e) {
       console.error('Error converting time', e);
       return timeStr;
     }
-  };
+  }, [targetTimezone, timeFormat]);
 
   return { timezone, setTimezone, getTargetTimezone, convertTime };
 };

@@ -1,7 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Home, Calendar, Trophy, ArrowLeft } from 'lucide-react';
-import Header from '@/components/Header';
 
 const quickLinks = [
   { to: '/', label: 'Dashboard', icon: Home },
@@ -25,7 +24,6 @@ const NotFound = () => {
         <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-[100px]" />
       </div>
 
-      <Header />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-12 px-4 relative z-10 flex flex-col items-center justify-center min-h-[70vh]">
         <motion.div

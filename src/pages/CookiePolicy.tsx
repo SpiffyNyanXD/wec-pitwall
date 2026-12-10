@@ -1,5 +1,4 @@
 import SEOHead from '@/components/SEOHead';
-import Header from '@/components/Header';
 
 const cookiePolicyHTML = `
 <style>
@@ -94,7 +93,6 @@ export default function CookiePolicy() {
         title="Cookie Policy — WEC Pitwall"
         description="Cookie policy for WEC Pitwall analytics platform."
       />
-      <Header />
       <div className="min-h-screen bg-background px-4 py-16">
         <div className="max-w-3xl mx-auto">
           <div

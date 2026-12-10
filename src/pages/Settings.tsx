@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Settings, Bell, Heart, User, ChevronRight, LogIn } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import Header from '@/components/Header';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -191,7 +190,6 @@ const SettingsPage = () => {
   if (AUTH_ENABLED && !user) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
         <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -218,7 +216,6 @@ const SettingsPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead title="Settings" url="/settings" noIndex={true} />
-      <Header />
       
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4">
         <motion.div

@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Navigate, Outlet } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -79,10 +79,14 @@ const PageTracker = () => {
   return null;
 };
 
-const RouteWrapper = ({ children }: { children: React.ReactNode }) => {
-  const location = useLocation();
-  return <div key={location.pathname}>{children}</div>;
-};
+const MainLayout = () => (
+  <>
+    <Header />
+    <Suspense fallback={<PageLoader />}>
+      <Outlet />
+    </Suspense>
+  </>
+);
 
 const App = () => (
       <>
@@ -96,70 +100,44 @@ const App = () => (
         <BrowserRouter>
           <Suspense fallback={<PageLoader />}>
             <PageTracker />
-            <RouteWrapper><Routes>
+            <Routes>
+              <Route path="/auth" element={<Auth />} />
+              <Route element={<MainLayout />}>
                 <Route path="/" element={<Index />} />
-                <Route path="/auth" element={<Auth />} />
-              <Route path="/drivers" element={<Drivers />} />
-              <Route path="/drivers/:id" element={<DriverProfile />} />
-              <Route path="/teams" element={<Teams />} />
-              <Route path="/teams/:id" element={<TeamProfile />} />
-              <Route path="/circuits" element={<Circuits />} />
-              <Route path="/circuit/:id" element={<CircuitDetail />} />
-              <Route path="/schedule" element={<Schedule />} />
-              <Route path="/race/:id" element={<RaceProfile />} />
-              <Route path="/standings" element={<Standings />} />
-              <Route path="/championship" element={<Championship />} />
-              <Route path="/settings" element={
-                <RequireAuth>
-                  <Settings />
-                </RequireAuth>
-              } />
-              <Route path="/favorites" element={
-                <RequireAuth>
-                  <Favorites />
-                </RequireAuth>
-              } />
-              <Route path="/timeline" element={<Timeline />} />
-              <Route path="/le-mans" element={<LeMans />} />
-              <Route path="/manufacturers" element={<Manufacturers />} />
-              <Route path="/notifications" element={
-                <Suspense fallback={<><Header /><PageLoader /></>}>
-                  <Notifications />
-                </Suspense>
-              } />
-              <Route path="/privacy" element={
-                <Suspense fallback={<><Header /></>}>
-                  <PrivacyPolicy />
-                </Suspense>
-              } />
-              <Route path="/cookie-policy" element={
-                <Suspense fallback={<><Header /></>}>
-                  <CookiePolicy />
-                </Suspense>
-              } />
-              <Route path="/compare" element={
-                <Suspense fallback={<><Header /><PageLoader /></>}>
-                  <DriverComparison />
-                </Suspense>
-              } />
-              <Route path="/reset-password" element={
-                <Suspense fallback={<div />}>
-                  <ResetPassword />
-                </Suspense>
-              } />
-              <Route path="/data-request" element={
-                <Suspense fallback={<><Header /><PageLoader /></>}>
-                  <Dsar />
-                </Suspense>
-              } />
-              <Route path="/terms" element={
-                <Suspense fallback={<><Header /><PageLoader /></>}>
-                  <Terms />
-                </Suspense>
-              } />
+                <Route path="/drivers" element={<Drivers />} />
+                <Route path="/drivers/:id" element={<DriverProfile />} />
+                <Route path="/teams" element={<Teams />} />
+                <Route path="/teams/:id" element={<TeamProfile />} />
+                <Route path="/circuits" element={<Circuits />} />
+                <Route path="/circuit/:id" element={<CircuitDetail />} />
+                <Route path="/schedule" element={<Schedule />} />
+                <Route path="/race/:id" element={<RaceProfile />} />
+                <Route path="/standings" element={<Standings />} />
+                <Route path="/championship" element={<Championship />} />
+                <Route path="/settings" element={
+                  <RequireAuth>
+                    <Settings />
+                  </RequireAuth>
+                } />
+                <Route path="/favorites" element={
+                  <RequireAuth>
+                    <Favorites />
+                  </RequireAuth>
+                } />
+                <Route path="/timeline" element={<Timeline />} />
+                <Route path="/le-mans" element={<LeMans />} />
+                <Route path="/manufacturers" element={<Manufacturers />} />
+                <Route path="/notifications" element={<Notifications />} />
+                <Route path="/privacy" element={<PrivacyPolicy />} />
+                <Route path="/cookie-policy" element={<CookiePolicy />} />
+                <Route path="/compare" element={<DriverComparison />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/data-request" element={<Dsar />} />
+                <Route path="/terms" element={<Terms />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
-              </Routes></RouteWrapper>
+              </Route>
+            </Routes>
           </Suspense>
         </BrowserRouter>
         </TooltipProvider>
