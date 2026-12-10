@@ -172,7 +172,7 @@ const Teams = () => {
           </TabsList>
 
           <TabsContent value="HYPERCAR">
-            <div className="flex overflow-x-auto pb-4 mb-4 gap-2 no-scrollbar items-center">
+            <div className="flex flex-wrap gap-2 pb-2 mb-4 items-center">
               {manufacturers.map(mfg => (
                 <button
                   key={mfg}

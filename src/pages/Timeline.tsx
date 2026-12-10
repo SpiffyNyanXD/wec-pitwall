@@ -254,37 +254,39 @@ const Timeline = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="glass-card p-6 overflow-x-auto"
+            className="glass-card p-6"
           >
             <h2 className="text-2xl font-bold mb-6">Championship Progression (Top 5)</h2>
-            <table className="w-full text-sm text-left">
-              <thead className="text-xs text-muted-foreground uppercase bg-muted/50">
-                <tr>
-                  <th className="px-4 py-3 font-medium rounded-tl-lg">Team / Car</th>
-                  {completedRaces.map((race, index) => (
-                    <th key={race.id} className="px-4 py-3 font-racing text-center">
-                      R{index + 1}
-                    </th>
-                  ))}
-                  <th className="px-4 py-3 text-center rounded-tr-lg font-bold">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pointsProgression.map((entry, index) => (
-                  <tr key={entry.name} className="border-b border-border/50 hover:bg-muted/20">
-                    <td className="px-4 py-4 font-medium">{entry.name}</td>
-                    {entry.points.map((points, pIndex) => (
-                      <td key={pIndex} className="px-4 py-4 text-center font-racing">
-                        {points}
-                      </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="text-xs text-muted-foreground uppercase bg-muted/50">
+                  <tr>
+                    <th className="px-4 py-3 font-medium rounded-tl-lg sticky left-0 z-10 bg-muted">Team / Car</th>
+                    {completedRaces.map((race, index) => (
+                      <th key={race.id} className="px-4 py-3 font-racing text-center">
+                        R{index + 1}
+                      </th>
                     ))}
-                    <td className="px-4 py-4 text-center font-racing font-bold text-primary">
-                      {entry.points[entry.points.length - 1]}
-                    </td>
+                    <th className="px-4 py-3 text-center rounded-tr-lg font-bold">Total</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {pointsProgression.map((entry, index) => (
+                    <tr key={entry.name} className="border-b border-border/50 hover:bg-muted/20">
+                      <td className="px-4 py-4 font-medium sticky left-0 z-10 bg-card border-r border-border/50">{entry.name}</td>
+                      {entry.points.map((points, pIndex) => (
+                        <td key={pIndex} className="px-4 py-4 text-center font-racing">
+                          {points}
+                        </td>
+                      ))}
+                      <td className="px-4 py-4 text-center font-racing font-bold text-primary">
+                        {entry.points[entry.points.length - 1]}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </motion.div>
         )}
 
