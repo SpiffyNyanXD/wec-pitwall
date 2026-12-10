@@ -63,12 +63,37 @@ async function bootstrap() {
     );
   } catch (err) {
     console.error("Boot error:", err);
-    document.getElementById("root")!.innerHTML = `
-      <div style="color: red; padding: 20px; background: #000; font-family: monospace; height: 100vh; overflow: auto;">
-        <h2>Failed to boot the application</h2>
-        <pre>${err instanceof Error ? err.stack : String(err)}</pre>
-      </div>
-    `;
+    const root = document.getElementById("root");
+    if (!root) {
+      return;
+    }
+
+    const container = document.createElement("div");
+    container.style.color = "red";
+    container.style.padding = "20px";
+    container.style.background = "#000";
+    container.style.fontFamily = "monospace";
+    container.style.height = "100vh";
+    container.style.overflow = "auto";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Failed to boot the application";
+    container.appendChild(heading);
+
+    if (import.meta.env.DEV) {
+      const pre = document.createElement("pre");
+      pre.textContent =
+        err instanceof Error
+          ? err.stack || err.message || String(err)
+          : String(err);
+      container.appendChild(pre);
+    } else {
+      const message = document.createElement("p");
+      message.textContent = "Please reload the page and try again.";
+      container.appendChild(message);
+    }
+
+    root.replaceChildren(container);
   }
 }
 
