@@ -23,8 +23,8 @@ const passwordSchema = z.string().min(6, 'Password must be at least 6 characters
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
+  const [email, setEmail] = useState(() => localStorage.getItem('wec_remembered_email') ?? '');
+  const [rememberMe, setRememberMe] = useState(() => Boolean(localStorage.getItem('wec_remembered_email')));
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
@@ -73,14 +73,6 @@ const Auth = () => {
 
     return true;
   };
-
-  useEffect(() => {
-    const remembered = localStorage.getItem('wec_remembered_email');
-    if (remembered) {
-      setEmail(remembered);
-      setRememberMe(true);
-    }
-  }, []);
 
   const handleLoginSubmit = async () => {
     if (!supabase) {
