@@ -33,8 +33,8 @@ const SettingsPage = () => {
   const { user, profile, refreshProfile, signOut } = useAuth();
   const navigate = useNavigate();
   const { timezone, setTimezone } = useTimezone();
-  const [editUsername, setEditUsername] = useState('');
-  const [editDisplayName, setEditDisplayName] = useState('');
+  const [usernameDraft, setUsernameDraft] = useState<string | null>(null);
+  const [displayNameDraft, setDisplayNameDraft] = useState<string | null>(null);
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'unchanged'>('idle');
   const [savingProfile, setSavingProfile] = useState(false);
   const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
@@ -45,30 +45,42 @@ const SettingsPage = () => {
     favoriteTeamAlerts: true,
     pushNotifications: false,
   });
-  const [marketingConsent, setMarketingConsent] = useState<boolean>(profile?.marketing_emails ?? true);
-  const [loading, setLoading] = useState(true);
+  const [marketingConsentDraft, setMarketingConsentDraft] = useState<boolean | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const editUsername = usernameDraft ?? profile?.username ?? '';
+  const editDisplayName = displayNameDraft ?? profile?.display_name ?? '';
+  const marketingConsent = marketingConsentDraft ?? profile?.marketing_emails ?? true;
+
   useEffect(() => {
-    if (user) {
-      loadNotificationSettings();
-    } else {
-      setLoading(false);
-    }
+    if (!user || !supabase) return;
+
+    let cancelled = false;
+    const loadNotificationSettings = async () => {
+      const { data } = await supabase
+        .from('notification_subscriptions')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (!cancelled && data) {
+        setNotifications({
+          raceStartAlerts: data.race_start_alerts,
+          favoriteTeamAlerts: data.favorite_team_alerts,
+          pushNotifications: data.push_notifications,
+        });
+      }
+    };
+
+    void loadNotificationSettings();
+
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
-  useEffect(() => {
-    if (profile) {
-      setEditUsername(profile.username ?? '');
-      setEditDisplayName(profile.display_name ?? '');
-      if (profile.marketing_emails !== undefined) {
-        setMarketingConsent(profile.marketing_emails);
-      }
-    }
-  }, [profile]);
-
   const handleMarketingConsentChange = async (checked: boolean) => {
-    setMarketingConsent(checked);
+    setMarketingConsentDraft(checked);
     if (!user) return;
     const { error: profileError } = await supabase
       .from('profiles')
@@ -76,17 +88,18 @@ const SettingsPage = () => {
       .eq('user_id', user?.id);
     if (error) {
       console.error('Failed to update marketing consent:', error);
-      setMarketingConsent(!checked); // revert on error
+      setMarketingConsentDraft(!checked); // revert on error
       toast.error('Failed to update privacy preferences');
     } else {
       toast.success('Privacy preferences updated');
       await refreshProfile();
+      setMarketingConsentDraft(null);
     }
   };
 
   const handleUsernameEdit = (value: string) => {
     const cleaned = value.toLowerCase().replace(/[^a-z0-9_]/g, '');
-    setEditUsername(cleaned);
+    setUsernameDraft(cleaned);
 
     if (cleaned === profile?.username) {
       setUsernameStatus('unchanged');
@@ -134,31 +147,11 @@ const SettingsPage = () => {
     } else {
       toast.success('Profile updated');
       await refreshProfile();
+      setUsernameDraft(null);
+      setDisplayNameDraft(null);
       setUsernameStatus('idle');
     }
     setSavingProfile(false);
-  };
-
-  const loadNotificationSettings = async () => {
-    if (!user || !supabase) {
-      setLoading(false);
-      return;
-    }
-
-    const { data } = await supabase
-      .from('notification_subscriptions')
-      .select('*')
-      .eq('user_id', user?.id)
-      .single();
-
-    if (data) {
-      setNotifications({
-        raceStartAlerts: data.race_start_alerts,
-        favoriteTeamAlerts: data.favorite_team_alerts,
-        pushNotifications: data.push_notifications,
-      });
-    }
-    setLoading(false);
   };
 
   const updateNotificationSetting = async (key: string, value: boolean) => {
@@ -283,7 +276,7 @@ const SettingsPage = () => {
                   <Input
                     id="settings-displayname"
                     value={editDisplayName}
-                    onChange={(e) => setEditDisplayName(e.target.value)}
+                    onChange={(e) => setDisplayNameDraft(e.target.value)}
                     className="mt-1.5 bg-muted/30 border-border"
                     placeholder="Your Name"
                     maxLength={50}
@@ -315,7 +308,10 @@ const SettingsPage = () => {
                   <p className="text-sm text-muted-foreground">Select how session times are displayed</p>
                 </div>
                 <Select value={timezone} onValueChange={(val: Record<string, unknown>) => setTimezone(val)}>
-                  <SelectTrigger className="w-[180px] bg-background/50 border-border/50">
+                  <SelectTrigger
+                    aria-label="Timezone"
+                    className="w-[180px] bg-background/50 border-border/50"
+                  >
                     <SelectValue placeholder="Select Timezone" />
                   </SelectTrigger>
                   <SelectContent>
