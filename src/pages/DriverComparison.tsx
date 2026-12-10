@@ -53,10 +53,14 @@ const DriverComparison = () => {
         {/* Driver selectors */}
         <div className="grid grid-cols-2 gap-4 mb-8">
           <div>
-            <label className="text-xs uppercase tracking-widest text-muted-foreground mb-2 block">
+            <label
+              htmlFor="driver-1-select"
+              className="text-xs uppercase tracking-widest text-muted-foreground mb-2 block"
+            >
               Driver 1
             </label>
             <select
+              id="driver-1-select"
               value={driver1Id}
               onChange={e => setDriver1Id(e.target.value)}
               className="w-full bg-muted/30 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
@@ -70,10 +74,14 @@ const DriverComparison = () => {
             </select>
           </div>
           <div>
-            <label className="text-xs uppercase tracking-widest text-muted-foreground mb-2 block">
+            <label
+              htmlFor="driver-2-select"
+              className="text-xs uppercase tracking-widest text-muted-foreground mb-2 block"
+            >
               Driver 2
             </label>
             <select
+              id="driver-2-select"
               value={driver2Id}
               onChange={e => setDriver2Id(e.target.value)}
               className="w-full bg-muted/30 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
