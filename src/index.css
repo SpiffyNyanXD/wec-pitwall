@@ -39,14 +39,15 @@
     --popover-foreground: 210 40% 98%;
     --primary: 217 91% 60%;
     --primary-foreground: 222 47% 6%;
+    --primary-text: 213 94% 72%;
     --secondary: 0 84% 60%;
     --secondary-foreground: 210 40% 98%;
     --muted: 222 30% 15%;
     --muted-foreground: 215 20% 65%;
     --accent: 217 91% 60%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 62%;
+    --destructive-foreground: 222 47% 6%;
     --border: 222 30% 18%;
     --input: 222 30% 18%;
     --ring: 217 91% 60%;
@@ -55,9 +56,36 @@
     /* Custom WEC tokens */
     --wec-blue: 217 91% 60%;
     --wec-red: 0 84% 60%;
+    --wec-red-foreground: 0 94% 82%;
     --wec-gold: 45 93% 58%;
+    --wec-gold-foreground: 45 96% 70%;
     --wec-silver: 210 10% 70%;
-    --wec-bronze: 30 60% 50%;
+    --wec-bronze: 30 60% 55%;
+
+    /* Semantic contrast-verified badge tokens (dark mode) */
+    --badge-hypercar-bg: 0 65% 18%;
+    --badge-hypercar-fg: 0 94% 82%;
+    --badge-hypercar-border: 0 72% 40%;
+
+    --badge-lmp2-bg: 217 65% 18%;
+    --badge-lmp2-fg: 213 97% 78%;
+    --badge-lmp2-border: 217 75% 42%;
+
+    --badge-lmgt3-bg: 152 60% 14%;
+    --badge-lmgt3-fg: 152 76% 72%;
+    --badge-lmgt3-border: 152 65% 34%;
+
+    --badge-status-active-bg: 217 65% 18%;
+    --badge-status-active-fg: 213 97% 78%;
+    --badge-status-active-border: 217 75% 42%;
+
+    --badge-status-completed-bg: 142 58% 14%;
+    --badge-status-completed-fg: 142 77% 73%;
+    --badge-status-completed-border: 142 60% 34%;
+
+    --badge-tinted-primary-bg: 217 65% 18%;
+    --badge-tinted-primary-fg: 213 97% 78%;
+    --badge-tinted-primary-border: 217 75% 42%;
     
     --glass: 222 47% 10%;
     --glass-border: 222 30% 20%;
@@ -101,8 +129,11 @@
     --card-foreground: 222 47% 6%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 6%;
-    --primary: 217 91% 50%;
+    --primary: 224 76% 48%;
     --primary-foreground: 0 0% 100%;
+    --primary-text: 224 76% 42%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
     --muted: 210 40% 93%;
     --muted-foreground: 215 20% 40%;
     --border: 214 32% 88%;
@@ -111,11 +142,38 @@
     --glass-border: 214 32% 88%;
 
     /* Light mode specific tokens overrides */
-    --wec-blue: 217 91% 50%;
-    --wec-red: 0 84% 50%;
-    --wec-gold: 45 93% 45%;
-    --wec-silver: 210 10% 50%;
-    --wec-bronze: 30 60% 40%;
+    --wec-blue: 224 76% 48%;
+    --wec-red: 0 74% 42%;
+    --wec-red-foreground: 345 80% 35%;
+    --wec-gold: 32 90% 33%;
+    --wec-gold-foreground: 32 90% 30%;
+    --wec-silver: 215 16% 38%;
+    --wec-bronze: 30 65% 36%;
+
+    /* Semantic contrast-verified badge tokens (light mode) */
+    --badge-hypercar-bg: 356 100% 97%;
+    --badge-hypercar-fg: 345 80% 35%;
+    --badge-hypercar-border: 353 96% 82%;
+
+    --badge-lmp2-bg: 214 100% 97%;
+    --badge-lmp2-fg: 224 76% 40%;
+    --badge-lmp2-border: 213 97% 78%;
+
+    --badge-lmgt3-bg: 152 81% 96%;
+    --badge-lmgt3-fg: 161 94% 24%;
+    --badge-lmgt3-border: 152 76% 72%;
+
+    --badge-status-active-bg: 214 100% 97%;
+    --badge-status-active-fg: 224 76% 40%;
+    --badge-status-active-border: 213 97% 78%;
+
+    --badge-status-completed-bg: 138 76% 97%;
+    --badge-status-completed-fg: 142 72% 24%;
+    --badge-status-completed-border: 142 77% 73%;
+
+    --badge-tinted-primary-bg: 214 100% 97%;
+    --badge-tinted-primary-fg: 224 76% 40%;
+    --badge-tinted-primary-border: 213 97% 78%;
 
     --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 40% 98%) 100%);
     --gradient-glow: radial-gradient(ellipse at center, hsl(var(--wec-blue) / 0.1) 0%, transparent 70%);
@@ -125,12 +183,12 @@
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222 47% 6%;
-    --sidebar-primary: 217 91% 60%;
+    --sidebar-primary: 224 76% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 210 40% 96.1%;
     --sidebar-accent-foreground: 222 47% 6%;
     --sidebar-border: 214.3 31.8% 91.4%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-ring: 224 76% 48%;
   }
 }
 

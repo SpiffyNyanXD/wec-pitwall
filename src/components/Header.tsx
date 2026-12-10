@@ -94,9 +94,10 @@ const Header = () => {
                     key={item.to}
                     to={item.to}
                     onClick={() => setMobileMenuOpen(false)}
+                    aria-current={isActive(item.to) ? 'page' : undefined}
                     className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all min-h-[44px] ${
                       isActive(item.to) 
-                        ? 'bg-primary/20 text-primary' 
+                        ? 'bg-primary text-primary-foreground font-semibold shadow-sm' 
                         : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                     }`}
                   >
@@ -111,9 +112,10 @@ const Header = () => {
                   <Link
                     to="/favorites"
                     onClick={() => setMobileMenuOpen(false)}
+                    aria-current={isActive('/favorites') ? 'page' : undefined}
                     className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all min-h-[44px] ${
                       isActive('/favorites') 
-                        ? 'bg-primary/20 text-primary' 
+                        ? 'bg-primary text-primary-foreground font-semibold shadow-sm' 
                         : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                     }`}
                   >
@@ -125,9 +127,10 @@ const Header = () => {
                 <Link
                   to="/settings"
                   onClick={() => setMobileMenuOpen(false)}
+                  aria-current={isActive('/settings') ? 'page' : undefined}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all min-h-[44px] ${
                     isActive('/settings') 
-                      ? 'bg-primary/20 text-primary' 
+                      ? 'bg-primary text-primary-foreground font-semibold shadow-sm' 
                       : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                   }`}
                 >
@@ -183,9 +186,10 @@ const Header = () => {
             <Link
               key={item.to}
               to={item.to}
+              aria-current={isActive(item.to) ? 'page' : undefined}
               className={`text-sm font-medium px-3 py-2 rounded-md transition-colors ${
                 isActive(item.to)
-                  ? 'text-primary bg-primary/10'
+                  ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
                   : 'text-muted-foreground hover:text-primary hover:bg-muted/50'
               }`}
             >
@@ -301,9 +305,10 @@ const Header = () => {
             <Link
               key={item.to}
               to={item.to}
+              aria-current={isActive(item.to) ? 'page' : undefined}
               className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-all min-h-[44px] md:min-h-0 ${
                 isActive(item.to)
-                  ? 'bg-primary/20 text-primary'
+                  ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
                   : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
               }`}
               title={item.label}
@@ -318,9 +323,10 @@ const Header = () => {
           {user && (
             <Link
               to="/favorites"
+              aria-current={isActive('/favorites') ? 'page' : undefined}
               className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-all min-h-[44px] md:min-h-0 ${
                 isActive('/favorites')
-                  ? 'bg-primary/20 text-primary'
+                  ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
                   : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
               }`}
               title="Favorites"
@@ -332,9 +338,10 @@ const Header = () => {
 
           <Link
             to="/settings"
+            aria-current={isActive('/settings') ? 'page' : undefined}
             className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-all min-h-[44px] md:min-h-0 ${
               isActive('/settings')
-                ? 'bg-primary/20 text-primary'
+                ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
                 : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
             }`}
             title="Settings"
