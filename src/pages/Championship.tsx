@@ -4,9 +4,8 @@ import { motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AuthGate } from "@/components/AuthGate";
 import Header from '@/components/Header';
-import ManufacturerProgressionChart from '@/components/charts/ManufacturerProgressionChart';
 import { standings2025, standings2024 } from '@/data/wecData';
-import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useSeasonDrivers, useRaces, useSeasonStats, useCarSeasonStats } from '@/hooks/useWecData';
+import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useSeasonDrivers, useRaces } from '@/hooks/useWecData';
 
 const SEASON_2026_ID = 'a1b2c3d4-0001-0001-0001-000000000001';
 
@@ -157,9 +156,6 @@ export default function Championship() {
   const { data: lmgt3Drivers }= useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
   const { data: driverNamesMap } = useSeasonDrivers(SEASON_2026_ID);
   const { data: races }       = useRaces(is2026 ? SEASON_2026_ID : null);
-  useLmgt3TeamsStandings(SEASON_2026_ID);
-  useSeasonStats(SEASON_2026_ID);
-  useCarSeasonStats(SEASON_2026_ID);
 
   const standings = season === '2025' ? standings2025 : standings2024;
 
