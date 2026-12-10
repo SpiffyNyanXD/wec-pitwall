@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  mapAuthPasswordError,
+  PASSWORD_REQUIREMENTS_TEXT,
+  validateNewPassword,
+} from '@/lib/passwordValidation';
 import SEOHead from '@/components/SEOHead';
 import Header from '@/components/Header';
 import { Input } from '@/components/ui/input';
@@ -17,6 +22,7 @@ export default function ResetPassword() {
   // Supabase sends the user back with a session in the URL hash.
   // The Supabase client picks this up automatically on mount.
   useEffect(() => {
+    if (!supabase) return;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
         // User is authenticated via the reset link — they can now set a new password.
@@ -26,19 +32,27 @@ export default function ResetPassword() {
   }, []);
 
   const handleReset = async () => {
+    setError('');
+    setSuccess('');
+
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
       return;
     }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+    const passwordError = validateNewPassword(password);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
+    if (!supabase) {
+      setError('Authentication service is currently unavailable.');
       return;
     }
     setIsLoading(true);
     const { error } = await supabase.auth.updateUser({ password });
     setIsLoading(false);
     if (error) {
-      setError(error.message);
+      setError(mapAuthPasswordError(error));
     } else {
       setSuccess('Password updated successfully. Redirecting...');
       setTimeout(() => navigate('/'), 2000);
@@ -61,12 +75,17 @@ export default function ResetPassword() {
           {success && <p className="text-sm text-primary">{success}</p>}
 
           <div className="space-y-4">
-            <Input
-              type="password"
-              placeholder="New password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="space-y-1.5">
+              <Input
+                type="password"
+                placeholder="New password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                {PASSWORD_REQUIREMENTS_TEXT}
+              </p>
+            </div>
             <Input
               type="password"
               placeholder="Confirm new password"

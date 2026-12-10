@@ -10,20 +10,143 @@ import { Label } from '@/components/ui/label';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  loginPasswordSchema,
+  mapAuthPasswordError,
+  PASSWORD_REQUIREMENTS_TEXT,
+  signupPasswordSchema,
+} from '@/lib/passwordValidation';
 import { Mail, Lock, User, Loader2 } from 'lucide-react';
 
 const emailSchema = z.string().email('Please enter a valid email address');
-const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
+const REMEMBERED_EMAIL_KEY = 'wec_remembered_email';
+
+type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
+
+const getRememberedEmail = (): string => {
+  try {
+    return localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? '';
+  } catch {
+    return '';
+  }
+};
+
+const USERNAME_STATUS_STYLES: Record<UsernameStatus, string> = {
+  available: 'text-green-500',
+  taken: 'text-destructive',
+  invalid: 'text-destructive',
+  checking: 'text-muted-foreground',
+  idle: 'text-muted-foreground',
+};
+
+const getUsernameStatusMessage = (status: UsernameStatus, username: string): string | null => {
+  switch (status) {
+    case 'available':
+      return `✓ @${username} is available`;
+    case 'taken':
+      return `✗ @${username} is already taken`;
+    case 'invalid':
+      return '✗ Only letters, numbers, and underscores allowed';
+    case 'checking':
+      return 'Checking...';
+    default:
+      return null;
+  }
+};
+
+const getSignUpUsernameError = (username: string, status: UsernameStatus): string | null => {
+  if (!username || username.length < 3) {
+    return 'Username must be at least 3 characters';
+  }
+  switch (status) {
+    case 'taken':
+      return 'That username is already taken';
+    case 'invalid':
+      return 'Username can only contain letters, numbers, and underscores';
+    case 'checking':
+      return 'Please wait while we check username availability';
+    default:
+      return null;
+  }
+};
+
+interface SignUpProfileFieldsProps {
+  displayName: string;
+  onDisplayNameChange: (value: string) => void;
+  username: string;
+  onUsernameChange: (value: string) => void;
+  usernameStatus: UsernameStatus;
+}
+
+const SignUpProfileFields = ({
+  displayName,
+  onDisplayNameChange,
+  username,
+  onUsernameChange,
+  usernameStatus,
+}: SignUpProfileFieldsProps) => {
+  const statusMessage = getUsernameStatusMessage(usernameStatus, username);
+
+  return (
+    <>
+      <div className="space-y-2">
+        <Label htmlFor="displayName" className="text-muted-foreground">
+          Display Name
+        </Label>
+        <div className="relative">
+          <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            id="displayName"
+            type="text"
+            placeholder="Your racing alias"
+            value={displayName}
+            onChange={(e) => onDisplayNameChange(e.target.value)}
+            className="pl-10 bg-muted/50 border-border focus:border-primary"
+          />
+        </div>
+      </div>
+
+      {/* Username field — signup only */}
+      <div className="space-y-1.5">
+        <Label htmlFor="username" className="text-muted-foreground">
+          Username
+        </Label>
+        <div className="relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">@</span>
+          <Input
+            id="username"
+            type="text"
+            placeholder="yourname"
+            value={username}
+            onChange={(e) => onUsernameChange(e.target.value)}
+            className="pl-7 bg-muted/30 border-border"
+            maxLength={20}
+            autoCapitalize="none"
+            autoCorrect="off"
+          />
+        </div>
+        {/* Availability indicator */}
+        {username.length >= 3 && statusMessage && (
+          <p className={`text-xs mt-1 ${USERNAME_STATUS_STYLES[usernameStatus]}`}>
+            {statusMessage}
+          </p>
+        )}
+        <p className="text-xs text-muted-foreground">3–20 characters. Letters, numbers, underscores only.</p>
+      </div>
+    </>
+  );
+};
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
+  const [email, setEmail] = useState(getRememberedEmail);
+  const [rememberMe, setRememberMe] = useState(() => Boolean(getRememberedEmail()));
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
-  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
+  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>('idle');
   const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { signIn, signUp, session, user, loading } = useAuth();
   const navigate = useNavigate();
@@ -45,9 +168,17 @@ const Auth = () => {
     }
 
     // Debounced availability check
+    if (!supabase) {
+      setUsernameStatus('idle');
+      return;
+    }
     setUsernameStatus('checking');
     if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
+      if (!supabase) {
+        setUsernameStatus('idle');
+        return;
+      }
       const { data, error } = await supabase.rpc('is_username_available', { uname: cleaned });
       if (!error) {
         setUsernameStatus(data ? 'available' : 'taken');
@@ -62,28 +193,26 @@ const Auth = () => {
   }, [user, loading, navigate]);
 
   const validateForm = () => {
+    setFormError(null);
     const emailResult = emailSchema.safeParse(email);
     if (!emailResult.success) {
-      toast.error(emailResult.error.errors[0].message);
+      const message = emailResult.error.errors[0].message;
+      setFormError(message);
+      toast.error(message);
       return false;
     }
 
-    const passwordResult = passwordSchema.safeParse(password);
+    const activePasswordSchema = isLogin ? loginPasswordSchema : signupPasswordSchema;
+    const passwordResult = activePasswordSchema.safeParse(password);
     if (!passwordResult.success) {
-      toast.error(passwordResult.error.errors[0].message);
+      const message = passwordResult.error.errors[0].message;
+      setFormError(message);
+      toast.error(message);
       return false;
     }
 
     return true;
   };
-
-  useEffect(() => {
-    const remembered = localStorage.getItem('wec_remembered_email');
-    if (remembered) {
-      setEmail(remembered);
-      setRememberMe(true);
-    }
-  }, []);
 
   const handleLoginSubmit = async () => {
     const { error } = await signIn(email, password);
@@ -106,44 +235,42 @@ const Auth = () => {
   };
 
   const handleSignUpSubmit = async () => {
-    if (!username || username.length < 3) {
-      toast.error('Username must be at least 3 characters');
-      return;
-    }
-    if (usernameStatus === 'taken') {
-      toast.error('That username is already taken');
-      return;
-    }
-    if (usernameStatus === 'invalid') {
-      toast.error('Username can only contain letters, numbers, and underscores');
-      return;
-    }
-    if (usernameStatus === 'checking') {
-      toast.error('Please wait while we check username availability');
+    const usernameError = getSignUpUsernameError(username, usernameStatus);
+    if (usernameError) {
+      toast.error(usernameError);
       return;
     }
 
     const { error } = await signUp(email, password, displayName);
     if (error) {
-      if (error.message.includes('already registered')) {
-        toast.error('This email is already registered. Try logging in instead.');
-      } else {
-        toast.error(error.message);
-      }
-    } else {
+      const message = error.message.includes('already registered')
+        ? 'This email is already registered. Try logging in instead.'
+        : mapAuthPasswordError(error);
+      setFormError(message);
+      toast.error(message);
+      return;
+    }
+
+    if (supabase) {
       await supabase
         .from('profiles')
         .update({ username, display_name: displayName || null })
         .eq('user_id', session?.user?.id || '');
-      toast.success('Account created! Please check your email to verify.');
-      const from = (location.state as { from?: string })?.from || '/';
-      navigate(from, { replace: true });
     }
+    toast.success('Account created! Please check your email to verify.');
+    const from = (location.state as { from?: string })?.from || '/';
+    navigate(from, { replace: true });
   };
 
   const handleForgotPassword = async () => {
     if (!email.trim()) {
       toast.error('Please enter your email address first.');
+      return;
+    }
+    if (!supabase) {
+      const message = 'Authentication service is currently unavailable.';
+      setFormError(message);
+      toast.error(message);
       return;
     }
     setIsSubmitting(true);
@@ -241,62 +368,21 @@ const Auth = () => {
             {isLogin ? 'Welcome Back' : 'Create Account'}
           </h2>
 
+          {formError && (
+            <p role="alert" className="text-sm text-destructive mb-4 text-center">
+              {formError}
+            </p>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
-              <div className="space-y-2">
-                <Label htmlFor="displayName" className="text-muted-foreground">
-                  Display Name
-                </Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    id="displayName"
-                    type="text"
-                    placeholder="Your racing alias"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    className="pl-10 bg-muted/50 border-border focus:border-primary"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Username field — signup only */}
-            {!isLogin && (
-              <div className="space-y-1.5">
-                <Label htmlFor="username" className="text-muted-foreground">
-                  Username
-                </Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">@</span>
-                  <Input
-                    id="username"
-                    type="text"
-                    placeholder="yourname"
-                    value={username}
-                    onChange={(e) => handleUsernameChange(e.target.value)}
-                    className="pl-7 bg-muted/30 border-border"
-                    maxLength={20}
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                  />
-                </div>
-                {/* Availability indicator */}
-                {username.length >= 3 && (
-                  <p className={`text-xs mt-1 ${
-                    usernameStatus === 'available' ? 'text-green-500' :
-                    usernameStatus === 'taken' ? 'text-destructive' :
-                    usernameStatus === 'invalid' ? 'text-destructive' :
-                    'text-muted-foreground'
-                  }`}>
-                    {usernameStatus === 'available' && `✓ @${username} is available`}
-                    {usernameStatus === 'taken' && `✗ @${username} is already taken`}
-                    {usernameStatus === 'invalid' && '✗ Only letters, numbers, and underscores allowed'}
-                    {usernameStatus === 'checking' && 'Checking...'}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">3–20 characters. Letters, numbers, underscores only.</p>
-              </div>
+              <SignUpProfileFields
+                displayName={displayName}
+                onDisplayNameChange={setDisplayName}
+                username={username}
+                onUsernameChange={handleUsernameChange}
+                usernameStatus={usernameStatus}
+              />
             )}
 
             <div className="space-y-2">
@@ -333,6 +419,11 @@ const Auth = () => {
                   className="pl-10 bg-muted/50 border-border focus:border-primary"
                 />
               </div>
+              {!isLogin && (
+                <p className="text-xs text-muted-foreground">
+                  {PASSWORD_REQUIREMENTS_TEXT}
+                </p>
+              )}
             </div>
 
             <div className="flex justify-between items-center mt-2 mb-4">
@@ -373,7 +464,10 @@ const Auth = () => {
           <div className="mt-6 text-center">
             <button
               type="button"
-              onClick={() => setIsLogin(!isLogin)}
+              onClick={() => {
+                setIsLogin(!isLogin);
+                setFormError(null);
+              }}
               className="text-sm text-muted-foreground hover:text-primary transition-colors"
             >
               {isLogin ? "Don't have an account? " : 'Already have an account? '}
