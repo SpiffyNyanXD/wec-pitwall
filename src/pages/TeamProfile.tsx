@@ -6,7 +6,7 @@ import { useTeamProfile } from '@/hooks/useTeamProfile';
 import { useQuery } from '@tanstack/react-query';
 
 import { motion } from 'framer-motion';
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Trophy, Users, MapPin, Calendar, Wrench, User, Quote, Star, Target, Heart } from 'lucide-react';
 import Header from '@/components/Header';
 import NotFound from './NotFound';
@@ -298,6 +298,17 @@ const fetchTeamDrivers = async (teamName?: string) => {
   return data || [];
 };
 
+const fetchFavoriteTeam = async (userId: string, teamId: string) => {
+  if (!supabase) return null;
+  const { data } = await supabase
+    .from('favorite_teams')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('team_id', teamId)
+    .single();
+  return data;
+};
+
 const TeamProfile = () => {
   const { id } = useParams<{ id: string }>();
   const team = getTeamById(id || '');
@@ -334,27 +345,21 @@ const TeamProfile = () => {
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteId, setFavoriteId] = useState<string | null>(null);
 
-  const checkFavorite = useCallback(async () => {
-    if (!user || !team || !supabase) return;
-
-    const { data } = await supabase
-      .from('favorite_teams')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('team_id', team.id)
-      .single();
-
-    if (data) {
-      setIsFavorite(true);
-      setFavoriteId(data.id);
-    }
-  }, [user, team]);
-
   useEffect(() => {
-    if (user && team) {
-      checkFavorite();
-    }
-  }, [user, team, checkFavorite]);
+    if (!user || !team) return;
+
+    let cancelled = false;
+    fetchFavoriteTeam(user.id, team.id).then((data) => {
+      if (!cancelled && data) {
+        setIsFavorite(true);
+        setFavoriteId(data.id);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, team]);
 
   const toggleFavorite = async () => {
     if (AUTH_ENABLED && !user) {
