@@ -284,7 +284,7 @@ const Header = () => {
     </motion.header>
 
       {/* Desktop Sidebar (>=768px) */}
-      <div className="hidden md:flex fixed top-0 left-0 h-screen bg-background border-r border-border/50 z-40 flex-col transition-all duration-300 w-20 lg:w-64 3xl:w-72">
+      <aside aria-label="Sidebar navigation" className="hidden md:flex md:sticky md:top-0 h-screen shrink-0 bg-background border-r border-border/50 z-40 flex-col transition-all duration-300 w-20 lg:w-64 3xl:w-72">
         <div className="h-16 flex items-center justify-center lg:justify-start lg:px-6 border-b border-border/50 shrink-0">
           <Link to="/" className="flex items-center gap-3">
             <WecLogo className="w-8 h-8" />
@@ -387,7 +387,7 @@ const Header = () => {
             </>
           )}
         </div>
-      </div>
+      </aside>
     </>
   );
 };

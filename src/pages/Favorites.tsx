@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Star, LogIn, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Header from '@/components/Header';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
@@ -116,7 +115,6 @@ const FavoritesPage = () => {
   if (AUTH_ENABLED && !user) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
         <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -143,7 +141,6 @@ const FavoritesPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead title="Favourites" url="/favorites" noIndex={true} />
-      <Header />
       
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8">
         <motion.div

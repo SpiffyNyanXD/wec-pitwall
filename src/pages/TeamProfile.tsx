@@ -8,7 +8,6 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { useState, useEffect, useMemo } from 'react';
 import { Trophy, Users, MapPin, Calendar, Wrench, User, Quote, Star, Target, Heart } from 'lucide-react';
-import Header from '@/components/Header';
 import NotFound from './NotFound';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +19,7 @@ import { toast } from 'sonner';
 import { getFlagEmoji } from '@/lib/flagUtils';
 
 
-const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading, teamData, profile }: { teamDrivers: Record<string, unknown>[]; dbDrivers: Record<string, unknown>[] | undefined; db[...]
+const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading, teamData, profile }: { teamDrivers: Record<string, unknown>[]; dbDrivers: Record<string, unknown>[] | undefined; dbDriversError: Error | null; isDriversLoading: boolean; teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined }) => (
   <div className="glass-card p-6">
     <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
       <Wrench className="w-5 h-5 text-primary" />
@@ -98,7 +97,7 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
   </div>
 );
 
-const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined; teamClass: string; teamPosition[...]
+const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined; teamClass: string; teamPosition: number | string }) => (
   <div className="glass-card p-6">
     <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
       <Trophy className="w-5 h-5 text-wec-gold" />
@@ -128,7 +127,7 @@ const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { team
 );
 
 
-const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClassBadge }: { team: Record<string, unknown>; teamData: Record<string, unknown>; profile: Record<string, unknown> | nu[...]
+const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClassBadge }: { team: Record<string, unknown>; teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined; isFavorite: boolean; toggleFavorite: () => void; getClassBadge: (c: string) => string }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -218,6 +217,155 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
   </motion.div>
 );
 
+const getClassBadge = (carClass: string) => {
+  switch (carClass) {
+    case 'HYPERCAR': return 'bg-primary/20 text-primary border-primary/30';
+    case 'LMP2': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+    case 'LMGT3': return 'bg-green-500/20 text-green-400 border-green-500/30';
+    default: return 'bg-muted text-muted-foreground';
+  }
+};
+
+const GT3_ENGINES: Record<string, string> = {
+  'Aston Martin': 'Aston Martin 4.0L Twin-Turbo V8',
+  'Porsche': 'Porsche 4.0L Flat-Six',
+  'Lamborghini': 'Lamborghini 5.2L V10',
+  'Ford': 'Ford 5.0L Coyote V8',
+  'Ferrari': 'Ferrari 3.0L Twin-Turbo V6',
+  'BMW': 'BMW 4.4L Twin-Turbo V8',
+  'Mercedes': 'Mercedes-AMG 4.0L Twin-Turbo V8',
+};
+
+const getDefaultChassis = (carClass: string, manufacturer: string) => {
+  if (carClass === 'LMP2') return 'Oreca 07';
+  if (carClass === 'LMGT3') return `${manufacturer} GT3`;
+  return `${manufacturer} Hypercar`;
+};
+
+const getDefaultEngine = (carClass: string, manufacturer: string) => {
+  if (carClass === 'LMP2') return 'Gibson GK428 4.2L V8';
+  if (carClass === 'LMGT3') {
+    return GT3_ENGINES[manufacturer] || `${manufacturer} Engine`;
+  }
+  return `${manufacturer} Hybrid Power Unit`;
+};
+
+const buildTeamData = (team: NonNullable<ReturnType<typeof getTeamById>>) => ({
+  fullName: team.fullName || team.name,
+  chassis: team.chassis || getDefaultChassis(team.class, team.manufacturer),
+  engine: team.engine || getDefaultEngine(team.class, team.manufacturer),
+  teamPrincipal: team.teamPrincipal || 'TBC',
+  base: team.base || team.country,
+  founded: team.founded || '-',
+  wecDebut: team.wecDebut || '-',
+  championships: team.championships || 0,
+  leMansWins: team.leMansWins || 0,
+  wecWins: team.wecWins || 0,
+  poles: team.poles || 0,
+  fastestLaps: team.fastestLaps || 0,
+  about: team.about || `${team.name} is a professional endurance racing team competing in the FIA World Endurance Championship ${team.class} category with ${team.manufacturer} machinery.`,
+  facts: team.facts || [
+    `Based in ${team.country}`,
+    `Competes with ${team.manufacturer} machinery`,
+    `Running car number ${team.carNumber}`,
+  ],
+});
+
+interface DriverCardItem {
+  id?: string;
+  name?: unknown;
+  nationality?: unknown;
+  countryFlag?: unknown;
+  championships?: unknown;
+  leMansWins?: unknown;
+}
+
+const TeamAboutAndDrivers = ({
+  aboutText,
+  facts,
+  drivers,
+}: {
+  aboutText: string;
+  facts: string[];
+  drivers: (DriverCardItem | undefined)[];
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay: 0.2 }}
+    className="lg:col-span-2 space-y-6"
+  >
+    {/* About */}
+    <div className="glass-card p-6">
+      <h2 className="text-lg font-bold mb-4">About</h2>
+      <p className="text-muted-foreground leading-relaxed text-zinc-300 font-sans">{aboutText}</p>
+    </div>
+
+    {/* Team Facts */}
+    <div className="glass-card p-6">
+      <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
+        <Quote className="w-5 h-5 text-primary" />
+        Team Facts
+      </h2>
+      <div className="space-y-3">
+        {facts.map((fact, index) => (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3 + index * 0.1 }}
+            className="flex items-start gap-3 p-4 rounded-lg bg-gradient-to-br from-primary/5 to-secondary/5 border border-border/50"
+          >
+            <Star className="w-4 h-4 text-wec-gold mt-0.5 shrink-0" />
+            <p className="text-muted-foreground">{fact}</p>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+
+    {/* Drivers Grid */}
+    <div className="glass-card p-6">
+      <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
+        <Users className="w-5 h-5 text-primary" />
+        Current Drivers
+      </h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {drivers.map((driver, index) => (
+          <motion.div
+            key={driver?.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 + index * 0.1 }}
+          >
+            <Link
+              to={`/drivers/${driver?.id}`}
+              className="block p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors border border-border/50 hover:border-primary/50"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <span className="text-3xl">{String(driver?.countryFlag ?? '')}</span>
+                <div>
+                  <p className="font-bold text-foreground">{String(driver?.name ?? '')}</p>
+                  <p className="text-xs text-muted-foreground">{String(driver?.nationality ?? '')}</p>
+                </div>
+              </div>
+              <div className="flex gap-4 text-sm">
+                <div>
+                  <span className="text-wec-gold font-bold">{String(driver?.championships ?? 0)}</span>
+                  <span className="text-muted-foreground ml-1">titles</span>
+                </div>
+                <div>
+                  <span className="text-secondary font-bold">{String(driver?.leMansWins ?? 0)}</span>
+                  <span className="text-muted-foreground ml-1">Le Mans</span>
+                </div>
+              </div>
+            </Link>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  </motion.div>
+);
+
 const TeamProfile = () => {
   const { id } = useParams<{ id: string }>();
   const team = getTeamById(id || '');
@@ -275,26 +423,28 @@ const TeamProfile = () => {
   const [favoriteId, setFavoriteId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user && team) {
-      checkFavorite();
-    }
+    if (!user || !team || !supabase) return;
+    let cancelled = false;
+
+    const checkFavorite = async () => {
+      const { data } = await supabase
+        .from('favorite_teams')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('team_id', team.id)
+        .single();
+
+      if (!cancelled && data) {
+        setIsFavorite(true);
+        setFavoriteId(data.id);
+      }
+    };
+
+    checkFavorite();
+    return () => {
+      cancelled = true;
+    };
   }, [user, team]);
-
-  const checkFavorite = async () => {
-    if (!user || !supabase) return;
-
-    const { data } = await supabase
-      .from('favorite_teams')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('team_id', team.id)
-      .single();
-
-    if (data) {
-      setIsFavorite(true);
-      setFavoriteId(data.id);
-    }
-  };
 
   const toggleFavorite = async () => {
     if (AUTH_ENABLED && !user) {
@@ -349,62 +499,8 @@ const TeamProfile = () => {
     return <NotFound />;
   }
 
-  const getClassBadge = (carClass: string) => {
-    switch (carClass) {
-      case 'HYPERCAR': return 'bg-primary/20 text-primary border-primary/30';
-      case 'LMP2': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-      case 'LMGT3': return 'bg-green-500/20 text-green-400 border-green-500/30';
-      default: return 'bg-muted text-muted-foreground';
-    }
-  };
-
-  // Get class-appropriate default values
-  const getDefaultChassis = () => {
-    if (team.class === 'LMP2') return 'Oreca 07';
-    if (team.class === 'LMGT3') return `${team.manufacturer} GT3`;
-    return `${team.manufacturer} Hypercar`;
-  };
-
-  const getDefaultEngine = () => {
-    if (team.class === 'LMP2') return 'Gibson GK428 4.2L V8';
-    if (team.class === 'LMGT3') {
-      const gt3Engines: Record<string, string> = {
-        'Aston Martin': 'Aston Martin 4.0L Twin-Turbo V8',
-        'Porsche': 'Porsche 4.0L Flat-Six',
-        'Lamborghini': 'Lamborghini 5.2L V10',
-        'Ford': 'Ford 5.0L Coyote V8',
-        'Ferrari': 'Ferrari 3.0L Twin-Turbo V6',
-        'BMW': 'BMW 4.4L Twin-Turbo V8',
-        'Mercedes': 'Mercedes-AMG 4.0L Twin-Turbo V8',
-      };
-      return gt3Engines[team.manufacturer] || `${team.manufacturer} Engine`;
-    }
-    return `${team.manufacturer} Hybrid Power Unit`;
-  };
-
-
-
-  // Default values for extended data
-  const teamData = {
-    fullName: team.fullName || team.name,
-    chassis: team.chassis || getDefaultChassis(),
-    engine: team.engine || getDefaultEngine(),
-    teamPrincipal: team.teamPrincipal || 'TBC',
-    base: team.base || team.country,
-    founded: team.founded || '-',
-    wecDebut: team.wecDebut || '-',
-    championships: team.championships || 0,
-    leMansWins: team.leMansWins || 0,
-    wecWins: team.wecWins || 0,
-    poles: team.poles || 0,
-    fastestLaps: team.fastestLaps || 0,
-    about: team.about || `${team.name} is a professional endurance racing team competing in the FIA World Endurance Championship ${team.class} category with ${team.manufacturer} machinery.`,
-    facts: team.facts || [
-      `Based in ${team.country}`,
-      `Competes with ${team.manufacturer} machinery`,
-      `Running car number ${team.carNumber}`,
-    ],
-  };
+  const teamData = buildTeamData(team);
+  const displayedDrivers = mappedDbDrivers.length > 0 ? mappedDbDrivers : teamDrivers;
 
   return (
     <div className="min-h-screen bg-background">
@@ -415,14 +511,12 @@ const TeamProfile = () => {
       />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div 
+        <div
           className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full blur-[120px] opacity-20"
           style={{ background: team.color }}
         />
         <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-[100px]" />
       </div>
-
-      <Header />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
         {/* Back Button */}
@@ -434,7 +528,7 @@ const TeamProfile = () => {
           <BackButton to="/teams" label="Back to Teams" />
         </motion.div>
 
-        <TeamHero team={team} teamData={teamData as unknown as Record<string, unknown>} profile={profile as unknown as Record<string, unknown>} isFavorite={isFavorite} toggleFavorite={toggleFavor[...]
+        <TeamHero team={team} teamData={teamData as unknown as Record<string, unknown>} profile={profile as unknown as Record<string, unknown>} isFavorite={isFavorite} toggleFavorite={toggleFavorite} getClassBadge={getClassBadge} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column - Team Info */}
@@ -449,81 +543,11 @@ const TeamProfile = () => {
           </motion.div>
 
           {/* Right Column - About & Facts */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="lg:col-span-2 space-y-6"
-          >
-            {/* About */}
-            <div className="glass-card p-6">
-              <h2 className="text-lg font-bold mb-4">About</h2>
-              <p className="text-muted-foreground leading-relaxed text-zinc-300 font-sans">{profile?.bio || teamData.about}</p>
-            </div>
-
-            {/* Team Facts */}
-            <div className="glass-card p-6">
-              <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Quote className="w-5 h-5 text-primary" />
-                Team Facts
-              </h2>
-              <div className="space-y-3">
-                {teamData.facts.map((fact, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 + index * 0.1 }}
-                    className="flex items-start gap-3 p-4 rounded-lg bg-gradient-to-br from-primary/5 to-secondary/5 border border-border/50"
-                  >
-                    <Star className="w-4 h-4 text-wec-gold mt-0.5 shrink-0" />
-                    <p className="text-muted-foreground">{fact}</p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
-            {/* Drivers Grid */}
-            <div className="glass-card p-6">
-              <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Users className="w-5 h-5 text-primary" />
-                Current Drivers
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {(mappedDbDrivers.length > 0 ? mappedDbDrivers : teamDrivers).map((driver, index) => (
-                  <motion.div
-                    key={driver?.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 + index * 0.1 }}
-                  >
-                    <Link 
-                      to={`/drivers/${driver?.id}`}
-                      className="block p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors border border-border/50 hover:border-primary/50"
-                    >
-                      <div className="flex items-center gap-3 mb-3">
-                        <span className="text-3xl">{driver?.countryFlag}</span>
-                        <div>
-                          <p className="font-bold text-foreground">{driver?.name}</p>
-                          <p className="text-xs text-muted-foreground">{driver?.nationality}</p>
-                        </div>
-                      </div>
-                      <div className="flex gap-4 text-sm">
-                        <div>
-                          <span className="text-wec-gold font-bold">{driver?.championships}</span>
-                          <span className="text-muted-foreground ml-1">titles</span>
-                        </div>
-                        <div>
-                          <span className="text-secondary font-bold">{driver?.leMansWins}</span>
-                          <span className="text-muted-foreground ml-1">Le Mans</span>
-                        </div>
-                      </div>
-                    </Link>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
+          <TeamAboutAndDrivers
+            aboutText={profile?.bio || teamData.about}
+            facts={teamData.facts}
+            drivers={displayedDrivers}
+          />
         </div>
       </main>
     </div>
