@@ -1,4 +1,3 @@
-import "./lib/posthog";
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { inject } from '@vercel/analytics';
 import React from 'react';
@@ -29,11 +28,21 @@ class BootErrorBoundary extends React.Component<{ children: React.ReactNode }, {
 
 async function bootstrap() {
   try {
-    await import("./instrument");
-    const Sentry = await import("@sentry/react");
-    const { default: App } = await import("./App.tsx");
-    const { HelmetProvider } = await import('react-helmet-async');
-    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+    const sentryEnabled = Boolean(import.meta.env.VITE_SENTRY_DSN);
+
+    const [
+      { default: App },
+      { HelmetProvider },
+      { QueryClient, QueryClientProvider },
+      Sentry,
+    ] = await Promise.all([
+      import("./App.tsx"),
+      import('react-helmet-async'),
+      import('@tanstack/react-query'),
+      sentryEnabled
+        ? Promise.all([import("./instrument"), import("@sentry/react")]).then(([, sentryModule]) => sentryModule)
+        : Promise.resolve(null),
+    ]);
 
     const queryClient = new QueryClient({
       defaultOptions: {
@@ -46,18 +55,29 @@ async function bootstrap() {
       },
     });
 
+    const appTree = React.createElement(
+      BootErrorBoundary,
+      null,
+      React.createElement(App, null)
+    );
+
+    const guardedTree = Sentry
+      ? React.createElement(
+          Sentry.ErrorBoundary,
+          {
+            fallback: ({ error }) =>
+              React.createElement(ErrorFallback, {
+                error: error instanceof Error ? error : null,
+              }),
+          },
+          appTree
+        )
+      : appTree;
+
     createRoot(document.getElementById("root")!).render(
       React.createElement(React.StrictMode, null,
         React.createElement(QueryClientProvider, { client: queryClient },
-          React.createElement(HelmetProvider, null,
-            React.createElement(Sentry.ErrorBoundary, {
-              fallback: ({ error }) => React.createElement(ErrorFallback, { error })
-            },
-              React.createElement(BootErrorBoundary, null,
-                React.createElement(App, null)
-              )
-            )
-          )
+          React.createElement(HelmetProvider, null, guardedTree)
         )
       )
     );

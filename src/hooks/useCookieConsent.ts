@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { posthog } from '@/lib/posthog';
+import { optInCapturing, optOutCapturing } from '@/lib/posthog';
 
 export type ConsentStatus = 'accepted' | 'rejected' | 'pending' | 'blocked';
 
@@ -51,6 +51,11 @@ export function useCookieConsent() {
           const record: ConsentRecord = JSON.parse(stored);
           if (record.version === CONSENT_VERSION) {
             setConsent(record.status);
+            if (record.status === 'accepted') {
+              void optInCapturing();
+            } else {
+              optOutCapturing();
+            }
             return;
           }
         }
@@ -74,18 +79,18 @@ export function useCookieConsent() {
     if (termlyConsent === 'accepted') {
       setConsent('accepted');
       persistConsent('accepted');
-      posthog.opt_in_capturing();
+      void optInCapturing();
     } else if (termlyConsent === 'rejected') {
       setConsent('rejected');
       persistConsent('rejected');
-      posthog.opt_out_capturing();
+      optOutCapturing();
     }
   }, []);
 
   function acceptAll() {
     persistConsent('accepted');
     setConsent('accepted');
-    posthog.opt_in_capturing();
+    void optInCapturing();
     try { window.Termly?.acceptAll?.(); } catch {
       // empty
     }
@@ -94,7 +99,7 @@ export function useCookieConsent() {
   function rejectAll() {
     persistConsent('rejected');
     setConsent('rejected');
-    posthog.opt_out_capturing();
+    optOutCapturing();
     try { window.Termly?.rejectAll?.(); } catch {
       // empty
     }
