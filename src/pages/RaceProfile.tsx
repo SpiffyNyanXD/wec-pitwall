@@ -1,16 +1,19 @@
 import { useParams } from 'react-router-dom';
 import NotFound from './NotFound';
 import { motion } from 'framer-motion';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { MapPin, Calendar, Clock, Trophy, Flag, Route, Timer, History } from 'lucide-react';
 import Header from '@/components/Header';
 import BackButton from '@/components/BackButton';
+import { SkeletonBox } from '@/components/PageSkeleton';
 import { Badge } from '@/components/ui/badge';
 import { RaceBadge } from '@/components/RaceBadge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { races2024, races2025, races2026, raceResults } from '@/data/wecData';
 import { useTimezone } from '@/hooks/useTimezone';
-import { parseMarginToSeconds } from '@/lib/raceUtils';
+import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
+import { parseMarginToSeconds, resolveRaceById } from '@/lib/raceUtils';
+import { computeAllRaceStatuses } from '@/utils/raceStatus';
 
 interface CircuitFacts {
   lapLength: string;
@@ -31,17 +34,91 @@ interface CircuitFacts {
 const RaceProfile = () => {
   const { id } = useParams();
   const { convertTime } = useTimezone();
-  
-  // Find race across all seasons
-  const allRaces = [...races2026, ...races2025, ...races2024];
-  const race = allRaces.find(r => r.id === id);
-  const raceResult = raceResults.find(r => r.raceId === id);
+  const { seasonId, loading: seasonLoading } = useActiveSeasonId();
+  const { data: dbRaces, loading: racesLoading } = useRaces(seasonId);
+  const isRacesLoading = seasonLoading || racesLoading;
+
+  // Find race across static seasons and active-season Supabase races
+  const allStaticRaces = useMemo(() => [...races2026, ...races2025, ...races2024], []);
+  const race = useMemo(
+    () => resolveRaceById(id, allStaticRaces, dbRaces),
+    [id, allStaticRaces, dbRaces]
+  );
+  const raceResult = useMemo(
+    () =>
+      race
+        ? raceResults.find(
+            (r) =>
+              r.raceId === race.id ||
+              (race.staticId !== undefined && r.raceId === race.staticId)
+          )
+        : undefined,
+    [race]
+  );
+
+  const raceStatus = useMemo(() => {
+    if (!race) return undefined;
+    const isDbRace = dbRaces.some((r) => r.id === race.id);
+    const statusSource = isDbRace
+      ? [...dbRaces, ...races2025, ...races2024]
+      : allStaticRaces;
+    const statuses = computeAllRaceStatuses(
+      statusSource.map((r) => ({
+        id: r.id,
+        scheduled_date:
+          ('date' in r && r.date) ||
+          ('scheduled_date' in r && r.scheduled_date) ||
+          '',
+        duration_hours: r.duration_hours || 6,
+        status: (r.status as string) || 'scheduled',
+      }))
+    );
+    return statuses.get(race.id);
+  }, [race, dbRaces, allStaticRaces]);
 
   useEffect(() => {
     if (race) {
       document.title = `${race.name} | Races | WEC Pitwall`;
     }
   }, [race]);
+
+  if (!race && isRacesLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main
+          className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 md:py-8 relative z-10"
+          aria-busy="true"
+          aria-label="Loading race profile"
+        >
+          <SkeletonBox className="h-9 w-36 mb-6" />
+          <div className="glass-card p-6 md:p-8 mb-6 flex flex-col md:flex-row gap-6">
+            <SkeletonBox className="w-20 h-20 md:w-24 md:h-24 rounded-2xl shrink-0" />
+            <div className="flex-1 space-y-3">
+              <div className="flex gap-2">
+                <SkeletonBox className="h-5 w-20 rounded-full" />
+                <SkeletonBox className="h-5 w-24 rounded-full" />
+              </div>
+              <SkeletonBox className="h-8 w-2/3" />
+              <SkeletonBox className="h-4 w-1/2" />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="glass-card p-6 space-y-3">
+              <SkeletonBox className="h-6 w-40" />
+              <SkeletonBox className="h-4 w-full" />
+              <SkeletonBox className="h-4 w-5/6" />
+            </div>
+            <div className="glass-card p-6 space-y-3">
+              <SkeletonBox className="h-6 w-40" />
+              <SkeletonBox className="h-4 w-full" />
+              <SkeletonBox className="h-4 w-5/6" />
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   if (!race) {
     return <NotFound />;
@@ -276,7 +353,9 @@ const RaceProfile = () => {
             
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-3 mb-2">
-                <Badge variant="outline" className="text-xs">Round {race.round}</Badge>
+                <Badge variant="outline" className="text-xs">
+                  {race.round !== null ? `Round ${race.round}` : 'Postponed — TBC'}
+                </Badge>
                 <Badge variant="outline" className="text-xs">{race.season} Season</Badge>
                 {raceStatus && <RaceBadge status={raceStatus} />}
               </div>
