@@ -3,8 +3,12 @@ import { injectSpeedInsights } from '@vercel/speed-insights';
 import { inject } from '@vercel/analytics';
 import React from 'react';
 import { createRoot } from "react-dom/client";
+import { HelmetProvider } from 'react-helmet-async';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import "./index.css";
+import App from "./App.tsx";
 import ErrorFallback from "./components/ErrorFallback";
+import { reportErrorToSentry, scheduleSentryInit } from "@/lib/deferredSentry";
 
 injectSpeedInsights();
 inject();
@@ -19,6 +23,10 @@ class BootErrorBoundary extends React.Component<{ children: React.ReactNode }, {
     return { hasError: true, error };
   }
 
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    reportErrorToSentry(error, errorInfo);
+  }
+
   render() {
     if (this.state.hasError) {
       return React.createElement(ErrorFallback, { error: this.state.error });
@@ -27,49 +35,37 @@ class BootErrorBoundary extends React.Component<{ children: React.ReactNode }, {
   }
 }
 
-async function bootstrap() {
-  try {
-    await import("./instrument");
-    const Sentry = await import("@sentry/react");
-    const { default: App } = await import("./App.tsx");
-    const { HelmetProvider } = await import('react-helmet-async');
-    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 10,
+      gcTime: 1000 * 60 * 60,
+      retry: 2,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
-    const queryClient = new QueryClient({
-      defaultOptions: {
-        queries: {
-          staleTime: 1000 * 60 * 10,
-          gcTime: 1000 * 60 * 60,
-          retry: 2,
-          refetchOnWindowFocus: false,
-        },
-      },
-    });
-
-    createRoot(document.getElementById("root")!).render(
-      React.createElement(React.StrictMode, null,
-        React.createElement(QueryClientProvider, { client: queryClient },
-          React.createElement(HelmetProvider, null,
-            React.createElement(Sentry.ErrorBoundary, {
-              fallback: ({ error }) => React.createElement(ErrorFallback, { error })
-            },
-              React.createElement(BootErrorBoundary, null,
-                React.createElement(App, null)
-              )
-            )
+try {
+  createRoot(document.getElementById("root")!).render(
+    React.createElement(React.StrictMode, null,
+      React.createElement(QueryClientProvider, { client: queryClient },
+        React.createElement(HelmetProvider, null,
+          React.createElement(BootErrorBoundary, null,
+            React.createElement(App, null)
           )
         )
       )
-    );
-  } catch (err) {
-    console.error("Boot error:", err);
-    document.getElementById("root")!.innerHTML = `
-      <div style="color: red; padding: 20px; background: #000; font-family: monospace; height: 100vh; overflow: auto;">
-        <h2>Failed to boot the application</h2>
-        <pre>${err instanceof Error ? err.stack : String(err)}</pre>
-      </div>
-    `;
-  }
+    )
+  );
+} catch (err) {
+  console.error("Boot error:", err);
+  document.getElementById("root")!.innerHTML = `
+    <div style="color: red; padding: 20px; background: #000; font-family: monospace; height: 100vh; overflow: auto;">
+      <h2>Failed to boot the application</h2>
+      <pre>${err instanceof Error ? err.stack : String(err)}</pre>
+    </div>
+  `;
 }
 
-bootstrap();
+scheduleSentryInit(() => import("./instrument").then((m) => m.initSentry()));

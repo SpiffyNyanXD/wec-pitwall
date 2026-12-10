@@ -16,6 +16,8 @@ declare global {
 
 const CONSENT_KEY = 'wec_cookie_consent';
 const CONSENT_VERSION = '1';
+const TERMLY_SCRIPT_SELECTOR = 'script[src*="app.termly.io"]';
+export const TERMLY_READY_TIMEOUT_MS = 5000;
 
 interface ConsentRecord {
   status: 'accepted' | 'rejected';
@@ -57,29 +59,89 @@ export function useCookieConsent() {
       }
     } catch {
       // localStorage unavailable
-          }
+    }
 
-    // 2. Check if Termly loaded successfully
-    const termlyLoaded = typeof window !== 'undefined' &&
+    let cancelled = false;
+    let settled = false;
+
+    const isTermlyReady = () =>
+      typeof window !== 'undefined' &&
       typeof window.displayPreferenceModal === 'function';
 
-    if (!termlyLoaded) {
+    const applyTermlyConsent = () => {
+      if (cancelled || settled) return;
+      settled = true;
+
+      const termlyConsent = window.Termly?.getConsentState?.();
+      if (termlyConsent === 'accepted') {
+        setConsent('accepted');
+        persistConsent('accepted');
+        posthog.opt_in_capturing();
+      } else if (termlyConsent === 'rejected') {
+        setConsent('rejected');
+        persistConsent('rejected');
+        posthog.opt_out_capturing();
+      }
+    };
+
+    const markBlocked = () => {
+      if (cancelled || settled) return;
+      settled = true;
       setConsent('blocked');
       persistConsent('rejected');
+    };
+
+    // 2. Check if Termly already loaded before effect ran
+    if (isTermlyReady()) {
+      applyTermlyConsent();
       return;
     }
 
-    // 3. Termly loaded
-    const termlyConsent = window.Termly?.getConsentState?.();
-    if (termlyConsent === 'accepted') {
-      setConsent('accepted');
-      persistConsent('accepted');
-      posthog.opt_in_capturing();
-    } else if (termlyConsent === 'rejected') {
-      setConsent('rejected');
-      persistConsent('rejected');
-      posthog.opt_out_capturing();
+    // 3. Wait for deferred Termly script load/error or bounded readiness timeout
+    const termlyScript =
+      typeof document !== 'undefined'
+        ? document.querySelector<HTMLScriptElement>(TERMLY_SCRIPT_SELECTOR)
+        : null;
+
+    if (!termlyScript) {
+      markBlocked();
+      return;
     }
+
+    const cleanup = () => {
+      termlyScript.removeEventListener('load', handleLoad);
+      termlyScript.removeEventListener('error', handleError);
+      window.clearTimeout(timeoutId);
+    };
+
+    const handleLoad = () => {
+      if (isTermlyReady()) {
+        cleanup();
+        applyTermlyConsent();
+      }
+    };
+
+    const handleError = () => {
+      cleanup();
+      markBlocked();
+    };
+
+    const timeoutId = window.setTimeout(() => {
+      cleanup();
+      if (isTermlyReady()) {
+        applyTermlyConsent();
+      } else {
+        markBlocked();
+      }
+    }, TERMLY_READY_TIMEOUT_MS);
+
+    termlyScript.addEventListener('load', handleLoad);
+    termlyScript.addEventListener('error', handleError);
+
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
   }, []);
 
   function acceptAll() {

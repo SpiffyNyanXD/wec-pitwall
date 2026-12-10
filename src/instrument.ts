@@ -1,25 +1,36 @@
 import * as Sentry from "@sentry/react";
 
-Sentry.init({
-  dsn: import.meta.env.VITE_SENTRY_DSN,
-  environment: import.meta.env.MODE,
+let initialized = false;
 
-  sendDefaultPii: false,
-  enableLogs: true,
+export function initSentry() {
+  if (!initialized) {
+    Sentry.init({
+      dsn: import.meta.env.VITE_SENTRY_DSN,
+      environment: import.meta.env.MODE,
 
-  integrations: [
-    Sentry.browserTracingIntegration(),
-    Sentry.replayIntegration({
-      maskAllText: true,
-      blockAllMedia: true,
-    }),
-  ],
+      sendDefaultPii: false,
+      enableLogs: true,
 
-  // Tracing
-  tracesSampleRate: 1.0,
-  tracePropagationTargets: ["localhost", /^https:\/\/wec-pitwall\.vercel\.app/],
+      integrations: [
+        Sentry.browserTracingIntegration(),
+        Sentry.replayIntegration({
+          maskAllText: true,
+          blockAllMedia: true,
+        }),
+      ],
 
-  // Session Replay
-  replaysSessionSampleRate: 0.1,
-  replaysOnErrorSampleRate: 1.0,
-});
+      // Tracing
+      tracesSampleRate: 1.0,
+      tracePropagationTargets: ["localhost", /^https:\/\/wec-pitwall\.vercel\.app/],
+
+      // Session Replay
+      replaysSessionSampleRate: 0.1,
+      replaysOnErrorSampleRate: 1.0,
+    });
+    initialized = true;
+  }
+
+  return {
+    captureException: Sentry.captureException,
+  };
+}
