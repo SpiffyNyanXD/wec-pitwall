@@ -4,7 +4,7 @@ import { APP_INFO } from '@/lib/constants';
 import { useCookieConsent } from '@/hooks/useCookieConsent';
 
 const Footer = () => {
-  const { consent } = useCookieConsent();
+  const { openPreferences } = useCookieConsent();
 
 
   return (
@@ -18,10 +18,13 @@ const Footer = () => {
             <Link to="/cookie-policy" className="hover:text-foreground transition-colors tap-highlight whitespace-nowrap">Cookie Policy</Link>
             <Link to="/terms" className="hover:text-foreground transition-colors tap-highlight whitespace-nowrap">Terms of Use</Link>
             <Link to="/data-request" className="hover:text-foreground transition-colors tap-highlight whitespace-nowrap">Data Request</Link>
-            <Link to="/cookie-preferences" className="text-muted-foreground hover:text-foreground transition-colors tap-highlight whitespace-nowrap">
+            <button
+              type="button"
+              onClick={openPreferences}
+              className="text-muted-foreground hover:text-foreground transition-colors tap-highlight whitespace-nowrap"
+            >
               Consent Preferences
-              {consent === 'blocked' && <span className="ml-1 text-xs opacity-50">(blocked)</span>}
-            </Link>
+            </button>
           </div>
         </div>
         <p className="text-xs text-muted-foreground/70 text-center mt-4">{APP_INFO.DATA_NOTE}</p>

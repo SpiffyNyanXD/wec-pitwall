@@ -10,8 +10,8 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { SeasonProvider } from "@/contexts/SeasonContext";
 import { SkeletonBox } from "@/components/PageSkeleton";
-import { SpeedInsights } from "@vercel/speed-insights/react";
 import { CookieConsentListener } from "@/components/CookieConsentListener";
+import { useCookieConsent } from "@/hooks/useCookieConsent";
 
 // Keep Index as eager (it's the first page)
 import Index from "./pages/Index";
@@ -73,9 +73,12 @@ const PageLoader = () => (
 
 const PageTracker = () => {
   const location = useLocation();
+  const { analytics } = useCookieConsent();
   useEffect(() => {
-    posthog.capture('$pageview');
-  }, [location]);
+    if (analytics) {
+      posthog.capture('$pageview');
+    }
+  }, [location, analytics]);
   return null;
 };
 
@@ -85,8 +88,6 @@ const RouteWrapper = ({ children }: { children: React.ReactNode }) => {
 };
 
 const App = () => (
-      <>
-      <CookieConsentListener />
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <AuthProvider>
         <SeasonProvider>
@@ -94,6 +95,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <CookieConsentListener />
           <Suspense fallback={<PageLoader />}>
             <PageTracker />
             <RouteWrapper><Routes>
@@ -166,9 +168,6 @@ const App = () => (
         </SeasonProvider>
       </AuthProvider>
     </ThemeProvider>
-
-    <SpeedInsights />
-    </>
 
 );
 
