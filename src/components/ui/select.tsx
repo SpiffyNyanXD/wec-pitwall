@@ -10,9 +10,20 @@ const SelectGroup = SelectPrimitive.Group;
 
 const SelectValue = SelectPrimitive.Value;
 
+type SelectTriggerAccessibleNameProps =
+  | { "aria-label": string; "aria-labelledby"?: string; id?: string }
+  | { "aria-labelledby": string; "aria-label"?: string; id?: string }
+  | { id: string; "aria-label"?: string; "aria-labelledby"?: string };
+
+export type SelectTriggerProps = Omit<
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>,
+  "aria-label" | "aria-labelledby" | "id"
+> &
+  SelectTriggerAccessibleNameProps;
+
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
+  SelectTriggerProps
 >(({ className, children, ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
@@ -24,7 +35,7 @@ const SelectTrigger = React.forwardRef<
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 opacity-50" />
+      <ChevronDown aria-hidden="true" className="h-4 w-4 opacity-50" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));

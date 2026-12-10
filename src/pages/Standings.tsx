@@ -717,8 +717,11 @@ const Standings = () => {
               value={selectedSeason.toString()} 
               onValueChange={(val) => setSelectedSeason(parseInt(val) as SeasonYear)}
             >
-              <SelectTrigger className="w-[140px] bg-card border-border min-h-[44px] md:min-h-0">
-                <Calendar className="w-4 h-4 mr-2" />
+              <SelectTrigger
+                aria-label="Season"
+                className="w-[140px] bg-card border-border min-h-[44px] md:min-h-0"
+              >
+                <Calendar aria-hidden="true" className="w-4 h-4 mr-2" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

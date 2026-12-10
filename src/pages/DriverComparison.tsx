@@ -1,13 +1,25 @@
-import { useState, useMemo } from 'react';
+import { useId, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { AuthGate } from "@/components/AuthGate";
 import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { drivers2025 } from '@/data/wecData';
 
 const DriverComparison = () => {
   const [driver1Id, setDriver1Id] = useState<string>('');
   const [driver2Id, setDriver2Id] = useState<string>('');
+  const driver1TriggerId = useId();
+  const driver1LabelId = useId();
+  const driver2TriggerId = useId();
+  const driver2LabelId = useId();
 
   const driver1 = useMemo(() => drivers2025.find(d => d.id === driver1Id), [driver1Id]);
   const driver2 = useMemo(() => drivers2025.find(d => d.id === driver2Id), [driver2Id]);
@@ -53,38 +65,54 @@ const DriverComparison = () => {
         {/* Driver selectors */}
         <div className="grid grid-cols-2 gap-4 mb-8">
           <div>
-            <label className="text-xs uppercase tracking-widest text-muted-foreground mb-2 block">
-              Driver 1
-            </label>
-            <select
-              value={driver1Id}
-              onChange={e => setDriver1Id(e.target.value)}
-              className="w-full bg-muted/30 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
+            <Label
+              id={driver1LabelId}
+              htmlFor={driver1TriggerId}
+              className="text-xs uppercase tracking-widest text-muted-foreground mb-2 block font-normal"
             >
-              <option value="">Select driver...</option>
-              {drivers2025.map(d => (
-                <option key={d.id} value={d.id} disabled={d.id === driver2Id}>
-                  {d.carNumber} {d.name}
-                </option>
-              ))}
-            </select>
+              Driver 1
+            </Label>
+            <Select value={driver1Id} onValueChange={setDriver1Id}>
+              <SelectTrigger
+                id={driver1TriggerId}
+                aria-labelledby={driver1LabelId}
+                className="w-full h-auto bg-muted/30 border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:border-primary/50"
+              >
+                <SelectValue placeholder="Select driver..." />
+              </SelectTrigger>
+              <SelectContent>
+                {drivers2025.map(d => (
+                  <SelectItem key={d.id} value={d.id} disabled={d.id === driver2Id}>
+                    {d.carNumber} {d.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div>
-            <label className="text-xs uppercase tracking-widest text-muted-foreground mb-2 block">
-              Driver 2
-            </label>
-            <select
-              value={driver2Id}
-              onChange={e => setDriver2Id(e.target.value)}
-              className="w-full bg-muted/30 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
+            <Label
+              id={driver2LabelId}
+              htmlFor={driver2TriggerId}
+              className="text-xs uppercase tracking-widest text-muted-foreground mb-2 block font-normal"
             >
-              <option value="">Select driver...</option>
-              {drivers2025.map(d => (
-                <option key={d.id} value={d.id} disabled={d.id === driver1Id}>
-                  {d.carNumber} {d.name}
-                </option>
-              ))}
-            </select>
+              Driver 2
+            </Label>
+            <Select value={driver2Id} onValueChange={setDriver2Id}>
+              <SelectTrigger
+                id={driver2TriggerId}
+                aria-labelledby={driver2LabelId}
+                className="w-full h-auto bg-muted/30 border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:border-primary/50"
+              >
+                <SelectValue placeholder="Select driver..." />
+              </SelectTrigger>
+              <SelectContent>
+                {drivers2025.map(d => (
+                  <SelectItem key={d.id} value={d.id} disabled={d.id === driver1Id}>
+                    {d.carNumber} {d.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
