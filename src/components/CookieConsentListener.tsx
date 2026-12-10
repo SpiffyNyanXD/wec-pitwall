@@ -44,6 +44,141 @@ function PolicyLink({ to, children, onNavigate }: PolicyLinkProps) {
   );
 }
 
+interface PreferencesSheetBodyProps {
+  analytics: boolean;
+  errorReporting: boolean;
+  acceptAll: () => void;
+  rejectAll: () => void;
+  savePreferences: (prefs: { analytics: boolean; errorReporting: boolean }) => void;
+  closePreferences: () => void;
+}
+
+function PreferencesSheetBody({
+  analytics,
+  errorReporting,
+  acceptAll,
+  rejectAll,
+  savePreferences,
+  closePreferences,
+}: PreferencesSheetBodyProps) {
+  const [draftAnalytics, setDraftAnalytics] = useState(analytics);
+  const [draftErrorReporting, setDraftErrorReporting] = useState(errorReporting);
+
+  return (
+    <>
+      <SheetHeader className="space-y-2 text-left pr-8">
+        <SheetTitle className="font-body text-xl font-semibold tracking-tight text-foreground">
+          Privacy &amp; Cookie Preferences
+        </SheetTitle>
+        <SheetDescription className="text-sm text-muted-foreground leading-relaxed">
+          We only load analytics and crash reporting after you choose. Essential storage keeps your theme, timezone, and session working.
+        </SheetDescription>
+      </SheetHeader>
+
+      <div className="mt-5 divide-y divide-border border-y border-border">
+        <div className="py-3.5 flex items-center justify-between gap-4">
+          <div className="space-y-0.5 min-w-0">
+            <p className="text-sm font-medium text-foreground">Essential Storage</p>
+            <p className="text-xs text-muted-foreground">
+              Theme, timezone, and sign-in session
+            </p>
+          </div>
+          <span className="text-xs font-medium text-muted-foreground shrink-0">
+            Always on
+          </span>
+        </div>
+
+        <div className="py-3.5 flex items-center justify-between gap-4">
+          <div className="space-y-0.5 min-w-0">
+            <label
+              htmlFor="consent-analytics"
+              className="text-sm font-medium text-foreground block cursor-pointer"
+            >
+              Analytics &amp; Performance
+            </label>
+            <p className="text-xs text-muted-foreground">
+              PostHog pageviews and Vercel Speed Insights
+            </p>
+          </div>
+          <Switch
+            id="consent-analytics"
+            aria-label="Toggle Analytics and Performance"
+            checked={draftAnalytics}
+            onCheckedChange={setDraftAnalytics}
+            className="min-h-0 shrink-0 border border-border data-[state=unchecked]:bg-muted [&>span]:bg-foreground data-[state=checked]:[&>span]:bg-primary-foreground"
+          />
+        </div>
+
+        <div className="py-3.5 flex items-center justify-between gap-4">
+          <div className="space-y-0.5 min-w-0">
+            <label
+              htmlFor="consent-error-reporting"
+              className="text-sm font-medium text-foreground block cursor-pointer"
+            >
+              Error Reporting
+            </label>
+            <p className="text-xs text-muted-foreground">
+              Sentry crash diagnostics
+            </p>
+          </div>
+          <Switch
+            id="consent-error-reporting"
+            aria-label="Toggle Error Reporting"
+            checked={draftErrorReporting}
+            onCheckedChange={setDraftErrorReporting}
+            className="min-h-0 shrink-0 border border-border data-[state=unchecked]:bg-muted [&>span]:bg-foreground data-[state=checked]:[&>span]:bg-primary-foreground"
+          />
+        </div>
+      </div>
+
+      <div className="mt-5 space-y-3">
+        <Button
+          type="button"
+          onClick={acceptAll}
+          className="w-full min-h-[44px] rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium"
+        >
+          Accept All
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={rejectAll}
+          className="w-full min-h-[44px] rounded-xl border-border bg-transparent text-foreground hover:bg-muted hover:text-foreground text-sm font-medium"
+        >
+          Reject All
+        </Button>
+
+        <div className="pt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <button
+            type="button"
+            onClick={() =>
+              savePreferences({
+                analytics: draftAnalytics,
+                errorReporting: draftErrorReporting,
+              })
+            }
+            className="min-h-[44px] px-2 text-xs font-medium text-foreground hover:text-primary transition-colors"
+          >
+            Save Preferences
+          </button>
+          <span aria-hidden="true" className="text-muted-foreground/60 text-xs">
+            •
+          </span>
+          <PolicyLink to="/privacy" onNavigate={closePreferences}>
+            Privacy Policy
+          </PolicyLink>
+          <span aria-hidden="true" className="text-muted-foreground/60 text-xs">
+            •
+          </span>
+          <PolicyLink to="/cookie-policy" onNavigate={closePreferences}>
+            Cookie Policy
+          </PolicyLink>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export function CookieConsentListener() {
   const {
     consent,
@@ -57,19 +192,9 @@ export function CookieConsentListener() {
     closePreferences,
   } = useCookieConsent();
 
-  const [draftAnalytics, setDraftAnalytics] = useState(analytics);
-  const [draftErrorReporting, setDraftErrorReporting] = useState(errorReporting);
-
   useEffect(() => {
     applyTelemetryConsent({ status: consent, analytics, errorReporting });
   }, [consent, analytics, errorReporting]);
-
-  useEffect(() => {
-    if (isPreferencesOpen) {
-      setDraftAnalytics(analytics);
-      setDraftErrorReporting(errorReporting);
-    }
-  }, [isPreferencesOpen, analytics, errorReporting]);
 
   useEffect(() => {
     function handleStorage(event: StorageEvent) {
@@ -154,115 +279,15 @@ export function CookieConsentListener() {
           side="bottom"
           className="mx-auto w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-2xl border-t border-x border-border bg-card px-5 pt-6 pb-6 text-card-foreground"
         >
-          <SheetHeader className="space-y-2 text-left pr-8">
-            <SheetTitle className="font-body text-xl font-semibold tracking-tight text-foreground">
-              Privacy &amp; Cookie Preferences
-            </SheetTitle>
-            <SheetDescription className="text-sm text-muted-foreground leading-relaxed">
-              We only load analytics and crash reporting after you choose. Essential storage keeps your theme, timezone, and session working.
-            </SheetDescription>
-          </SheetHeader>
-
-          <div className="mt-5 divide-y divide-border border-y border-border">
-            <div className="py-3.5 flex items-center justify-between gap-4">
-              <div className="space-y-0.5 min-w-0">
-                <p className="text-sm font-medium text-foreground">Essential Storage</p>
-                <p className="text-xs text-muted-foreground">
-                  Theme, timezone, and sign-in session
-                </p>
-              </div>
-              <span className="text-xs font-medium text-muted-foreground shrink-0">
-                Always on
-              </span>
-            </div>
-
-            <div className="py-3.5 flex items-center justify-between gap-4">
-              <div className="space-y-0.5 min-w-0">
-                <label
-                  htmlFor="consent-analytics"
-                  className="text-sm font-medium text-foreground block cursor-pointer"
-                >
-                  Analytics &amp; Performance
-                </label>
-                <p className="text-xs text-muted-foreground">
-                  PostHog pageviews and Vercel Speed Insights
-                </p>
-              </div>
-              <Switch
-                id="consent-analytics"
-                aria-label="Toggle Analytics and Performance"
-                checked={draftAnalytics}
-                onCheckedChange={setDraftAnalytics}
-                className="min-h-0 shrink-0 border border-border data-[state=unchecked]:bg-muted [&>span]:bg-foreground data-[state=checked]:[&>span]:bg-primary-foreground"
-              />
-            </div>
-
-            <div className="py-3.5 flex items-center justify-between gap-4">
-              <div className="space-y-0.5 min-w-0">
-                <label
-                  htmlFor="consent-error-reporting"
-                  className="text-sm font-medium text-foreground block cursor-pointer"
-                >
-                  Error Reporting
-                </label>
-                <p className="text-xs text-muted-foreground">
-                  Sentry crash diagnostics
-                </p>
-              </div>
-              <Switch
-                id="consent-error-reporting"
-                aria-label="Toggle Error Reporting"
-                checked={draftErrorReporting}
-                onCheckedChange={setDraftErrorReporting}
-                className="min-h-0 shrink-0 border border-border data-[state=unchecked]:bg-muted [&>span]:bg-foreground data-[state=checked]:[&>span]:bg-primary-foreground"
-              />
-            </div>
-          </div>
-
-          <div className="mt-5 space-y-3">
-            <Button
-              type="button"
-              onClick={acceptAll}
-              className="w-full min-h-[44px] rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium"
-            >
-              Accept All
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={rejectAll}
-              className="w-full min-h-[44px] rounded-xl border-border bg-transparent text-foreground hover:bg-muted hover:text-foreground text-sm font-medium"
-            >
-              Reject All
-            </Button>
-
-            <div className="pt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-              <button
-                type="button"
-                onClick={() =>
-                  savePreferences({
-                    analytics: draftAnalytics,
-                    errorReporting: draftErrorReporting,
-                  })
-                }
-                className="min-h-[44px] px-2 text-xs font-medium text-foreground hover:text-primary transition-colors"
-              >
-                Save Preferences
-              </button>
-              <span aria-hidden="true" className="text-muted-foreground/60 text-xs">
-                •
-              </span>
-              <PolicyLink to="/privacy" onNavigate={closePreferences}>
-                Privacy Policy
-              </PolicyLink>
-              <span aria-hidden="true" className="text-muted-foreground/60 text-xs">
-                •
-              </span>
-              <PolicyLink to="/cookie-policy" onNavigate={closePreferences}>
-                Cookie Policy
-              </PolicyLink>
-            </div>
-          </div>
+          <PreferencesSheetBody
+            key={`${isPreferencesOpen}-${analytics}-${errorReporting}`}
+            analytics={analytics}
+            errorReporting={errorReporting}
+            acceptAll={acceptAll}
+            rejectAll={rejectAll}
+            savePreferences={savePreferences}
+            closePreferences={closePreferences}
+          />
         </SheetContent>
       </Sheet>
     </>
