@@ -34,7 +34,7 @@ const PrivacyPolicy = () => {
           {/* Table of Contents */}
           <div className="glass-card p-6 mb-10">
             <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-4">Table of Contents</h2>
-            <nav className="space-y-1.5 text-sm">
+            <nav aria-label="Table of contents" className="space-y-1.5 text-sm">
               {[
                 ['#infocollect', '1. What Information Do We Collect?'],
                 ['#infouse', '2. How Do We Process Your Information?'],

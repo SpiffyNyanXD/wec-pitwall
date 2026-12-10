@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import WecLogo from '@/components/WecLogo';
-import { Users, Menu, Bell, Settings, LogIn, LogOut, Home, Trophy, Calendar, Car, Heart, MapPin, Milestone, Factory, ChevronDown, ArrowLeftRight } from 'lucide-react';
+import { Users, Menu, Bell, Settings, LogIn, LogOut, Home, Trophy, Calendar, Car, Heart, MapPin, Milestone, Factory, ArrowLeftRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -66,15 +66,16 @@ const Header = () => {
           {/* Mobile Menu */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
-                <Menu className="h-5 w-5" />
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open navigation menu">
+                <Menu className="h-5 w-5" aria-hidden="true" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 bg-background/95 backdrop-blur-xl">
+            <SheetContent side="left" aria-describedby={undefined} className="w-72 bg-background/95 backdrop-blur-xl">
               <SheetHeader className="pb-6 border-b border-border/50">
                 <SheetTitle asChild>
                   <Link 
                     to="/" 
+                    aria-label="WEC Pitwall home"
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-3 cursor-pointer"
                   >
@@ -88,11 +89,12 @@ const Header = () => {
                 </SheetTitle>
               </SheetHeader>
               
-              <nav className="flex flex-col gap-2 mt-6">
+              <nav aria-label="Mobile navigation" className="flex flex-col gap-2 mt-6">
                 {[...primaryNav, ...secondaryNav].map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
+                    aria-current={isActive(item.to) ? 'page' : undefined}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all min-h-[44px] ${
                       isActive(item.to) 
@@ -100,7 +102,7 @@ const Header = () => {
                         : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                     }`}
                   >
-                    <item.icon className="w-5 h-5" />
+                    <item.icon className="w-5 h-5" aria-hidden="true" />
                     <span className="font-medium">{item.label}</span>
                   </Link>
                 ))}
@@ -110,6 +112,7 @@ const Header = () => {
                 {user && (
                   <Link
                     to="/favorites"
+                    aria-current={isActive('/favorites') ? 'page' : undefined}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all min-h-[44px] ${
                       isActive('/favorites') 
@@ -117,13 +120,14 @@ const Header = () => {
                         : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                     }`}
                   >
-                    <Heart className="w-5 h-5" />
+                    <Heart className="w-5 h-5" aria-hidden="true" />
                     <span className="font-medium">Favorites</span>
                   </Link>
                 )}
                 
                 <Link
                   to="/settings"
+                  aria-current={isActive('/settings') ? 'page' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all min-h-[44px] ${
                     isActive('/settings') 
@@ -131,7 +135,7 @@ const Header = () => {
                       : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                   }`}
                 >
-                  <Settings className="w-5 h-5" />
+                  <Settings className="w-5 h-5" aria-hidden="true" />
                   <span className="font-medium">Settings</span>
                 </Link>
 
@@ -139,22 +143,24 @@ const Header = () => {
                   <>
                     {user ? (
                       <button
+                        type="button"
                         onClick={() => {
                           handleSignOut();
                           setMobileMenuOpen(false);
                         }}
                         className="flex items-center gap-3 px-4 py-3 rounded-lg text-destructive hover:bg-destructive/10 transition-all mt-4"
                       >
-                        <LogOut className="w-5 h-5" />
+                        <LogOut className="w-5 h-5" aria-hidden="true" />
                         <span className="font-medium">Sign Out</span>
                       </button>
                     ) : (
                       <Link
                         to="/auth"
+                        aria-current={isActive('/auth') ? 'page' : undefined}
                         onClick={() => setMobileMenuOpen(false)}
                         className="flex items-center gap-3 px-4 py-3 rounded-lg racing-gradient text-primary-foreground mt-4"
                       >
-                        <LogIn className="w-5 h-5" />
+                        <LogIn className="w-5 h-5" aria-hidden="true" />
                         <span className="font-medium">Sign In</span>
                       </Link>
                     )}
@@ -164,7 +170,7 @@ const Header = () => {
             </SheetContent>
           </Sheet>
           
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/" aria-label="WEC Pitwall home" className="flex items-center gap-3">
             <WecLogo />
             <div className="hidden sm:block">
               <p className="text-xl font-bold text-foreground tracking-wide">
@@ -177,50 +183,23 @@ const Header = () => {
           </Link>
         </div>
         
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1">
-          {primaryNav.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={`text-sm font-medium px-3 py-2 rounded-md transition-colors ${
-                isActive(item.to)
-                  ? 'text-primary bg-primary/10'
-                  : 'text-muted-foreground hover:text-primary hover:bg-muted/50'
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-sm font-medium text-muted-foreground">
-                More <ChevronDown className="ml-1 h-3 w-3" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              {secondaryNav.map((item) => (
-                <DropdownMenuItem key={item.to} asChild>
-                  <Link to={item.to} className="flex items-center gap-2 cursor-pointer">
-                    <item.icon className="h-4 w-4" />
-                    {item.label}
-                  </Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </nav>
-        
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="relative" asChild>
-            <Link to="/notifications">
-              <Bell className="h-5 w-5 text-muted-foreground" />
+            <Link
+              to="/notifications"
+              aria-label="Notifications"
+              aria-current={isActive('/notifications') ? 'page' : undefined}
+            >
+              <Bell className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
             </Link>
           </Button>
           <Button variant="ghost" size="icon" asChild className="hidden md:flex">
-            <Link to="/settings">
-              <Settings className="h-5 w-5 text-muted-foreground" />
+            <Link
+              to="/settings"
+              aria-label="Settings"
+              aria-current={isActive('/settings') ? 'page' : undefined}
+            >
+              <Settings className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
             </Link>
           </Button>
 
@@ -252,19 +231,19 @@ const Header = () => {
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
                       <Link to="/favorites" className="cursor-pointer">
-                        <Heart className="mr-2 h-4 w-4" />
+                        <Heart className="mr-2 h-4 w-4" aria-hidden="true" />
                         Favorites
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link to="/settings" className="cursor-pointer">
-                        <Settings className="mr-2 h-4 w-4" />
+                        <Settings className="mr-2 h-4 w-4" aria-hidden="true" />
                         Settings
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleSignOut} className="text-destructive cursor-pointer">
-                      <LogOut className="mr-2 h-4 w-4" />
+                      <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
                       Sign Out
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -272,7 +251,7 @@ const Header = () => {
               ) : (
                 <Button asChild variant="default" size="sm" className="ml-2 racing-gradient">
                   <Link to="/auth">
-                    <LogIn className="mr-2 h-4 w-4" />
+                    <LogIn className="mr-2 h-4 w-4" aria-hidden="true" />
                     Sign In
                   </Link>
                 </Button>
@@ -286,7 +265,7 @@ const Header = () => {
       {/* Desktop Sidebar (>=768px) */}
       <div className="hidden md:flex fixed top-0 left-0 h-screen bg-background border-r border-border/50 z-40 flex-col transition-all duration-300 w-20 lg:w-64 3xl:w-72">
         <div className="h-16 flex items-center justify-center lg:justify-start lg:px-6 border-b border-border/50 shrink-0">
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/" aria-label="WEC Pitwall home" className="flex items-center gap-3">
             <WecLogo className="w-8 h-8" />
             <div className="hidden lg:block">
               <p className="text-lg font-bold text-foreground tracking-wide">
@@ -296,11 +275,12 @@ const Header = () => {
           </Link>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-6 flex flex-col gap-2 px-3 lg:px-4">
+        <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto py-6 flex flex-col gap-2 px-3 lg:px-4">
           {[...primaryNav, ...secondaryNav].map((item) => (
             <Link
               key={item.to}
               to={item.to}
+              aria-current={isActive(item.to) ? 'page' : undefined}
               className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-all min-h-[44px] md:min-h-0 ${
                 isActive(item.to)
                   ? 'bg-primary/20 text-primary'
@@ -308,8 +288,8 @@ const Header = () => {
               }`}
               title={item.label}
             >
-              <item.icon className="w-5 h-5 shrink-0" />
-              <span className="font-medium hidden lg:block whitespace-nowrap">{item.label}</span>
+              <item.icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span className="font-medium sr-only lg:not-sr-only lg:whitespace-nowrap">{item.label}</span>
             </Link>
           ))}
 
@@ -318,6 +298,7 @@ const Header = () => {
           {user && (
             <Link
               to="/favorites"
+              aria-current={isActive('/favorites') ? 'page' : undefined}
               className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-all min-h-[44px] md:min-h-0 ${
                 isActive('/favorites')
                   ? 'bg-primary/20 text-primary'
@@ -325,13 +306,14 @@ const Header = () => {
               }`}
               title="Favorites"
             >
-              <Heart className="w-5 h-5 shrink-0" />
-              <span className="font-medium hidden lg:block whitespace-nowrap">Favorites</span>
+              <Heart className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span className="font-medium sr-only lg:not-sr-only lg:whitespace-nowrap">Favorites</span>
             </Link>
           )}
 
           <Link
             to="/settings"
+            aria-current={isActive('/settings') ? 'page' : undefined}
             className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-all min-h-[44px] md:min-h-0 ${
               isActive('/settings')
                 ? 'bg-primary/20 text-primary'
@@ -339,10 +321,10 @@ const Header = () => {
             }`}
             title="Settings"
           >
-            <Settings className="w-5 h-5 shrink-0" />
-            <span className="font-medium hidden lg:block whitespace-nowrap">Settings</span>
+            <Settings className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span className="font-medium sr-only lg:not-sr-only lg:whitespace-nowrap">Settings</span>
           </Link>
-        </div>
+        </nav>
 
         {/* User / Sign In at bottom */}
         <div className="p-4 border-t border-border/50 shrink-0">
@@ -366,22 +348,24 @@ const Header = () => {
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={handleSignOut}
                     className="flex items-center gap-3 px-3 py-2 rounded-lg text-destructive hover:bg-destructive/10 transition-all mt-2 w-full justify-center lg:justify-start"
                     title="Sign Out"
                   >
-                    <LogOut className="w-5 h-5 shrink-0" />
-                    <span className="font-medium hidden lg:block whitespace-nowrap">Sign Out</span>
+                    <LogOut className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <span className="font-medium sr-only lg:not-sr-only lg:whitespace-nowrap">Sign Out</span>
                   </button>
                 </div>
               ) : (
                 <Link
                   to="/auth"
+                  aria-current={isActive('/auth') ? 'page' : undefined}
                   className="flex items-center justify-center lg:justify-start gap-3 px-3 py-3 rounded-lg racing-gradient text-primary-foreground"
                   title="Sign In"
                 >
-                  <LogIn className="w-5 h-5 shrink-0" />
-                  <span className="font-medium hidden lg:block whitespace-nowrap">Sign In</span>
+                  <LogIn className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span className="font-medium sr-only lg:not-sr-only lg:whitespace-nowrap">Sign In</span>
                 </Link>
               )}
             </>

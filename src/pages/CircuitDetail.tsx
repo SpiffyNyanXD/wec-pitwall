@@ -94,10 +94,10 @@ const CircuitDetail = () => {
           animate={{ opacity: 1, x: 0 }}
           className="mb-6"
         >
-          <nav className="text-sm text-zinc-400 mb-2">
+          <nav aria-label="Breadcrumb" className="text-sm text-zinc-400 mb-2">
             <Link to="/circuits" className="hover:text-primary transition-colors">Circuits</Link>
-            {' › '}
-            <span className="text-white">{circuit.shortName || circuit.name}</span>
+            <span aria-hidden="true">{' › '}</span>
+            <span aria-current="page" className="text-white">{circuit.shortName || circuit.name}</span>
           </nav>
         </motion.div>
 
