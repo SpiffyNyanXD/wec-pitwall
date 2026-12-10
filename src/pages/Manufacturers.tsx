@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Calendar, Car, Shield, Milestone, Flag } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SeasonFilterGroup } from '@/components/SeasonFilterGroup';
 import { Badge } from '@/components/ui/badge';
 import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
@@ -174,12 +174,13 @@ const Manufacturers = () => {
             <h2 className="text-2xl font-bold tracking-wide">
               Championship Standings
             </h2>
-            <Tabs value={activeSeason} onValueChange={setActiveSeason} className="w-[200px]">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="2024">2024</TabsTrigger>
-                <TabsTrigger value="2025">2025</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            <SeasonFilterGroup
+              value={activeSeason}
+              onValueChange={setActiveSeason}
+              options={['2024', '2025']}
+              ariaLabel="Select season"
+              className="grid w-[200px] grid-cols-2"
+            />
           </div>
 
           <Card className="glass-card">
