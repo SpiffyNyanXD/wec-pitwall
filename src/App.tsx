@@ -12,6 +12,7 @@ import { SeasonProvider } from "@/contexts/SeasonContext";
 import { SkeletonBox } from "@/components/PageSkeleton";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { CookieConsentListener } from "@/components/CookieConsentListener";
+import { ThirdPartyScripts } from "@/components/ThirdPartyScripts";
 
 // Keep Index as eager (it's the first page)
 import Index from "./pages/Index";
@@ -95,6 +96,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Suspense fallback={<PageLoader />}>
+            <ThirdPartyScripts />
             <PageTracker />
             <RouteWrapper><Routes>
                 <Route path="/" element={<Index />} />

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { CONSENT_CHANGE_EVENT } from '@/lib/thirdPartyScripts';
 
 const CONSENT_KEY = 'wec_cookie_consent';
 const CONSENT_VERSION = '1';
@@ -17,6 +18,9 @@ export function CookieConsentListener() {
       } catch {
         // empty
       }
+      window.dispatchEvent(
+        new CustomEvent(CONSENT_CHANGE_EVENT, { detail: { status } })
+      );
     }
 
     window.addEventListener('termly:consent', handleConsent);
