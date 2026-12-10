@@ -10,10 +10,15 @@ import { Label } from '@/components/ui/label';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  loginPasswordSchema,
+  mapAuthPasswordError,
+  PASSWORD_REQUIREMENTS_TEXT,
+  signupPasswordSchema,
+} from '@/lib/passwordValidation';
 import { Mail, Lock, User, Loader2 } from 'lucide-react';
 
 const emailSchema = z.string().email('Please enter a valid email address');
-const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -24,6 +29,7 @@ const Auth = () => {
   const [username, setUsername] = useState('');
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
   const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { signIn, signUp, session, user, loading } = useAuth();
   const navigate = useNavigate();
@@ -45,9 +51,17 @@ const Auth = () => {
     }
 
     // Debounced availability check
+    if (!supabase) {
+      setUsernameStatus('idle');
+      return;
+    }
     setUsernameStatus('checking');
     if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
+      if (!supabase) {
+        setUsernameStatus('idle');
+        return;
+      }
       const { data, error } = await supabase.rpc('is_username_available', { uname: cleaned });
       if (!error) {
         setUsernameStatus(data ? 'available' : 'taken');
@@ -62,15 +76,21 @@ const Auth = () => {
   }, [user, loading, navigate]);
 
   const validateForm = () => {
+    setFormError(null);
     const emailResult = emailSchema.safeParse(email);
     if (!emailResult.success) {
-      toast.error(emailResult.error.errors[0].message);
+      const message = emailResult.error.errors[0].message;
+      setFormError(message);
+      toast.error(message);
       return false;
     }
 
-    const passwordResult = passwordSchema.safeParse(password);
+    const activePasswordSchema = isLogin ? loginPasswordSchema : signupPasswordSchema;
+    const passwordResult = activePasswordSchema.safeParse(password);
     if (!passwordResult.success) {
-      toast.error(passwordResult.error.errors[0].message);
+      const message = passwordResult.error.errors[0].message;
+      setFormError(message);
+      toast.error(message);
       return false;
     }
 
@@ -126,15 +146,21 @@ const Auth = () => {
     const { error } = await signUp(email, password, displayName);
     if (error) {
       if (error.message.includes('already registered')) {
-        toast.error('This email is already registered. Try logging in instead.');
+        const message = 'This email is already registered. Try logging in instead.';
+        setFormError(message);
+        toast.error(message);
       } else {
-        toast.error(error.message);
+        const message = mapAuthPasswordError(error);
+        setFormError(message);
+        toast.error(message);
       }
     } else {
-      await supabase
-        .from('profiles')
-        .update({ username, display_name: displayName || null })
-        .eq('user_id', session?.user?.id || '');
+      if (supabase) {
+        await supabase
+          .from('profiles')
+          .update({ username, display_name: displayName || null })
+          .eq('user_id', session?.user?.id || '');
+      }
       toast.success('Account created! Please check your email to verify.');
       const from = (location.state as { from?: string })?.from || '/';
       navigate(from, { replace: true });
@@ -144,6 +170,12 @@ const Auth = () => {
   const handleForgotPassword = async () => {
     if (!email.trim()) {
       toast.error('Please enter your email address first.');
+      return;
+    }
+    if (!supabase) {
+      const message = 'Authentication service is currently unavailable.';
+      setFormError(message);
+      toast.error(message);
       return;
     }
     setIsSubmitting(true);
@@ -241,6 +273,12 @@ const Auth = () => {
             {isLogin ? 'Welcome Back' : 'Create Account'}
           </h2>
 
+          {formError && (
+            <p role="alert" className="text-sm text-destructive mb-4 text-center">
+              {formError}
+            </p>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
               <div className="space-y-2">
@@ -333,6 +371,11 @@ const Auth = () => {
                   className="pl-10 bg-muted/50 border-border focus:border-primary"
                 />
               </div>
+              {!isLogin && (
+                <p className="text-xs text-muted-foreground">
+                  {PASSWORD_REQUIREMENTS_TEXT}
+                </p>
+              )}
             </div>
 
             <div className="flex justify-between items-center mt-2 mb-4">
@@ -373,7 +416,10 @@ const Auth = () => {
           <div className="mt-6 text-center">
             <button
               type="button"
-              onClick={() => setIsLogin(!isLogin)}
+              onClick={() => {
+                setIsLogin(!isLogin);
+                setFormError(null);
+              }}
               className="text-sm text-muted-foreground hover:text-primary transition-colors"
             >
               {isLogin ? "Don't have an account? " : 'Already have an account? '}
