@@ -1,9 +1,11 @@
 name: Trigger CodeRabbit review
 
-# Only when a pull request is opened, never on later pushes, so this cannot spam.
+# Fires when a label is added, so reviews are paced by hand instead of
+# firing on every PR open. CodeRabbit's free plan allows one review per
+# developer per rolling hour.
 on:
   pull_request:
-    types: [opened]
+    types: [labeled]
 
 # Commenting on a pull request needs pull-requests: write and nothing else.
 permissions:
@@ -11,8 +13,11 @@ permissions:
 
 jobs:
   trigger-review:
-    # CodeRabbit refuses bot authors, so skip them instead of posting noise.
-    if: github.event.pull_request.user.type != 'Bot'
+    # Only the cr-review label counts. Bot authors are skipped as well:
+    # CodeRabbit refuses them, so a comment there would only be noise.
+    if: >-
+      github.event.label.name == 'cr-review' &&
+      github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-latest
     steps:
       - name: Comment @coderabbitai review
