@@ -1,0 +1,27 @@
+name: Trigger CodeRabbit review
+
+# Only when a pull request is opened, never on later pushes, so this cannot spam.
+on:
+  pull_request:
+    types: [opened]
+
+# Commenting on a pull request needs pull-requests: write and nothing else.
+permissions:
+  pull-requests: write
+
+jobs:
+  trigger-review:
+    # CodeRabbit refuses bot authors, so skip them instead of posting noise.
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment @coderabbitai review
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              body: '@coderabbitai review',
+            })
