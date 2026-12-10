@@ -47,7 +47,7 @@ const driversData2024 = [
 ];
 
 const ManufacturerStandingsTable = ({ season, hcMfg, standings }: { season: string, hcMfg: Record<string, unknown>[], standings: Record<string, unknown> }) => (
-  <div className="glass-card p-6 rounded-xl">
+  <div className="glass-card p-4 sm:p-6 rounded-xl min-w-0">
     <h3 className="font-bold text-xl mb-4 text-gradient">
       {season === '2026' ? "Manufacturers Championship" : "Final Manufacturer Standings"}
     </h3>
@@ -56,26 +56,26 @@ const ManufacturerStandingsTable = ({ season, hcMfg, standings }: { season: stri
         hcMfg.map((mfg: Record<string, unknown>, idx: number) => {
           const isTied = hcMfg.filter((m: Record<string, unknown>) => m.total_points === mfg.total_points).length > 1;
           return (
-            <div key={mfg.manufacturer} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
+            <div key={mfg.manufacturer} className="flex justify-between items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50 min-w-0">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="flex items-center gap-2 shrink-0">
                   <span className="font-bold text-muted-foreground w-4">{mfg.position}</span>
                   {isTied && <span className="text-[10px] font-bold text-yellow-500 bg-yellow-500/20 px-1 rounded">TIE</span>}
                 </div>
-                <span className="font-medium">{mfg.manufacturer}</span>
+                <span className="font-medium break-words min-w-0">{mfg.manufacturer}</span>
               </div>
-              <span className="font-racing text-lg">{mfg.total_points}</span>
+              <span className="font-racing text-lg shrink-0 tabular-nums">{mfg.total_points}</span>
             </div>
           );
         })
       ) : (
         standings.hypercars.manufacturers.slice(0, 5).map((mfg: Record<string, unknown>, idx: number) => (
-          <div key={`item-${idx}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-            <div className="flex items-center gap-3">
-              <span className="font-bold text-muted-foreground w-4">{mfg.position}</span>
-              <span className="font-medium">{mfg.manufacturer as string}</span>
+          <div key={`item-${idx}`} className="flex justify-between items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50 min-w-0">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <span className="font-bold text-muted-foreground w-4 shrink-0">{mfg.position}</span>
+              <span className="font-medium break-words min-w-0">{mfg.manufacturer as string}</span>
             </div>
-            <span className="font-racing text-lg">{mfg.points as string}</span>
+            <span className="font-racing text-lg shrink-0 tabular-nums">{mfg.points as string}</span>
           </div>
         ))
       )}
@@ -84,7 +84,7 @@ const ManufacturerStandingsTable = ({ season, hcMfg, standings }: { season: stri
 );
 
 const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: { season: string, hcDrivers: Record<string, unknown>[], standings: Record<string, unknown>, driverNamesMap: Record<string, string> }) => (
-  <div className="glass-card p-6 rounded-xl">
+  <div className="glass-card p-4 sm:p-6 rounded-xl min-w-0">
     <h3 className="font-bold text-xl mb-4 text-gradient">
       {season === '2026' ? "Hypercar Drivers Championship" : "Final Driver Standings"}
     </h3>
@@ -93,25 +93,25 @@ const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: 
         hcDrivers.map((driver: Record<string, unknown>) => {
           const names = driverNamesMap[driver.car_number] || driver.team_name;
           return (
-            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-              <div className="flex items-center gap-3">
-                <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-                <span className="font-medium text-sm truncate max-w-[200px]" title={names}>
+            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50 min-w-0">
+              <div className="flex items-start gap-3 min-w-0 flex-1">
+                <span className="font-bold text-muted-foreground w-4 shrink-0">{driver.position}</span>
+                <span className="font-medium text-sm leading-snug break-words min-w-0">
                   #{driver.car_number} {driver.manufacturer} — {names}
                 </span>
               </div>
-              <span className="font-racing text-lg">{driver.total_points}</span>
+              <span className="font-racing text-lg shrink-0 tabular-nums">{driver.total_points}</span>
             </div>
           );
         })
       ) : (
         standings.hypercars.drivers.slice(0, 6).map((driver: Record<string, unknown>, idx: number) => (
-          <div key={`item-${idx}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-            <div className="flex items-center gap-3">
-              <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-              <span className="font-medium text-sm truncate max-w-[200px]">{driver.drivers as string}</span>
+          <div key={`item-${idx}`} className="flex justify-between items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50 min-w-0">
+            <div className="flex items-start gap-3 min-w-0 flex-1">
+              <span className="font-bold text-muted-foreground w-4 shrink-0">{driver.position}</span>
+              <span className="font-medium text-sm leading-snug break-words min-w-0">{driver.drivers as string}</span>
             </div>
-            <span className="font-racing text-lg">{driver.points as string}</span>
+            <span className="font-racing text-lg shrink-0 tabular-nums">{driver.points as string}</span>
           </div>
         ))
       )}
@@ -123,22 +123,22 @@ const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap }: { lmgt3Drivers: R
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
-    className="grid md:grid-cols-2 gap-8"
+    className="grid md:grid-cols-2 gap-8 min-w-0"
   >
-    <div className="glass-card p-6 rounded-xl">
+    <div className="glass-card p-4 sm:p-6 rounded-xl min-w-0">
       <h3 className="font-bold text-xl mb-4 text-gradient">LMGT3 Drivers Championship</h3>
       <div className="space-y-3">
         {lmgt3Drivers.map((driver: Record<string, unknown>) => {
           const names = driverNamesMap[driver.car_number] || driver.team_name;
           return (
-            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-              <div className="flex items-center gap-3">
-                <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-                <span className="font-medium text-sm truncate max-w-[200px]" title={names}>
+            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50 min-w-0">
+              <div className="flex items-start gap-3 min-w-0 flex-1">
+                <span className="font-bold text-muted-foreground w-4 shrink-0">{driver.position}</span>
+                <span className="font-medium text-sm leading-snug break-words min-w-0">
                   #{driver.car_number} {driver.team_name} — {names}
                 </span>
               </div>
-              <span className="font-racing text-lg">{driver.total_points}</span>
+              <span className="font-racing text-lg shrink-0 tabular-nums">{driver.total_points}</span>
             </div>
           );
         })}
@@ -185,8 +185,8 @@ export default function Championship() {
               <p className="text-muted-foreground">Round-by-round point progression</p>
             </div>
 
-            <Tabs value={season} onValueChange={(v) => setSeason(v as '2026' | '2025' | '2024')} className="w-[300px]">
-              <TabsList className="grid w-full grid-cols-3">
+            <Tabs value={season} onValueChange={(v) => setSeason(v as '2026' | '2025' | '2024')} className="w-full sm:w-[300px]">
+              <TabsList className="grid w-full grid-cols-3 h-auto">
                 <TabsTrigger value="2026">2026</TabsTrigger>
                 <TabsTrigger value="2025">2025</TabsTrigger>
                 <TabsTrigger value="2024">2024</TabsTrigger>
@@ -194,13 +194,13 @@ export default function Championship() {
             </Tabs>
           </div>
 
-          <div className="grid gap-8">
+          <div className="grid gap-8 min-w-0">
 
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="grid md:grid-cols-2 gap-8"
+              className="grid md:grid-cols-2 gap-8 min-w-0"
             >
               <ManufacturerStandingsTable season={season} hcMfg={hcMfg} standings={standings} />
               <DriverStandingsTable season={season} hcDrivers={hcDrivers} standings={standings} driverNamesMap={driverNamesMap} />
