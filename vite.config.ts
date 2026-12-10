@@ -38,6 +38,27 @@ export default defineConfig(({ mode }) => {
     ].filter(Boolean),
     build: {
       sourcemap: hasSentry,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            const normalizedId = id.replace(/\\/g, "/");
+            if (!normalizedId.includes("/node_modules/")) return;
+
+            if (/\/node_modules\/(react|react-dom|react-router-dom|react-router|scheduler)\//.test(normalizedId)) {
+              return "vendor-react";
+            }
+            if (/\/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(normalizedId)) {
+              return "vendor-motion";
+            }
+            if (/\/node_modules\/@radix-ui\//.test(normalizedId)) {
+              return "vendor-radix";
+            }
+            if (/\/node_modules\/@supabase\//.test(normalizedId)) {
+              return "vendor-supabase";
+            }
+          },
+        },
+      },
     },
     resolve: {
       alias: {
