@@ -1,5 +1,5 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
-import { posthog } from '@/lib/posthog';
+import { capture } from '@/lib/posthog';
 import { Toaster } from "@/components/ui/toaster";
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -10,7 +10,6 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { SeasonProvider } from "@/contexts/SeasonContext";
 import { SkeletonBox } from "@/components/PageSkeleton";
-import { SpeedInsights } from "@vercel/speed-insights/react";
 import { CookieConsentListener } from "@/components/CookieConsentListener";
 
 // Keep Index as eager (it's the first page)
@@ -74,7 +73,7 @@ const PageLoader = () => (
 const PageTracker = () => {
   const location = useLocation();
   useEffect(() => {
-    posthog.capture('$pageview');
+    capture('$pageview');
   }, [location]);
   return null;
 };
@@ -166,8 +165,6 @@ const App = () => (
         </SeasonProvider>
       </AuthProvider>
     </ThemeProvider>
-
-    <SpeedInsights />
     </>
 
 );
