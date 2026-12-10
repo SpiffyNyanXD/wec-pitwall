@@ -35,7 +35,7 @@ const LastRaceWidget = () => {
           <HistoryIcon className="w-5 h-5 text-wec-gold" />
           Last Race Result
         </h3>
-        <Link to={`/race/${lastRace.id}`} className="text-xs text-muted-foreground flex items-center hover:text-primary transition-colors">
+        <Link to={`/race/${lastRace.id}`} className="inline-flex items-center min-h-[44px] md:min-h-0 text-xs text-muted-foreground hover:text-primary transition-colors whitespace-nowrap">
           View details <ChevronRight className="w-3 h-3 ml-1" />
         </Link>
       </div>

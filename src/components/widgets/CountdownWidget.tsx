@@ -126,7 +126,7 @@ const CountdownWidget = () => {
           {lastCompletedRace && (
             <Link 
               to={`/race/${lastCompletedRace.id}`}
-              className="inline-flex items-center gap-4 text-sm text-muted-foreground hover:text-foreground transition-colors group"
+              className="inline-flex items-center min-h-[44px] md:min-h-0 gap-4 text-sm text-muted-foreground hover:text-foreground transition-colors group"
             >
               <span className="flex items-center gap-1.5">
                 <Flag className="w-4 h-4 text-primary" />

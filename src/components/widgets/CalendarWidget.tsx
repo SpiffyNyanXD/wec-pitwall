@@ -88,7 +88,7 @@ const CalendarWidget = () => {
           <Calendar className="w-4 h-4 text-primary" />
           <h3 className="text-lg font-bold">{currentYear} Calendar</h3>
         </div>
-        <Link to="/schedule" className="text-xs text-primary hover:underline">View All</Link>
+        <Link to="/schedule" className="inline-flex items-center justify-end min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 text-xs text-primary hover:underline">View All</Link>
       </div>
       
       <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin">

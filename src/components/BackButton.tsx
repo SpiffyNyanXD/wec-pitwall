@@ -12,7 +12,7 @@ const BackButton = ({ to, label }: BackButtonProps) => {
     <Button 
       variant="ghost" 
       asChild 
-      className="gap-2 text-muted-foreground hover:text-foreground tap-highlight"
+      className="gap-2 min-h-[44px] md:min-h-0 text-muted-foreground hover:text-foreground tap-highlight"
     >
       <Link to={to}>
         <ArrowLeft className="w-4 h-4" />
