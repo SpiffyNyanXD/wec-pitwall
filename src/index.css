@@ -107,6 +107,7 @@
     --muted-foreground: 215 20% 40%;
     --border: 214 32% 88%;
     --input: 214 32% 88%;
+    --ring: 217 91% 50%;
     --glass: 0 0% 97%;
     --glass-border: 214 32% 88%;
 
@@ -164,6 +165,11 @@
   h1, h2, h3, h4, h5, h6 {
     text-wrap: balance;
     font-family: var(--font-racing);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 }
 

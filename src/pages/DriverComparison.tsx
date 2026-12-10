@@ -39,7 +39,7 @@ const DriverComparison = () => {
         url="/compare"
       />
       <Header />
-      <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4">
+      <main id="main-content" tabIndex={-1} className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4">
         <AuthGate featureName="Driver Comparison">
         <div className="mb-8 pt-2">
           <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-foreground">
@@ -59,7 +59,7 @@ const DriverComparison = () => {
             <select
               value={driver1Id}
               onChange={e => setDriver1Id(e.target.value)}
-              className="w-full bg-muted/30 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
+              className="w-full bg-muted/30 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
             >
               <option value="">Select driver...</option>
               {drivers2025.map(d => (
@@ -76,7 +76,7 @@ const DriverComparison = () => {
             <select
               value={driver2Id}
               onChange={e => setDriver2Id(e.target.value)}
-              className="w-full bg-muted/30 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
+              className="w-full bg-muted/30 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
             >
               <option value="">Select driver...</option>
               {drivers2025.map(d => (

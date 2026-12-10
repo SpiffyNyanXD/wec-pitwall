@@ -53,7 +53,12 @@ const Header = () => {
 
   return (
     <>
-
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:inline-flex focus:items-center focus:min-h-[44px] focus:px-4 focus:py-2 focus:rounded-md focus:bg-primary focus:text-primary-foreground focus:font-medium focus:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+      >
+        Skip to main content
+      </a>
 
     <motion.header 
       className="md:hidden sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl"
@@ -76,7 +81,7 @@ const Header = () => {
                   <Link 
                     to="/" 
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 cursor-pointer"
+                    className="flex items-center gap-3 cursor-pointer rounded-md"
                   >
                     <WecLogo />
                     <div>
@@ -164,7 +169,7 @@ const Header = () => {
             </SheetContent>
           </Sheet>
           
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-3 rounded-md">
             <WecLogo />
             <div className="hidden sm:block">
               <p className="text-xl font-bold text-foreground tracking-wide">
@@ -286,7 +291,7 @@ const Header = () => {
       {/* Desktop Sidebar (>=768px) */}
       <div className="hidden md:flex fixed top-0 left-0 h-screen bg-background border-r border-border/50 z-40 flex-col transition-all duration-300 w-20 lg:w-64 3xl:w-72">
         <div className="h-16 flex items-center justify-center lg:justify-start lg:px-6 border-b border-border/50 shrink-0">
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-3 rounded-md">
             <WecLogo className="w-8 h-8" />
             <div className="hidden lg:block">
               <p className="text-lg font-bold text-foreground tracking-wide">

@@ -8,7 +8,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { drivers2024, drivers2025, teams2024, races2024, teams2025, races2025, races2026, hypercars2026, lmgt3Teams2026, standings2025, standings2024 } from '@/data/wecData';
 import { Link } from 'react-router-dom';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AuthGate } from '@/components/AuthGate';
 import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
@@ -202,27 +201,19 @@ const Standings = () => {
           )}
         </div>
         
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div 
-                className="w-8 h-8 rounded-md flex items-center justify-center border-2"
-                style={{ 
-                  backgroundColor: `${team.color}20`,
-                  borderColor: team.color 
-                }}
-              >
-                <div 
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: team.color }}
-                />
-              </div>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{team.manufacturer}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <div
+          aria-hidden="true"
+          className="w-8 h-8 rounded-md flex items-center justify-center border-2"
+          style={{
+            backgroundColor: `${team.color}20`,
+            borderColor: team.color
+          }}
+        >
+          <div
+            className="w-3 h-3 rounded-full"
+            style={{ backgroundColor: team.color }}
+          />
+        </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
@@ -701,7 +692,7 @@ const Standings = () => {
 
       <Header />
 
-      <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4 relative z-10">
+      <main id="main-content" tabIndex={-1} className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
