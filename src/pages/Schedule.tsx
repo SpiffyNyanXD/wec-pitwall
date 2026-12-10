@@ -41,14 +41,36 @@ const Schedule = () => {
     }))
   ), [allRaces]);
 
-  const formatDate = (dateString: string, endDate?: string) => {
-    const parseDate = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const formatDate = (dateString?: string | null, endDate?: string | null) => {
+    const parseDate = (s?: string | null): Date | null => {
+      if (typeof s !== 'string') return null;
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+      if (!match) return null;
+      const y = Number(match[1]);
+      const m = Number(match[2]);
+      const d = Number(match[3]);
+      const dt = new Date(y, m - 1, d);
+      if (
+        Number.isNaN(dt.getTime()) ||
+        dt.getFullYear() !== y ||
+        dt.getMonth() !== m - 1 ||
+        dt.getDate() !== d
+      ) {
+        return null;
+      }
+      return dt;
+    };
+
     const start = parseDate(dateString);
+    if (!start) return 'TBC';
+
     const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-    
+
     if (endDate) {
       const end = parseDate(endDate);
-      return `${start.toLocaleDateString('en-US', options)} - ${end.toLocaleDateString('en-US', options)}, ${start.getFullYear()}`;
+      if (end) {
+        return `${start.toLocaleDateString('en-US', options)} - ${end.toLocaleDateString('en-US', options)}, ${start.getFullYear()}`;
+      }
     }
     return `${start.toLocaleDateString('en-US', { ...options, year: 'numeric' })}`;
   };

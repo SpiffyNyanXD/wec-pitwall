@@ -563,13 +563,25 @@ const RaceProfile = () => {
                     Avg Lap Delta (P1 vs P2)
                   </p>
                   {(() => {
-                    const totalLaps = raceResult.results[0]?.laps || 1;
+                    const totalLaps = raceResult.results[0]?.laps;
                     const marginStr = raceResult.results[1]?.gap || '';
 
                     const totalSeconds = parseMarginToSeconds(marginStr);
-                    if (totalSeconds === null) return <p className="text-2xl font-bold text-foreground">N/A</p>;
+                    if (
+                      totalSeconds === null ||
+                      !Number.isFinite(totalSeconds) ||
+                      typeof totalLaps !== 'number' ||
+                      !Number.isFinite(totalLaps) ||
+                      totalLaps <= 0
+                    ) {
+                      return <p className="text-2xl font-bold text-foreground">N/A</p>;
+                    }
 
                     const avgDelta = totalSeconds / totalLaps;
+                    if (!Number.isFinite(avgDelta)) {
+                      return <p className="text-2xl font-bold text-foreground">N/A</p>;
+                    }
+
                     return (
                       <>
                         <p className="text-2xl font-bold text-primary">
@@ -602,7 +614,18 @@ const RaceProfile = () => {
                 </p>
                 {(() => {
                   const marginStr = raceResult.results[1]?.gap || '';
-                  const seconds = parseFloat(marginStr.replace('+', '').replace('s', ''));
+                  const seconds = parseMarginToSeconds(marginStr);
+                  if (seconds === null || !Number.isFinite(seconds)) {
+                    if (typeof marginStr === 'string' && marginStr.toLowerCase().includes('lap')) {
+                      return (
+                        <p className="text-sm font-medium text-red-500">
+                          Dominant performance — significant gap to second
+                        </p>
+                      );
+                    }
+                    return <p className="text-sm font-medium text-muted-foreground">N/A</p>;
+                  }
+
                   let verdict = '';
                   let color = '';
                   if (seconds < 5) { verdict = 'Photo finish — exceptional race battle'; color = 'text-green-500'; }

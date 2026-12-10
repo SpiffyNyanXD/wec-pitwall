@@ -10,6 +10,7 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { SeasonProvider } from "@/contexts/SeasonContext";
 import { SkeletonBox } from "@/components/PageSkeleton";
+import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { CookieConsentListener } from "@/components/CookieConsentListener";
 
@@ -81,7 +82,11 @@ const PageTracker = () => {
 
 const RouteWrapper = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
-  return <div key={location.pathname}>{children}</div>;
+  return (
+    <RouteErrorBoundary key={location.pathname}>
+      <div>{children}</div>
+    </RouteErrorBoundary>
+  );
 };
 
 const App = () => (

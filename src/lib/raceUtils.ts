@@ -1,18 +1,55 @@
+const MINUTE_UNIT_PATTERN = /^(\d+)m:(\d+(?:\.\d+)?)$/;
+const HMS_PATTERN = /^(\d+):(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/;
+const MS_PATTERN = /^(\d+):(\d{1,2}(?:\.\d+)?)$/;
+const SECONDS_PATTERN = /^(\d+(?:\.\d+)?)$/;
+
 export function parseMarginToSeconds(marginStr: string): number | null {
-  if (!marginStr || marginStr.toLowerCase().includes('lap')) return null;
+  if (typeof marginStr !== 'string') return null;
 
-  const cleanStr = marginStr.replace('+', '').replace('s', '').trim();
+  const trimmed = marginStr.trim();
+  if (!trimmed || trimmed.toLowerCase().includes('lap')) return null;
 
-  if (cleanStr.includes('m:')) {
-    const parts = cleanStr.split('m:');
-    return parseInt(parts[0]) * 60 + parseFloat(parts[1]);
-  } else if (cleanStr.includes(':')) {
-    const parts = cleanStr.split(':');
-    return parseInt(parts[0]) * 60 + parseFloat(parts[1]);
+  const cleanStr = trimmed.replace(/^\+/, '').replace(/s$/i, '').trim();
+  if (!cleanStr) return null;
+
+  const minuteUnitMatch = MINUTE_UNIT_PATTERN.exec(cleanStr);
+  if (minuteUnitMatch) {
+    const minutes = Number(minuteUnitMatch[1]);
+    const seconds = Number(minuteUnitMatch[2]);
+    if (!Number.isFinite(minutes) || !Number.isFinite(seconds) || seconds >= 60) return null;
+    return minutes * 60 + seconds;
   }
 
-  const match = marginStr.match(/\+?(\d+(\.\d+)?)/);
-  if (!match) return null;
+  const hmsMatch = HMS_PATTERN.exec(cleanStr);
+  if (hmsMatch) {
+    const hours = Number(hmsMatch[1]);
+    const minutes = Number(hmsMatch[2]);
+    const seconds = Number(hmsMatch[3]);
+    if (
+      !Number.isFinite(hours) ||
+      !Number.isFinite(minutes) ||
+      !Number.isFinite(seconds) ||
+      minutes >= 60 ||
+      seconds >= 60
+    ) {
+      return null;
+    }
+    return hours * 3600 + minutes * 60 + seconds;
+  }
 
-  return parseFloat(cleanStr);
+  const msMatch = MS_PATTERN.exec(cleanStr);
+  if (msMatch) {
+    const minutes = Number(msMatch[1]);
+    const seconds = Number(msMatch[2]);
+    if (!Number.isFinite(minutes) || !Number.isFinite(seconds) || seconds >= 60) return null;
+    return minutes * 60 + seconds;
+  }
+
+  const secondsMatch = SECONDS_PATTERN.exec(cleanStr);
+  if (secondsMatch) {
+    const seconds = Number(secondsMatch[1]);
+    return Number.isFinite(seconds) ? seconds : null;
+  }
+
+  return null;
 }

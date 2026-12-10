@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { getFlagEmoji } from '@/lib/flagUtils';
 import type { SeasonStats } from '@/types/wec';
 
 interface RawRaceResultRow {
@@ -428,13 +429,4 @@ export function useLastRace() {
   });
 
   return { data, loading: isLoading, error: error?.message ?? null };
-}
-
-function getFlagEmoji(countryCode: string) {
-  if (!countryCode) return '🏁';
-  const codePoints = countryCode
-    .toUpperCase()
-    .split('')
-    .map(char =>  127397 + char.charCodeAt(0));
-  return String.fromCodePoint(...codePoints);
 }
