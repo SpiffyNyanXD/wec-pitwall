@@ -71,6 +71,24 @@ const isValidCalendarDate = (dateStr: string): boolean => {
   );
 };
 
+const buildIsoDateTime = (dateStr: string, timeStr: string): string | null => {
+  const trimmedDate = dateStr.trim();
+  if (!isValidCalendarDate(trimmedDate)) return null;
+
+  const timeMatch = TIME_PATTERN.exec(timeStr.trim());
+  if (!timeMatch) return null;
+
+  const hours = Number(timeMatch[1]);
+  const minutes = Number(timeMatch[2]);
+  const seconds = timeMatch[3] ? Number(timeMatch[3]) : 0;
+  if (hours > 23 || minutes > 59 || seconds > 59) return null;
+
+  const paddedHours = String(hours).padStart(2, '0');
+  const paddedMinutes = String(minutes).padStart(2, '0');
+  const paddedSeconds = String(seconds).padStart(2, '0');
+  return `${trimmedDate}T${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+};
+
 export const useTimezone = () => {
   const [timezone, setTimezone] = useState<TimezonePreference>(() => {
     const saved = safeGetItem('wec-timezone');
@@ -96,38 +114,21 @@ export const useTimezone = () => {
 
   const convertTime = (dateStr: string, timeStr: string, circuitName: string) => {
     if (typeof timeStr !== 'string') return '';
-    if (typeof dateStr !== 'string' || typeof circuitName !== 'string') return timeStr;
-    if (!dateStr || !timeStr || !circuitName) return timeStr;
+    if (typeof dateStr !== 'string' || typeof circuitName !== 'string' || !circuitName) return timeStr;
 
-    const trimmedDate = dateStr.trim();
-    const trimmedTime = timeStr.trim();
-    if (!isValidCalendarDate(trimmedDate)) return timeStr;
-
-    const timeMatch = TIME_PATTERN.exec(trimmedTime);
-    if (!timeMatch) return timeStr;
-
-    const hours = Number(timeMatch[1]);
-    const minutes = Number(timeMatch[2]);
-    const seconds = timeMatch[3] ? Number(timeMatch[3]) : 0;
-    if (hours > 23 || minutes > 59 || seconds > 59) return timeStr;
+    const dateTimeString = buildIsoDateTime(dateStr, timeStr);
+    if (!dateTimeString) return timeStr;
 
     try {
       const sourceTimezone = CIRCUIT_TIMEZONES[circuitName] || 'UTC';
       const targetTimezone = getTargetTimezone();
-      if (!sourceTimezone || !targetTimezone) return timeStr;
-
-      const paddedHours = String(hours).padStart(2, '0');
-      const paddedMinutes = String(minutes).padStart(2, '0');
-      const paddedSeconds = String(seconds).padStart(2, '0');
-      const dateTimeString = `${trimmedDate}T${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+      if (!targetTimezone) return timeStr;
 
       const dateInSourceTZ = toDate(dateTimeString, { timeZone: sourceTimezone });
       if (Number.isNaN(dateInSourceTZ.getTime())) return timeStr;
 
       const formatString = timeFormat === '12h' ? 'hh:mm a' : 'HH:mm';
-      const formattedTime = formatInTimeZone(dateInSourceTZ, targetTimezone, formatString);
-
-      return formattedTime;
+      return formatInTimeZone(dateInSourceTZ, targetTimezone, formatString);
     } catch (e) {
       console.error('Error converting time', e);
       return timeStr;

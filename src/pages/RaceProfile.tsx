@@ -626,8 +626,8 @@ const RaceProfile = () => {
                     return <p className="text-sm font-medium text-muted-foreground">N/A</p>;
                   }
 
-                  let verdict = '';
-                  let color = '';
+                  let verdict: string;
+                  let color: string;
                   if (seconds < 5) { verdict = 'Photo finish — exceptional race battle'; color = 'text-green-500'; }
                   else if (seconds < 30) { verdict = 'Close race — strategy was decisive'; color = 'text-yellow-500'; }
                   else if (seconds < 60) { verdict = 'Controlled win — consistent pace advantage'; color = 'text-orange-500'; }
