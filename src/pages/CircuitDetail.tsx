@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useActiveSeasonId } from '@/hooks/useWecData';
 import { Badge } from '@/components/ui/badge';
 
 
@@ -39,6 +40,7 @@ const formatDateTime = (dateString: string) => {
 
 const CircuitDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const { seasonId } = useActiveSeasonId();
   const circuit = circuits.find(c => c.id === id);
 
   useEffect(() => {
@@ -48,22 +50,23 @@ const CircuitDetail = () => {
   }, [circuit]);
 
   const { data: race } = useQuery({
-    queryKey: ['circuit-race', circuit?.id],
+    queryKey: ['circuit-race', circuit?.id, seasonId],
     queryFn: async () => {
-      if (!supabase || !circuit?.id) return null;
+      if (!supabase || !circuit?.id || !seasonId) return null;
       const dbCircuitName = circuitSlugToDbName[circuit.id];
       if (!dbCircuitName) return null;
 
       const { data, error } = await supabase
         .from('races')
         .select('name, scheduled_date, duration_hours, status, start_time_utc')
+        .eq('season_id', seasonId)
         .ilike('circuit', `%${dbCircuitName}%`)
         .maybeSingle();
       if (error) return null;
       return data;
     },
     staleTime: 1000 * 60 * 5,
-    enabled: !!circuit?.id && !!supabase
+    enabled: !!circuit?.id && !!seasonId && !!supabase
   });
 
   const getStatusBadge = (status: string) => {
