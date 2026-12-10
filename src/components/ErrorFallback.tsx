@@ -1,4 +1,5 @@
 import { Home, AlertTriangle } from 'lucide-react';
+import SEOHead from '@/components/SEOHead';
 
 interface ErrorFallbackProps {
   error?: Error | null;
@@ -7,6 +8,7 @@ interface ErrorFallbackProps {
 const ErrorFallback = ({ error }: ErrorFallbackProps) => {
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white flex flex-col items-center justify-center p-4 relative overflow-hidden">
+      <SEOHead title="Pit Lane Closed | WEC Pitwall" noIndex={true} />
       {/* Background effects */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-red-600/10 rounded-full blur-[100px]" />
