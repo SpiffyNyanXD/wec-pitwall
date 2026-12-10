@@ -225,4 +225,15 @@ describe('Auth sign-up confirmation handling', () => {
     });
     expect(mockEq).toHaveBeenCalledWith('user_id', 'user-123');
   });
+
+  it('initializes email and rememberMe from localStorage without an effect', async () => {
+    localStorage.setItem('wec_remembered_email', 'remembered@example.com');
+
+    renderAuthWithProvider();
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Email/i)).toHaveValue('remembered@example.com');
+    });
+    expect(screen.getByLabelText(/Remember Me/i)).toBeChecked();
+  });
 });

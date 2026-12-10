@@ -18,14 +18,62 @@ const SIGNUP_CONFIRMATION_MESSAGE =
   'If this email can be registered, check your inbox for a confirmation link. If no email arrives, try signing in or resetting your password.';
 const SIGNUP_ERROR_MESSAGE = 'Unable to complete sign-up right now. Please try again.';
 
+type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
+
+const getSignUpUsernameError = (username: string, usernameStatus: UsernameStatus): string | null => {
+  if (!username || username.length < 3) {
+    return 'Username must be at least 3 characters';
+  }
+  if (usernameStatus === 'taken') {
+    return 'That username is already taken';
+  }
+  if (usernameStatus === 'invalid') {
+    return 'Username can only contain letters, numbers, and underscores';
+  }
+  if (usernameStatus === 'checking') {
+    return 'Please wait while we check username availability';
+  }
+  return null;
+};
+
+const getUsernameStatusDisplay = (status: UsernameStatus, username: string) => {
+  switch (status) {
+    case 'available':
+      return { className: 'text-green-500', text: `✓ @${username} is available` };
+    case 'taken':
+      return { className: 'text-destructive', text: `✗ @${username} is already taken` };
+    case 'invalid':
+      return { className: 'text-destructive', text: '✗ Only letters, numbers, and underscores allowed' };
+    case 'checking':
+      return { className: 'text-muted-foreground', text: 'Checking...' };
+    default:
+      return { className: 'text-muted-foreground', text: '' };
+  }
+};
+
+const isAlreadyRegisteredError = (error: { message?: string } | null): boolean =>
+  Boolean(error && /already registered/i.test(error.message ?? ''));
+
+const updateSignUpProfile = async (
+  userId: string | undefined,
+  username: string,
+  displayName: string,
+) => {
+  if (!supabase || !userId) return;
+  await supabase
+    .from('profiles')
+    .update({ username, display_name: displayName || null })
+    .eq('user_id', userId);
+};
+
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
+  const [email, setEmail] = useState(() => localStorage.getItem('wec_remembered_email') ?? '');
+  const [rememberMe, setRememberMe] = useState(() => Boolean(localStorage.getItem('wec_remembered_email')));
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
-  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
+  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>('idle');
   const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { signIn, signUp, session, user, loading } = useAuth();
@@ -80,14 +128,6 @@ const Auth = () => {
     return true;
   };
 
-  useEffect(() => {
-    const remembered = localStorage.getItem('wec_remembered_email');
-    if (remembered) {
-      setEmail(remembered);
-      setRememberMe(true);
-    }
-  }, []);
-
   const handleLoginSubmit = async () => {
     const { error } = await signIn(email, password);
     if (error) {
@@ -109,36 +149,20 @@ const Auth = () => {
   };
 
   const handleSignUpSubmit = async () => {
-    if (!username || username.length < 3) {
-      toast.error('Username must be at least 3 characters');
-      return;
-    }
-    if (usernameStatus === 'taken') {
-      toast.error('That username is already taken');
-      return;
-    }
-    if (usernameStatus === 'invalid') {
-      toast.error('Username can only contain letters, numbers, and underscores');
-      return;
-    }
-    if (usernameStatus === 'checking') {
-      toast.error('Please wait while we check username availability');
+    const usernameError = getSignUpUsernameError(username, usernameStatus);
+    if (usernameError) {
+      toast.error(usernameError);
       return;
     }
 
     const { error } = await signUp(email, password, displayName);
-    const isAlreadyRegistered = error ? /already registered/i.test(error.message ?? '') : false;
-
-    if (error && !isAlreadyRegistered) {
+    if (error && !isAlreadyRegisteredError(error)) {
       toast.error(SIGNUP_ERROR_MESSAGE);
       return;
     }
 
-    if (!error && supabase && session?.user?.id) {
-      await supabase
-        .from('profiles')
-        .update({ username, display_name: displayName || null })
-        .eq('user_id', session.user.id);
+    if (!error) {
+      await updateSignUpProfile(session?.user?.id, username, displayName);
     }
 
     toast.success(SIGNUP_CONFIRMATION_MESSAGE);
@@ -248,60 +272,55 @@ const Auth = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
-              <div className="space-y-2">
-                <Label htmlFor="displayName" className="text-muted-foreground">
-                  Display Name
-                </Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    id="displayName"
-                    type="text"
-                    placeholder="Your racing alias"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    className="pl-10 bg-muted/50 border-border focus:border-primary"
-                  />
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="displayName" className="text-muted-foreground">
+                    Display Name
+                  </Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      id="displayName"
+                      type="text"
+                      placeholder="Your racing alias"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      className="pl-10 bg-muted/50 border-border focus:border-primary"
+                    />
+                  </div>
                 </div>
-              </div>
-            )}
 
-            {/* Username field — signup only */}
-            {!isLogin && (
-              <div className="space-y-1.5">
-                <Label htmlFor="username" className="text-muted-foreground">
-                  Username
-                </Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">@</span>
-                  <Input
-                    id="username"
-                    type="text"
-                    placeholder="yourname"
-                    value={username}
-                    onChange={(e) => handleUsernameChange(e.target.value)}
-                    className="pl-7 bg-muted/30 border-border"
-                    maxLength={20}
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                  />
+                {/* Username field — signup only */}
+                <div className="space-y-1.5">
+                  <Label htmlFor="username" className="text-muted-foreground">
+                    Username
+                  </Label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">@</span>
+                    <Input
+                      id="username"
+                      type="text"
+                      placeholder="yourname"
+                      value={username}
+                      onChange={(e) => handleUsernameChange(e.target.value)}
+                      className="pl-7 bg-muted/30 border-border"
+                      maxLength={20}
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                    />
+                  </div>
+                  {/* Availability indicator */}
+                  {username.length >= 3 && (() => {
+                    const statusDisplay = getUsernameStatusDisplay(usernameStatus, username);
+                    return (
+                      <p className={`text-xs mt-1 ${statusDisplay.className}`}>
+                        {statusDisplay.text}
+                      </p>
+                    );
+                  })()}
+                  <p className="text-xs text-muted-foreground">3–20 characters. Letters, numbers, underscores only.</p>
                 </div>
-                {/* Availability indicator */}
-                {username.length >= 3 && (
-                  <p className={`text-xs mt-1 ${
-                    usernameStatus === 'available' ? 'text-green-500' :
-                    usernameStatus === 'taken' ? 'text-destructive' :
-                    usernameStatus === 'invalid' ? 'text-destructive' :
-                    'text-muted-foreground'
-                  }`}>
-                    {usernameStatus === 'available' && `✓ @${username} is available`}
-                    {usernameStatus === 'taken' && `✗ @${username} is already taken`}
-                    {usernameStatus === 'invalid' && '✗ Only letters, numbers, and underscores allowed'}
-                    {usernameStatus === 'checking' && 'Checking...'}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">3–20 characters. Letters, numbers, underscores only.</p>
-              </div>
+              </>
             )}
 
             <div className="space-y-2">
