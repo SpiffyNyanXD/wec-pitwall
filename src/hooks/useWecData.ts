@@ -51,10 +51,9 @@ export function getStaleTimeForSeason(seasonId: string | null, defaultStaleTime:
 // Active season ID hook
 export function useActiveSeasonId() {
   const [seasonId, setSeasonId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(supabase));
   useEffect(() => {
     if (!supabase) {
-      setLoading(false);
       return;
     }
     supabase.from('seasons').select('id, year').eq('is_active', true).single()

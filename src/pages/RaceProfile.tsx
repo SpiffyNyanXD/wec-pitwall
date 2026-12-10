@@ -12,8 +12,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { races2024, races2025, races2026, raceResults } from '@/data/wecData';
 import { useTimezone } from '@/hooks/useTimezone';
 import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
-import { parseMarginToSeconds, resolveRaceById } from '@/lib/raceUtils';
+import { parseMarginToSeconds, resolveRaceById, type ResolvedRace } from '@/lib/raceUtils';
 import { computeAllRaceStatuses } from '@/utils/raceStatus';
+
+type RaceResultData = (typeof raceResults)[number];
 
 interface CircuitFacts {
   lapLength: string;
@@ -31,294 +33,735 @@ interface CircuitFacts {
   longestStraight?: string;
 }
 
-const RaceProfile = () => {
-  const { id } = useParams();
-  const { convertTime } = useTimezone();
-  const { seasonId, loading: seasonLoading } = useActiveSeasonId();
-  const { data: dbRaces, loading: racesLoading } = useRaces(seasonId);
-  const isRacesLoading = seasonLoading || racesLoading;
+const CIRCUIT_DETAILS: Record<string, CircuitFacts> = {
+  'qatar': { 
+    lapLength: '5.380 km', 
+    corners: 16, 
+    description: 'Lusail International Circuit is a motorsport venue in Lusail, Qatar. Originally built for MotoGP, it was upgraded for Formula 1 and WEC racing with extensive lighting for night races.',
+    opened: 2004,
+    designer: 'Tilke GmbH',
+    elevation: '12m change',
+    longestStraight: '1.068 km',
+    lapRecords: {
+      hypercar: { time: '1:46.783', driver: 'Kamui Kobayashi', year: 2024 },
+      lmp2: { time: '1:51.234', driver: 'Louis Delétraz', year: 2024 },
+    },
+    notableWinners: ['Toyota GR010 (2024)', 'Porsche 963 (2025)']
+  },
+  'imola': { 
+    lapLength: '4.909 km', 
+    corners: 19, 
+    description: 'Autodromo Enzo e Dino Ferrari is a historic Italian circuit named after Ferrari founder Enzo Ferrari and his son Dino. Known for its challenging, old-school layout with elevation changes.',
+    opened: 1953,
+    designer: 'Various (modified over decades)',
+    elevation: '42m change',
+    longestStraight: '0.550 km',
+    lapRecords: {
+      hypercar: { time: '1:30.140', driver: 'Antonio Fuoco', year: 2024 },
+      lmp2: { time: '1:35.876', driver: 'Norman Nato', year: 2024 },
+      gt3: { time: '1:42.561', driver: 'Marco Sørensen', year: 2024 },
+    },
+    notableWinners: ['Ferrari 499P (2024)', 'Toyota GR010 (2025)']
+  },
+  'spa': { 
+    lapLength: '7.004 km', 
+    corners: 19, 
+    description: 'Circuit de Spa-Francorchamps is one of the most celebrated tracks in motorsport, featuring the iconic Eau Rouge/Raidillon sequence. Located in the Ardennes forest, it often experiences multiple weather conditions during a single race.',
+    opened: 1921,
+    designer: 'Jules de Thier & Henri Langlois Van Ophem',
+    elevation: '104m change',
+    longestStraight: '1.933 km (Kemmel)',
+    lapRecords: {
+      hypercar: { time: '2:01.540', driver: 'Kévin Estre', year: 2024 },
+      lmp2: { time: '2:09.234', driver: 'Phil Hanson', year: 2024 },
+      gt3: { time: '2:18.123', driver: 'Klaus Bachler', year: 2024 },
+    },
+    notableWinners: ['Porsche 963 (2024, 2025)', 'Toyota TS050 (2019)', 'Audi R18 (2012)']
+  },
+  'le-mans': { 
+    lapLength: '13.626 km', 
+    corners: 38, 
+    description: 'Circuit de la Sarthe is the legendary venue of the 24 Hours of Le Mans, the world\'s oldest active sports car endurance race. The circuit combines permanent sections with public roads closed for the event.',
+    opened: 1923,
+    designer: 'ACO (evolved over 100 years)',
+    elevation: '30m change',
+    longestStraight: '6.0 km (Mulsanne)',
+    lapRecords: {
+      hypercar: { time: '3:26.9', driver: 'Ferrari AF Corse #50', year: 2024 }, // Note: Kobayashi holds all-time circuit record (3:14.791) set in LMP1 era
+      lmp2: { time: '3:30.567', driver: 'Louis Delétraz', year: 2024 },
+      gt3: { time: '3:54.234', driver: 'Davide Rigon', year: 2024 },
+    },
+    notableWinners: ['Ferrari 499P (2023, 2024)', 'Toyota GR010 (2021, 2022, 2025)', 'Porsche 919 (2015-17)']
+  },
+  'sao-paulo': { 
+    lapLength: '4.309 km', 
+    corners: 15, 
+    description: 'Autódromo José Carlos Pace (Interlagos) is a challenging circuit with significant elevation changes and passionate local fans. Known for unpredictable weather and dramatic racing.',
+    opened: 1940,
+    designer: 'Alfredo Guará',
+    elevation: '40m change',
+    longestStraight: '0.700 km',
+    lapRecords: {
+      hypercar: { time: '1:25.789', driver: 'Sébastien Buemi', year: 2024 },
+      lmp2: { time: '1:31.234', driver: 'Norman Nato', year: 2024 },
+      gt3: { time: '1:38.567', driver: 'Marco Sørensen', year: 2024 },
+    },
+    notableWinners: ['Toyota GR010 (2024)', 'Porsche 963 (2025)']
+  },
+  'cota': { 
+    lapLength: '5.513 km', 
+    corners: 20, 
+    description: 'Circuit of the Americas features a mix of high-speed straights and technical sections inspired by classic circuits. The iconic Turn 1 hill provides spectacular racing action.',
+    opened: 2012,
+    designer: 'Tilke GmbH',
+    elevation: '41m change',
+    longestStraight: '1.0 km',
+    lapRecords: {
+      hypercar: { time: '1:48.123', driver: 'Antonio Giovinazzi', year: 2024 },
+      lmp2: { time: '1:54.567', driver: 'Phil Hanson', year: 2024 },
+      gt3: { time: '2:02.345', driver: 'Laurin Heinrich', year: 2024 },
+    },
+    notableWinners: ['Porsche 963 (2024)', 'Ferrari 499P (2025)']
+  },
+  'fuji': { 
+    lapLength: '4.563 km', 
+    corners: 16, 
+    description: 'Fuji Speedway sits at the base of Mount Fuji, offering stunning views and challenging racing conditions. The 1.475km start/finish straight is one of the longest in motorsport.',
+    opened: 1966,
+    designer: 'Various (modernized by Tilke in 2005)',
+    elevation: '35m change',
+    longestStraight: '1.475 km',
+    lapRecords: {
+      hypercar: { time: '1:28.234', driver: 'Ryo Hirakawa', year: 2024 },
+      lmp2: { time: '1:34.567', driver: 'Louis Delétraz', year: 2024 },
+      gt3: { time: '1:41.234', driver: 'Klaus Bachler', year: 2024 },
+    },
+    notableWinners: ['Toyota GR010 (2024, 2025)', 'Porsche 919 (2017)']
+  },
+  'bahrain': { 
+    lapLength: '5.412 km', 
+    corners: 15, 
+    description: 'Bahrain International Circuit hosts the season finale under dramatic floodlights in the desert. The abrasive surface and high temperatures create unique challenges for teams.',
+    opened: 2004,
+    designer: 'Tilke GmbH',
+    elevation: '12m change',
+    longestStraight: '0.700 km',
+    lapRecords: {
+      hypercar: { time: '1:46.567', driver: 'Kévin Estre', year: 2024 },
+      lmp2: { time: '1:52.234', driver: 'Norman Nato', year: 2024 },
+      gt3: { time: '1:59.123', driver: 'Marco Sørensen', year: 2024 },
+    },
+    notableWinners: ['Toyota GR010 (2024)', 'Porsche 963 (2025)']
+  },
+  'portimao': { 
+    lapLength: '4.653 km', 
+    corners: 15, 
+    description: 'Algarve International Circuit is known for its dramatic elevation changes and blind corners. The rollercoaster layout provides unique challenges for drivers.',
+    opened: 2008,
+    designer: 'Ricardo Pina',
+    elevation: '61m change',
+    longestStraight: '0.969 km',
+    lapRecords: {
+      hypercar: { time: '1:32.456', driver: 'Brendon Hartley', year: 2024 },
+    },
+    notableWinners: ['Alpine A480 (2022)', 'Toyota GR010 (2023)']
+  },
+  'monza': { 
+    lapLength: '5.793 km', 
+    corners: 11, 
+    description: 'Autodromo Nazionale Monza is the Temple of Speed, featuring long straights and historic chicanes. The circuit has hosted racing since 1922.',
+    opened: 1922,
+    designer: 'Alfredo Rosselli',
+    elevation: '11m change',
+    longestStraight: '1.1 km',
+    lapRecords: {
+      hypercar: { time: '1:36.789', driver: 'Antonio Fuoco', year: 2024 },
+      gt3: { time: '1:48.567', driver: 'Davide Rigon', year: 2024 },
+    },
+    notableWinners: ['Ferrari 499P', 'Porsche 963']
+  },
+};
 
-  // Find race across static seasons and active-season Supabase races
-  const allStaticRaces = useMemo(() => [...races2026, ...races2025, ...races2024], []);
-  const race = useMemo(
-    () => resolveRaceById(id, allStaticRaces, dbRaces),
-    [id, allStaticRaces, dbRaces]
+const CIRCUIT_MATCHERS: Array<{ key: string; patterns: string[] }> = [
+  { key: 'qatar', patterns: ['qatar'] },
+  { key: 'imola', patterns: ['imola'] },
+  { key: 'spa', patterns: ['spa'] },
+  { key: 'le-mans', patterns: ['le-mans', 'lemans'] },
+  { key: 'sao-paulo', patterns: ['sao-paulo', 'interlagos'] },
+  { key: 'cota', patterns: ['cota', 'austin'] },
+  { key: 'fuji', patterns: ['fuji'] },
+  { key: 'bahrain', patterns: ['bahrain'] },
+  { key: 'portimao', patterns: ['portimao'] },
+  { key: 'monza', patterns: ['monza'] },
+];
+
+const UTC_OFFSETS: Record<string, string> = {
+  'qatar': 'UTC+3',
+  'imola': 'UTC+2 (CEST)',
+  'spa': 'UTC+2 (CEST)',
+  'le-mans': 'UTC+2 (CEST)',
+  'sao-paulo': 'UTC-3',
+  'cota': 'UTC-5 (CDT)',
+  'fuji': 'UTC+9',
+  'bahrain': 'UTC+3',
+  'portimao': 'UTC+1 (WEST)',
+  'monza': 'UTC+2 (CEST)',
+};
+
+function formatDate(dateString: string, endDate?: string): string {
+  const start = new Date(dateString);
+  const options: Intl.DateTimeFormatOptions = { month: 'long', day: 'numeric', year: 'numeric' };
+
+  if (endDate) {
+    const end = new Date(endDate);
+    return `${start.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} - ${end.toLocaleDateString('en-US', options)}`;
+  }
+  return start.toLocaleDateString('en-US', options);
+}
+
+function getCircuitKey(raceId: string): string | null {
+  const match = CIRCUIT_MATCHERS.find(({ patterns }) =>
+    patterns.some((pattern) => raceId.includes(pattern))
   );
-  const raceResult = useMemo(
-    () =>
-      race
-        ? raceResults.find(
-            (r) =>
-              r.raceId === race.id ||
-              (race.staticId !== undefined && r.raceId === race.staticId)
-          )
-        : undefined,
-    [race]
+  return match ? match.key : null;
+}
+
+function getUtcOffset(circuitKey: string | null): string {
+  return circuitKey ? (UTC_OFFSETS[circuitKey] ?? '') : '';
+}
+
+function getRaceVerdict(gap?: string): { verdict: string; color: string } {
+  const seconds = parseFloat((gap || '').replace('+', '').replace('s', ''));
+  if (seconds < 5) {
+    return { verdict: 'Photo finish — exceptional race battle', color: 'text-green-500' };
+  }
+  if (seconds < 30) {
+    return { verdict: 'Close race — strategy was decisive', color: 'text-yellow-500' };
+  }
+  if (seconds < 60) {
+    return { verdict: 'Controlled win — consistent pace advantage', color: 'text-orange-500' };
+  }
+  return { verdict: 'Dominant performance — significant gap to second', color: 'text-red-500' };
+}
+
+function RaceProfileSkeleton() {
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main
+        className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 md:py-8 relative z-10"
+        aria-busy="true"
+        aria-label="Loading race profile"
+      >
+        <SkeletonBox className="h-9 w-36 mb-6" />
+        <div className="glass-card p-6 md:p-8 mb-6 flex flex-col md:flex-row gap-6">
+          <SkeletonBox className="w-20 h-20 md:w-24 md:h-24 rounded-2xl shrink-0" />
+          <div className="flex-1 space-y-3">
+            <div className="flex gap-2">
+              <SkeletonBox className="h-5 w-20 rounded-full" />
+              <SkeletonBox className="h-5 w-24 rounded-full" />
+            </div>
+            <SkeletonBox className="h-8 w-2/3" />
+            <SkeletonBox className="h-4 w-1/2" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="glass-card p-6 space-y-3">
+            <SkeletonBox className="h-6 w-40" />
+            <SkeletonBox className="h-4 w-full" />
+            <SkeletonBox className="h-4 w-5/6" />
+          </div>
+          <div className="glass-card p-6 space-y-3">
+            <SkeletonBox className="h-6 w-40" />
+            <SkeletonBox className="h-4 w-full" />
+            <SkeletonBox className="h-4 w-5/6" />
+          </div>
+        </div>
+      </main>
+    </div>
   );
+}
 
-  const raceStatus = useMemo(() => {
-    if (!race) return undefined;
-    const isDbRace = dbRaces.some((r) => r.id === race.id);
-    const statusSource = isDbRace
-      ? [...dbRaces, ...races2025, ...races2024]
-      : allStaticRaces;
-    const statuses = computeAllRaceStatuses(
-      statusSource.map((r) => ({
-        id: r.id,
-        scheduled_date:
-          ('date' in r && r.date) ||
-          ('scheduled_date' in r && r.scheduled_date) ||
-          '',
-        duration_hours: r.duration_hours || 6,
-        status: (r.status as string) || 'scheduled',
-      }))
-    );
-    return statuses.get(race.id);
-  }, [race, dbRaces, allStaticRaces]);
-
-  useEffect(() => {
-    if (race) {
-      document.title = `${race.name} | Races | WEC Pitwall`;
-    }
-  }, [race]);
-
-  if (!race && isRacesLoading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main
-          className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 md:py-8 relative z-10"
-          aria-busy="true"
-          aria-label="Loading race profile"
-        >
-          <SkeletonBox className="h-9 w-36 mb-6" />
-          <div className="glass-card p-6 md:p-8 mb-6 flex flex-col md:flex-row gap-6">
-            <SkeletonBox className="w-20 h-20 md:w-24 md:h-24 rounded-2xl shrink-0" />
-            <div className="flex-1 space-y-3">
-              <div className="flex gap-2">
-                <SkeletonBox className="h-5 w-20 rounded-full" />
-                <SkeletonBox className="h-5 w-24 rounded-full" />
+function CircuitDetailsCard({
+  trackLength,
+  circuit,
+}: {
+  trackLength?: string;
+  circuit: CircuitFacts | null;
+}) {
+  const lapLength = trackLength || circuit?.lapLength;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.1 }}
+    >
+      <Card className="glass-card border-glass-border h-full">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Route className="w-5 h-5 text-primary" />
+            Circuit Details
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {lapLength && (
+            <div className="flex justify-between items-center py-2 border-b border-glass-border">
+              <span className="text-muted-foreground">Lap Length</span>
+              <span className="font-medium">{lapLength}</span>
+            </div>
+          )}
+          {circuit && (
+            <>
+              <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                <span className="text-muted-foreground">Corners</span>
+                <span className="font-medium">{circuit.corners}</span>
               </div>
-              <SkeletonBox className="h-8 w-2/3" />
-              <SkeletonBox className="h-4 w-1/2" />
+              <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                <span className="text-muted-foreground">Opened</span>
+                <span className="font-medium">{circuit.opened}</span>
+              </div>
+              {circuit.designer && (
+                <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                  <span className="text-muted-foreground">Designer</span>
+                  <span className="font-medium text-right">{circuit.designer}</span>
+                </div>
+              )}
+              {circuit.elevation && (
+                <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                  <span className="text-muted-foreground">Elevation</span>
+                  <span className="font-medium">{circuit.elevation}</span>
+                </div>
+              )}
+              {circuit.longestStraight && (
+                <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                  <span className="text-muted-foreground">Longest Straight</span>
+                  <span className="font-medium">{circuit.longestStraight}</span>
+                </div>
+              )}
+              <p className="text-sm text-muted-foreground pt-2">
+                {circuit.description}
+              </p>
+            </>
+          )}
+          {!circuit && !trackLength && (
+            <p className="text-sm text-muted-foreground">Circuit details coming soon.</p>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
+
+function RaceSummaryCard({
+  race,
+  raceResult,
+}: {
+  race: ResolvedRace;
+  raceResult?: RaceResultData;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2 }}
+    >
+      <Card className="glass-card border-glass-border h-full">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Trophy className="w-5 h-5 text-wec-gold" />
+            {race.status === 'completed' ? 'Race Results' : 'Race Information'}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {race.winner && (
+            <div className="flex justify-between items-center py-2 border-b border-glass-border">
+              <span className="text-muted-foreground">Winner</span>
+              <span className="font-medium text-wec-gold">{race.winner}</span>
+            </div>
+          )}
+          {race.winningTeam && (
+            <div className="flex justify-between items-center py-2 border-b border-glass-border">
+              <span className="text-muted-foreground">Winning Team</span>
+              <span className="font-medium">{race.winningTeam}</span>
+            </div>
+          )}
+          {raceResult?.polePosition ? (
+            <div className="flex justify-between items-center py-2 border-b border-glass-border">
+              <span className="text-muted-foreground">Pole Position</span>
+              <span className="font-medium">{raceResult.polePosition} — {raceResult.poleTime}</span>
+            </div>
+          ) : race.polePosition && (
+            <div className="flex justify-between items-center py-2 border-b border-glass-border">
+              <span className="text-muted-foreground">Pole Position</span>
+              <span className="font-medium">{race.polePosition}</span>
+            </div>
+          )}
+          {raceResult?.fastestLap ? (
+            <div className="flex justify-between items-center py-2 border-b border-glass-border">
+              <span className="text-muted-foreground">Fastest Lap</span>
+              <span className="font-medium text-wec-gold">{raceResult.fastestLapTime}</span>
+            </div>
+          ) : race.fastestLap && (
+            <div className="flex justify-between items-center py-2 border-b border-glass-border">
+              <span className="text-muted-foreground">Fastest Lap</span>
+              <span className="font-medium">{race.fastestLap}</span>
+            </div>
+          )}
+          {race.status === 'upcoming' && !race.winner && (
+            <p className="text-sm text-muted-foreground">
+              Results will be available after the race.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
+
+function FullResultsSection({ raceResult }: { raceResult: RaceResultData }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.4 }}
+      className="md:col-span-2"
+    >
+      <Card className="glass-card border-glass-border">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Trophy className="w-5 h-5 text-wec-gold" />
+            Full Race Results — All Classes
+          </CardTitle>
+          {/* Pole + Fastest Lap summary */}
+          <div className="flex flex-wrap gap-4 mt-2">
+            <div className="flex items-center gap-2 text-sm">
+              <div className="w-2 h-2 rounded-full bg-primary" />
+              <span className="text-muted-foreground">Pole:</span>
+              <span className="font-medium">{raceResult.polePosition}</span>
+              <span className="font-racing text-primary">{raceResult.poleTime}</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <div className="w-2 h-2 rounded-full bg-wec-gold" />
+              <span className="text-muted-foreground">Fastest Lap:</span>
+              <span className="font-medium">{raceResult.fastestLap}</span>
+              <span className="font-racing text-wec-gold">{raceResult.fastestLapTime}</span>
+              <span className="text-muted-foreground text-xs">({raceResult.fastestLapDriver})</span>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="glass-card p-6 space-y-3">
-              <SkeletonBox className="h-6 w-40" />
-              <SkeletonBox className="h-4 w-full" />
-              <SkeletonBox className="h-4 w-5/6" />
-            </div>
-            <div className="glass-card p-6 space-y-3">
-              <SkeletonBox className="h-6 w-40" />
-              <SkeletonBox className="h-4 w-full" />
-              <SkeletonBox className="h-4 w-5/6" />
-            </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-glass-border text-xs text-muted-foreground uppercase tracking-wider">
+                  <th className="text-left py-2 px-4 w-10">Pos</th>
+                  <th className="text-left py-2 px-2 w-12">Car</th>
+                  <th className="text-left py-2 px-2">Team / Drivers</th>
+                  <th className="text-right py-2 px-4 hidden sm:table-cell">Laps</th>
+                  <th className="text-right py-2 px-4">Gap</th>
+                </tr>
+              </thead>
+              <tbody>
+                {raceResult.results.map((result) => (
+                  <tr
+                    key={result.position}
+                    className={`border-b border-glass-border/50 transition-colors hover:bg-muted/20 ${
+                      result.position === 1 ? 'bg-wec-gold/5' : ''
+                    }`}
+                  >
+                    {/* Position */}
+                    <td className="py-3 px-4">
+                      <span className={`font-racing font-bold text-base ${
+                        result.position === 1 ? 'text-wec-gold' :
+                        result.position === 2 ? 'text-muted-foreground' :
+                        result.position === 3 ? 'text-wec-bronze' :
+                        'text-foreground'
+                      }`}>
+                        {result.position}
+                      </span>
+                    </td>
+
+                    {/* Car number */}
+                    <td className="py-3 px-2">
+                      <span
+                        className="text-xs font-bold px-2 py-1 rounded"
+                        style={{ backgroundColor: `${result.color}25`, color: result.color }}
+                      >
+                        {result.carNumber}
+                      </span>
+                    </td>
+
+                    {/* Team + Drivers */}
+                    <td className="py-3 px-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm">{result.flag}</span>
+                        <div>
+                          <p className="font-medium text-foreground text-sm leading-tight">
+                            {result.manufacturer} · {result.class}
+                            {result.isFastestLap && (
+                              <span className="ml-2 text-wec-gold text-xs font-bold">⚡ FL</span>
+                            )}
+                          </p>
+                          <p className="text-xs text-muted-foreground leading-tight">
+                            {result.drivers.join(' · ')}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Laps */}
+                    <td className="py-3 px-4 text-right hidden sm:table-cell">
+                      <span className="text-muted-foreground">{result.laps}</span>
+                    </td>
+
+                    {/* Gap */}
+                    <td className="py-3 px-4 text-right">
+                      <span className={`font-racing text-sm ${
+                        result.gap === 'Leader' ? 'text-wec-gold font-bold' : 'text-muted-foreground'
+                      }`}>
+                        {result.gap}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </main>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
+
+function RacePaceAnalysisSection({ raceResult }: { raceResult: RaceResultData }) {
+  const totalLaps = raceResult.results[0]?.laps || 1;
+  const marginStr = raceResult.results[1]?.gap || '';
+  const totalSeconds = parseMarginToSeconds(marginStr);
+  const { verdict, color } = getRaceVerdict(marginStr);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.4 }}
+      className="glass-card p-6 mt-6 md:col-span-2"
+    >
+      <h2 className="text-lg font-bold text-foreground mb-4">Race Pace Analysis</h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Winning margin insight */}
+        <div className="bg-muted/30 rounded-lg p-4">
+          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
+            Winning Margin
+          </p>
+          <p className="text-2xl font-bold text-foreground">
+            {raceResult.results[1]?.gap ?? 'N/A'}
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">P1 gap to P2</p>
+        </div>
+
+        {/* Average lap delta */}
+        <div className="bg-muted/30 rounded-lg p-4">
+          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
+            Avg Lap Delta (P1 vs P2)
+          </p>
+          {totalSeconds === null ? (
+            <p className="text-2xl font-bold text-foreground">N/A</p>
+          ) : (
+            <>
+              <p className="text-2xl font-bold text-primary">
+                +{(totalSeconds / totalLaps).toFixed(3)}s
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">per lap average</p>
+            </>
+          )}
+        </div>
+
+        {/* Fastest lap */}
+        <div className="bg-muted/30 rounded-lg p-4">
+          <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
+            Fastest Lap
+          </p>
+          <p className="text-2xl font-bold text-foreground">
+            {raceResult.fastestLapTime}
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            {raceResult.fastestLapDriver} — {raceResult.fastestLap}
+          </p>
+        </div>
       </div>
-    );
-  }
 
-  if (!race) {
-    return <NotFound />;
-  }
+      {/* Competitiveness indicator */}
+      <div className="mt-4 p-4 bg-muted/20 rounded-lg">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
+          Race Verdict
+        </p>
+        <p className={`text-sm font-medium ${color}`}>{verdict}</p>
+      </div>
+    </motion.div>
+  );
+}
 
-  const formatDate = (dateString: string, endDate?: string) => {
-    const start = new Date(dateString);
-    const options: Intl.DateTimeFormatOptions = { month: 'long', day: 'numeric', year: 'numeric' };
-    
-    if (endDate) {
-      const end = new Date(endDate);
-      return `${start.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} - ${end.toLocaleDateString('en-US', options)}`;
-    }
-    return start.toLocaleDateString('en-US', options);
-  };
+function LapRecordsCard({ lapRecords }: { lapRecords?: CircuitFacts['lapRecords'] }) {
+  if (!lapRecords) return null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.25 }}
+    >
+      <Card className="glass-card border-glass-border h-full">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Timer className="w-5 h-5 text-secondary" />
+            Lap Records
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {lapRecords.hypercar && (
+            <div className="py-2 border-b border-glass-border">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-muted-foreground text-sm">Hypercar</span>
+                <div className="flex flex-col items-end">
+                  <span className="font-racing font-bold text-primary">{lapRecords.hypercar.time}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {lapRecords.hypercar.driver} ({lapRecords.hypercar.year})
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+          {lapRecords.lmp2 && (
+            <div className="py-2 border-b border-glass-border">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-muted-foreground text-sm">LMP2</span>
+                <div className="flex flex-col items-end">
+                  <span className="font-racing font-bold">{lapRecords.lmp2.time}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {lapRecords.lmp2.driver} ({lapRecords.lmp2.year})
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+          {lapRecords.gt3 && (
+            <div className="py-2">
+              <div className="flex justify-between items-center mb-1">
+                <span className="text-muted-foreground text-sm">LMGT3</span>
+                <div className="flex flex-col items-end">
+                  <span className="font-racing font-bold">{lapRecords.gt3.time}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {lapRecords.gt3.driver} ({lapRecords.gt3.year})
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
 
+function NotableWinnersCard({ winners }: { winners?: string[] }) {
+  if (!winners || winners.length === 0) return null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.3 }}
+    >
+      <Card className="glass-card border-glass-border h-full">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <History className="w-5 h-5 text-wec-gold" />
+            Notable Winners
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-2">
+            {winners.map((winner, index) => (
+              <li key={index} className="flex items-center gap-2 text-sm">
+                <div className="w-1.5 h-1.5 rounded-full bg-wec-gold" />
+                <span className="text-foreground">{winner}</span>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
 
-  // Circuit data with comprehensive facts
-  const circuitDetails: Record<string, CircuitFacts> = {
-    'qatar': { 
-      lapLength: '5.380 km', 
-      corners: 16, 
-      description: 'Lusail International Circuit is a motorsport venue in Lusail, Qatar. Originally built for MotoGP, it was upgraded for Formula 1 and WEC racing with extensive lighting for night races.',
-      opened: 2004,
-      designer: 'Tilke GmbH',
-      elevation: '12m change',
-      longestStraight: '1.068 km',
-      lapRecords: {
-        hypercar: { time: '1:46.783', driver: 'Kamui Kobayashi', year: 2024 },
-        lmp2: { time: '1:51.234', driver: 'Louis Delétraz', year: 2024 },
-      },
-      notableWinners: ['Toyota GR010 (2024)', 'Porsche 963 (2025)']
-    },
-    'imola': { 
-      lapLength: '4.909 km', 
-      corners: 19, 
-      description: 'Autodromo Enzo e Dino Ferrari is a historic Italian circuit named after Ferrari founder Enzo Ferrari and his son Dino. Known for its challenging, old-school layout with elevation changes.',
-      opened: 1953,
-      designer: 'Various (modified over decades)',
-      elevation: '42m change',
-      longestStraight: '0.550 km',
-      lapRecords: {
-        hypercar: { time: '1:30.140', driver: 'Antonio Fuoco', year: 2024 },
-        lmp2: { time: '1:35.876', driver: 'Norman Nato', year: 2024 },
-        gt3: { time: '1:42.561', driver: 'Marco Sørensen', year: 2024 },
-      },
-      notableWinners: ['Ferrari 499P (2024)', 'Toyota GR010 (2025)']
-    },
-    'spa': { 
-      lapLength: '7.004 km', 
-      corners: 19, 
-      description: 'Circuit de Spa-Francorchamps is one of the most celebrated tracks in motorsport, featuring the iconic Eau Rouge/Raidillon sequence. Located in the Ardennes forest, it often experiences multiple weather conditions during a single race.',
-      opened: 1921,
-      designer: 'Jules de Thier & Henri Langlois Van Ophem',
-      elevation: '104m change',
-      longestStraight: '1.933 km (Kemmel)',
-      lapRecords: {
-        hypercar: { time: '2:01.540', driver: 'Kévin Estre', year: 2024 },
-        lmp2: { time: '2:09.234', driver: 'Phil Hanson', year: 2024 },
-        gt3: { time: '2:18.123', driver: 'Klaus Bachler', year: 2024 },
-      },
-      notableWinners: ['Porsche 963 (2024, 2025)', 'Toyota TS050 (2019)', 'Audi R18 (2012)']
-    },
-    'le-mans': { 
-      lapLength: '13.626 km', 
-      corners: 38, 
-      description: 'Circuit de la Sarthe is the legendary venue of the 24 Hours of Le Mans, the world\'s oldest active sports car endurance race. The circuit combines permanent sections with public roads closed for the event.',
-      opened: 1923,
-      designer: 'ACO (evolved over 100 years)',
-      elevation: '30m change',
-      longestStraight: '6.0 km (Mulsanne)',
-      lapRecords: {
-        hypercar: { time: '3:26.9', driver: 'Ferrari AF Corse #50', year: 2024 }, // Note: Kobayashi holds all-time circuit record (3:14.791) set in LMP1 era
-        lmp2: { time: '3:30.567', driver: 'Louis Delétraz', year: 2024 },
-        gt3: { time: '3:54.234', driver: 'Davide Rigon', year: 2024 },
-      },
-      notableWinners: ['Ferrari 499P (2023, 2024)', 'Toyota GR010 (2021, 2022, 2025)', 'Porsche 919 (2015-17)']
-    },
-    'sao-paulo': { 
-      lapLength: '4.309 km', 
-      corners: 15, 
-      description: 'Autódromo José Carlos Pace (Interlagos) is a challenging circuit with significant elevation changes and passionate local fans. Known for unpredictable weather and dramatic racing.',
-      opened: 1940,
-      designer: 'Alfredo Guará',
-      elevation: '40m change',
-      longestStraight: '0.700 km',
-      lapRecords: {
-        hypercar: { time: '1:25.789', driver: 'Sébastien Buemi', year: 2024 },
-        lmp2: { time: '1:31.234', driver: 'Norman Nato', year: 2024 },
-        gt3: { time: '1:38.567', driver: 'Marco Sørensen', year: 2024 },
-      },
-      notableWinners: ['Toyota GR010 (2024)', 'Porsche 963 (2025)']
-    },
-    'cota': { 
-      lapLength: '5.513 km', 
-      corners: 20, 
-      description: 'Circuit of the Americas features a mix of high-speed straights and technical sections inspired by classic circuits. The iconic Turn 1 hill provides spectacular racing action.',
-      opened: 2012,
-      designer: 'Tilke GmbH',
-      elevation: '41m change',
-      longestStraight: '1.0 km',
-      lapRecords: {
-        hypercar: { time: '1:48.123', driver: 'Antonio Giovinazzi', year: 2024 },
-        lmp2: { time: '1:54.567', driver: 'Phil Hanson', year: 2024 },
-        gt3: { time: '2:02.345', driver: 'Laurin Heinrich', year: 2024 },
-      },
-      notableWinners: ['Porsche 963 (2024)', 'Ferrari 499P (2025)']
-    },
-    'fuji': { 
-      lapLength: '4.563 km', 
-      corners: 16, 
-      description: 'Fuji Speedway sits at the base of Mount Fuji, offering stunning views and challenging racing conditions. The 1.475km start/finish straight is one of the longest in motorsport.',
-      opened: 1966,
-      designer: 'Various (modernized by Tilke in 2005)',
-      elevation: '35m change',
-      longestStraight: '1.475 km',
-      lapRecords: {
-        hypercar: { time: '1:28.234', driver: 'Ryo Hirakawa', year: 2024 },
-        lmp2: { time: '1:34.567', driver: 'Louis Delétraz', year: 2024 },
-        gt3: { time: '1:41.234', driver: 'Klaus Bachler', year: 2024 },
-      },
-      notableWinners: ['Toyota GR010 (2024, 2025)', 'Porsche 919 (2017)']
-    },
-    'bahrain': { 
-      lapLength: '5.412 km', 
-      corners: 15, 
-      description: 'Bahrain International Circuit hosts the season finale under dramatic floodlights in the desert. The abrasive surface and high temperatures create unique challenges for teams.',
-      opened: 2004,
-      designer: 'Tilke GmbH',
-      elevation: '12m change',
-      longestStraight: '0.700 km',
-      lapRecords: {
-        hypercar: { time: '1:46.567', driver: 'Kévin Estre', year: 2024 },
-        lmp2: { time: '1:52.234', driver: 'Norman Nato', year: 2024 },
-        gt3: { time: '1:59.123', driver: 'Marco Sørensen', year: 2024 },
-      },
-      notableWinners: ['Toyota GR010 (2024)', 'Porsche 963 (2025)']
-    },
-    'portimao': { 
-      lapLength: '4.653 km', 
-      corners: 15, 
-      description: 'Algarve International Circuit is known for its dramatic elevation changes and blind corners. The rollercoaster layout provides unique challenges for drivers.',
-      opened: 2008,
-      designer: 'Ricardo Pina',
-      elevation: '61m change',
-      longestStraight: '0.969 km',
-      lapRecords: {
-        hypercar: { time: '1:32.456', driver: 'Brendon Hartley', year: 2024 },
-      },
-      notableWinners: ['Alpine A480 (2022)', 'Toyota GR010 (2023)']
-    },
-    'monza': { 
-      lapLength: '5.793 km', 
-      corners: 11, 
-      description: 'Autodromo Nazionale Monza is the Temple of Speed, featuring long straights and historic chicanes. The circuit has hosted racing since 1922.',
-      opened: 1922,
-      designer: 'Alfredo Rosselli',
-      elevation: '11m change',
-      longestStraight: '1.1 km',
-      lapRecords: {
-        hypercar: { time: '1:36.789', driver: 'Antonio Fuoco', year: 2024 },
-        gt3: { time: '1:48.567', driver: 'Davide Rigon', year: 2024 },
-      },
-      notableWinners: ['Ferrari 499P', 'Porsche 963']
-    },
-  };
+function RaceSessionsCard({
+  sessions,
+  circuitName,
+  utcOffset,
+  convertTime,
+}: {
+  sessions?: ResolvedRace['sessions'];
+  circuitName: string;
+  utcOffset: string;
+  convertTime: (date: string, time: string, circuit: string) => string;
+}) {
+  if (!sessions || sessions.length === 0) return null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.35 }}
+      className="md:col-span-2"
+    >
+      <Card className="glass-card border-glass-border">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Flag className="w-5 h-5 text-primary" />
+            Schedule
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {utcOffset && (
+            <p className="text-xs text-muted-foreground mb-4">
+              All times are local circuit time ({utcOffset})
+            </p>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {sessions.map((session, index) => (
+              <div 
+                key={index}
+                className="p-4 rounded-lg bg-muted/30 border border-glass-border"
+              >
+                <p className="font-medium mb-1">{session.type}</p>
+                <p className="text-sm text-muted-foreground">
+                  {new Date(session.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                </p>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
+                  <Clock className="w-4 h-4" />
+                  {convertTime(session.date, session.startTime, circuitName)} - {convertTime(session.date, session.endTime, circuitName)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
 
-  const getCircuitKey = (raceId: string) => {
-    if (raceId.includes('qatar')) return 'qatar';
-    if (raceId.includes('imola')) return 'imola';
-    if (raceId.includes('spa')) return 'spa';
-    if (raceId.includes('le-mans') || raceId.includes('lemans')) return 'le-mans';
-    if (raceId.includes('sao-paulo') || raceId.includes('interlagos')) return 'sao-paulo';
-    if (raceId.includes('cota') || raceId.includes('austin')) return 'cota';
-    if (raceId.includes('fuji')) return 'fuji';
-    if (raceId.includes('bahrain')) return 'bahrain';
-    if (raceId.includes('portimao')) return 'portimao';
-    if (raceId.includes('monza')) return 'monza';
-    return null;
-  };
-
-  const getUtcOffset = (circuitKey: string | null) => {
-    switch (circuitKey) {
-      case 'qatar': return 'UTC+3';
-      case 'imola': return 'UTC+2 (CEST)';
-      case 'spa': return 'UTC+2 (CEST)';
-      case 'le-mans': return 'UTC+2 (CEST)';
-      case 'sao-paulo': return 'UTC-3';
-      case 'cota': return 'UTC-5 (CDT)';
-      case 'fuji': return 'UTC+9';
-      case 'bahrain': return 'UTC+3';
-      case 'portimao': return 'UTC+1 (WEST)';
-      case 'monza': return 'UTC+2 (CEST)';
-      default: return '';
-    }
-  };
-
+function RaceProfileContent({
+  race,
+  raceResult,
+  raceStatus,
+  convertTime,
+}: {
+  race: ResolvedRace;
+  raceResult?: RaceResultData;
+  raceStatus?: ReturnType<typeof computeAllRaceStatuses> extends Map<string, infer V> ? V : never;
+  convertTime: (date: string, time: string, circuit: string) => string;
+}) {
   const circuitKey = getCircuitKey(race.id);
-  const circuit = circuitKey ? circuitDetails[circuitKey] : null;
+  const circuit = circuitKey ? CIRCUIT_DETAILS[circuitKey] : null;
   const utcOffset = getUtcOffset(circuitKey);
+  const completedResult = race.status === 'completed' ? raceResult : undefined;
 
   return (
     <div className="min-h-screen bg-background">
@@ -383,449 +826,94 @@ const RaceProfile = () => {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Circuit Info */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <Card className="glass-card border-glass-border h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Route className="w-5 h-5 text-primary" />
-                  Circuit Details
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {(race.trackLength || circuit?.lapLength) && (
-                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                    <span className="text-muted-foreground">Lap Length</span>
-                    <span className="font-medium">{race.trackLength || circuit?.lapLength}</span>
-                  </div>
-                )}
-                {circuit && (
-                  <>
-                    <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                      <span className="text-muted-foreground">Corners</span>
-                      <span className="font-medium">{circuit.corners}</span>
-                    </div>
-                    <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                      <span className="text-muted-foreground">Opened</span>
-                      <span className="font-medium">{circuit.opened}</span>
-                    </div>
-                    {circuit.designer && (
-                      <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                        <span className="text-muted-foreground">Designer</span>
-                        <span className="font-medium text-right">{circuit.designer}</span>
-                      </div>
-                    )}
-                    {circuit.elevation && (
-                      <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                        <span className="text-muted-foreground">Elevation</span>
-                        <span className="font-medium">{circuit.elevation}</span>
-                      </div>
-                    )}
-                    {circuit.longestStraight && (
-                      <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                        <span className="text-muted-foreground">Longest Straight</span>
-                        <span className="font-medium">{circuit.longestStraight}</span>
-                      </div>
-                    )}
-                    <p className="text-sm text-muted-foreground pt-2">
-                      {circuit.description}
-                    </p>
-                  </>
-                )}
-                {!circuit && !race.trackLength && (
-                  <p className="text-sm text-muted-foreground">Circuit details coming soon.</p>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          {/* Race Results (if completed) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <Card className="glass-card border-glass-border h-full">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Trophy className="w-5 h-5 text-wec-gold" />
-                  {race.status === 'completed' ? 'Race Results' : 'Race Information'}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {race.winner && (
-                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                    <span className="text-muted-foreground">Winner</span>
-                    <span className="font-medium text-wec-gold">{race.winner}</span>
-                  </div>
-                )}
-                {race.winningTeam && (
-                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                    <span className="text-muted-foreground">Winning Team</span>
-                    <span className="font-medium">{race.winningTeam}</span>
-                  </div>
-                )}
-                {raceResult?.polePosition ? (
-                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                    <span className="text-muted-foreground">Pole Position</span>
-                    <span className="font-medium">{raceResult.polePosition} — {raceResult.poleTime}</span>
-                  </div>
-                ) : race.polePosition && (
-                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                    <span className="text-muted-foreground">Pole Position</span>
-                    <span className="font-medium">{race.polePosition}</span>
-                  </div>
-                )}
-                {raceResult?.fastestLap ? (
-                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                    <span className="text-muted-foreground">Fastest Lap</span>
-                    <span className="font-medium text-wec-gold">{raceResult.fastestLapTime}</span>
-                  </div>
-                ) : race.fastestLap && (
-                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                    <span className="text-muted-foreground">Fastest Lap</span>
-                    <span className="font-medium">{race.fastestLap}</span>
-                  </div>
-                )}
-                {race.status === 'upcoming' && !race.winner && (
-                  <p className="text-sm text-muted-foreground">
-                    Results will be available after the race.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          {/* Full Results Table */}
-          {raceResult && race.status === 'completed' && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="md:col-span-2"
-            >
-              <Card className="glass-card border-glass-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Trophy className="w-5 h-5 text-wec-gold" />
-                    Full Race Results — All Classes
-                  </CardTitle>
-                  {/* Pole + Fastest Lap summary */}
-                  <div className="flex flex-wrap gap-4 mt-2">
-                    <div className="flex items-center gap-2 text-sm">
-                      <div className="w-2 h-2 rounded-full bg-primary" />
-                      <span className="text-muted-foreground">Pole:</span>
-                      <span className="font-medium">{raceResult.polePosition}</span>
-                      <span className="font-racing text-primary">{raceResult.poleTime}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <div className="w-2 h-2 rounded-full bg-wec-gold" />
-                      <span className="text-muted-foreground">Fastest Lap:</span>
-                      <span className="font-medium">{raceResult.fastestLap}</span>
-                      <span className="font-racing text-wec-gold">{raceResult.fastestLapTime}</span>
-                      <span className="text-muted-foreground text-xs">({raceResult.fastestLapDriver})</span>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-glass-border text-xs text-muted-foreground uppercase tracking-wider">
-                          <th className="text-left py-2 px-4 w-10">Pos</th>
-                          <th className="text-left py-2 px-2 w-12">Car</th>
-                          <th className="text-left py-2 px-2">Team / Drivers</th>
-                          <th className="text-right py-2 px-4 hidden sm:table-cell">Laps</th>
-                          <th className="text-right py-2 px-4">Gap</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {raceResult.results.map((result, i) => (
-                          <tr
-                            key={result.position}
-                            className={`border-b border-glass-border/50 transition-colors hover:bg-muted/20 ${
-                              result.position === 1 ? 'bg-wec-gold/5' : ''
-                            }`}
-                          >
-                            {/* Position */}
-                            <td className="py-3 px-4">
-                              <span className={`font-racing font-bold text-base ${
-                                result.position === 1 ? 'text-wec-gold' :
-                                result.position === 2 ? 'text-muted-foreground' :
-                                result.position === 3 ? 'text-wec-bronze' :
-                                'text-foreground'
-                              }`}>
-                                {result.position}
-                              </span>
-                            </td>
-
-                            {/* Car number */}
-                            <td className="py-3 px-2">
-                              <span
-                                className="text-xs font-bold px-2 py-1 rounded"
-                                style={{ backgroundColor: `${result.color}25`, color: result.color }}
-                              >
-                                {result.carNumber}
-                              </span>
-                            </td>
-
-                            {/* Team + Drivers */}
-                            <td className="py-3 px-2">
-                              <div className="flex items-center gap-2">
-                                <span className="text-sm">{result.flag}</span>
-                                <div>
-                                  <p className="font-medium text-foreground text-sm leading-tight">
-                                    {result.manufacturer} · {result.class}
-                                    {result.isFastestLap && (
-                                      <span className="ml-2 text-wec-gold text-xs font-bold">⚡ FL</span>
-                                    )}
-                                  </p>
-                                  <p className="text-xs text-muted-foreground leading-tight">
-                                    {result.drivers.join(' · ')}
-                                  </p>
-                                </div>
-                              </div>
-                            </td>
-
-                            {/* Laps */}
-                            <td className="py-3 px-4 text-right hidden sm:table-cell">
-                              <span className="text-muted-foreground">{result.laps}</span>
-                            </td>
-
-                            {/* Gap */}
-                            <td className="py-3 px-4 text-right">
-                              <span className={`font-racing text-sm ${
-                                result.gap === 'Leader' ? 'text-wec-gold font-bold' : 'text-muted-foreground'
-                              }`}>
-                                {result.gap}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+          <CircuitDetailsCard trackLength={race.trackLength} circuit={circuit} />
+          <RaceSummaryCard race={race} raceResult={raceResult} />
+          {completedResult && (
+            <>
+              <FullResultsSection raceResult={completedResult} />
+              <RacePaceAnalysisSection raceResult={completedResult} />
+            </>
           )}
-
-          {/* Race Pace Analysis — shown only for completed races */}
-          {race.status === 'completed' && raceResult && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="glass-card p-6 mt-6 md:col-span-2"
-            >
-              <h2 className="text-lg font-bold text-foreground mb-4">Race Pace Analysis</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-                {/* Winning margin insight */}
-                <div className="bg-muted/30 rounded-lg p-4">
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
-                    Winning Margin
-                  </p>
-                  <p className="text-2xl font-bold text-foreground">
-                    {raceResult.results[1]?.gap ?? 'N/A'}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">P1 gap to P2</p>
-                </div>
-
-                {/* Average lap delta */}
-                <div className="bg-muted/30 rounded-lg p-4">
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
-                    Avg Lap Delta (P1 vs P2)
-                  </p>
-                  {(() => {
-                    const totalLaps = raceResult.results[0]?.laps || 1;
-                    const marginStr = raceResult.results[1]?.gap || '';
-
-                    const totalSeconds = parseMarginToSeconds(marginStr);
-                    if (totalSeconds === null) return <p className="text-2xl font-bold text-foreground">N/A</p>;
-
-                    const avgDelta = totalSeconds / totalLaps;
-                    return (
-                      <>
-                        <p className="text-2xl font-bold text-primary">
-                          +{avgDelta.toFixed(3)}s
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-1">per lap average</p>
-                      </>
-                    );
-                  })()}
-                </div>
-
-                {/* Fastest lap */}
-                <div className="bg-muted/30 rounded-lg p-4">
-                  <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
-                    Fastest Lap
-                  </p>
-                  <p className="text-2xl font-bold text-foreground">
-                    {raceResult.fastestLapTime}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {raceResult.fastestLapDriver} — {raceResult.fastestLap}
-                  </p>
-                </div>
-              </div>
-
-              {/* Competitiveness indicator */}
-              <div className="mt-4 p-4 bg-muted/20 rounded-lg">
-                <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-                  Race Verdict
-                </p>
-                {(() => {
-                  const marginStr = raceResult.results[1]?.gap || '';
-                  const seconds = parseFloat(marginStr.replace('+', '').replace('s', ''));
-                  let verdict = '';
-                  let color = '';
-                  if (seconds < 5) { verdict = 'Photo finish — exceptional race battle'; color = 'text-green-500'; }
-                  else if (seconds < 30) { verdict = 'Close race — strategy was decisive'; color = 'text-yellow-500'; }
-                  else if (seconds < 60) { verdict = 'Controlled win — consistent pace advantage'; color = 'text-orange-500'; }
-                  else { verdict = 'Dominant performance — significant gap to second'; color = 'text-red-500'; }
-                  return <p className={`text-sm font-medium ${color}`}>{verdict}</p>;
-                })()}
-              </div>
-            </motion.div>
-          )}
-
-          {/* Lap Records */}
-          {circuit?.lapRecords && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25 }}
-            >
-              <Card className="glass-card border-glass-border h-full">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Timer className="w-5 h-5 text-secondary" />
-                    Lap Records
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {circuit.lapRecords.hypercar && (
-                    <div className="py-2 border-b border-glass-border">
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="text-muted-foreground text-sm">Hypercar</span>
-                        <div className="flex flex-col items-end">
-                          <span className="font-racing font-bold text-primary">{circuit.lapRecords.hypercar.time}</span>
-                          <span className="text-xs text-muted-foreground">
-                            {circuit.lapRecords.hypercar.driver} ({circuit.lapRecords.hypercar.year})
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  {circuit.lapRecords.lmp2 && (
-                    <div className="py-2 border-b border-glass-border">
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="text-muted-foreground text-sm">LMP2</span>
-                        <div className="flex flex-col items-end">
-                          <span className="font-racing font-bold">{circuit.lapRecords.lmp2.time}</span>
-                          <span className="text-xs text-muted-foreground">
-                            {circuit.lapRecords.lmp2.driver} ({circuit.lapRecords.lmp2.year})
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  {circuit.lapRecords.gt3 && (
-                    <div className="py-2">
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="text-muted-foreground text-sm">LMGT3</span>
-                        <div className="flex flex-col items-end">
-                          <span className="font-racing font-bold">{circuit.lapRecords.gt3.time}</span>
-                          <span className="text-xs text-muted-foreground">
-                            {circuit.lapRecords.gt3.driver} ({circuit.lapRecords.gt3.year})
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
-
-          {/* Notable Winners */}
-          {circuit?.notableWinners && circuit.notableWinners.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <Card className="glass-card border-glass-border h-full">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <History className="w-5 h-5 text-wec-gold" />
-                    Notable Winners
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2">
-                    {circuit.notableWinners.map((winner, index) => (
-                      <li key={index} className="flex items-center gap-2 text-sm">
-                        <div className="w-1.5 h-1.5 rounded-full bg-wec-gold" />
-                        <span className="text-foreground">{winner}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
-
-          {/* Sessions (if available) */}
-          {race.sessions && race.sessions.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 }}
-              className="md:col-span-2"
-            >
-              <Card className="glass-card border-glass-border">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Flag className="w-5 h-5 text-primary" />
-                    Schedule
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {utcOffset && (
-                    <p className="text-xs text-muted-foreground mb-4">
-                      All times are local circuit time ({utcOffset})
-                    </p>
-                  )}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {race.sessions.map((session, index) => (
-                      <div 
-                        key={index}
-                        className="p-4 rounded-lg bg-muted/30 border border-glass-border"
-                      >
-                        <p className="font-medium mb-1">{session.type}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {new Date(session.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-                        </p>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
-                          <Clock className="w-4 h-4" />
-                          {convertTime(session.date, session.startTime, race.circuit)} - {convertTime(session.date, session.endTime, race.circuit)}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          )}
+          <LapRecordsCard lapRecords={circuit?.lapRecords} />
+          <NotableWinnersCard winners={circuit?.notableWinners} />
+          <RaceSessionsCard
+            sessions={race.sessions}
+            circuitName={race.circuit}
+            utcOffset={utcOffset}
+            convertTime={convertTime}
+          />
         </div>
       </main>
     </div>
+  );
+}
+
+const RaceProfile = () => {
+  const { id } = useParams();
+  const { convertTime } = useTimezone();
+  const { seasonId, loading: seasonLoading } = useActiveSeasonId();
+  const { data: dbRaces, loading: racesLoading } = useRaces(seasonId);
+  const isRacesLoading = seasonLoading || racesLoading;
+
+  // Find race across static seasons and active-season Supabase races
+  const allStaticRaces = useMemo(() => [...races2026, ...races2025, ...races2024], []);
+  const race = useMemo(
+    () => resolveRaceById(id, allStaticRaces, dbRaces),
+    [id, allStaticRaces, dbRaces]
+  );
+  const raceResult = useMemo(
+    () =>
+      race
+        ? raceResults.find(
+            (r) =>
+              r.raceId === race.id ||
+              (race.staticId !== undefined && r.raceId === race.staticId)
+          )
+        : undefined,
+    [race]
+  );
+
+  const raceStatus = useMemo(() => {
+    if (!race) return undefined;
+    const isDbRace = dbRaces.some((r) => r.id === race.id);
+    const statusSource = isDbRace
+      ? [...dbRaces, ...races2025, ...races2024]
+      : allStaticRaces;
+    const statuses = computeAllRaceStatuses(
+      statusSource.map((r) => ({
+        id: r.id,
+        scheduled_date:
+          ('date' in r && r.date) ||
+          ('scheduled_date' in r && r.scheduled_date) ||
+          '',
+        duration_hours: r.duration_hours || 6,
+        status: (r.status as string) || 'scheduled',
+      }))
+    );
+    return statuses.get(race.id);
+  }, [race, dbRaces, allStaticRaces]);
+
+  useEffect(() => {
+    if (race) {
+      document.title = `${race.name} | Races | WEC Pitwall`;
+    }
+  }, [race]);
+
+  if (!race && isRacesLoading) {
+    return <RaceProfileSkeleton />;
+  }
+
+  if (!race) {
+    return <NotFound />;
+  }
+
+  return (
+    <RaceProfileContent
+      race={race}
+      raceResult={raceResult}
+      raceStatus={raceStatus}
+      convertTime={convertTime}
+    />
   );
 };
 

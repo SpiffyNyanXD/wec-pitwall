@@ -94,6 +94,80 @@ function findMatchingStaticRace(dbRace: DbRaceRow, staticRaces: Race[]): Race | 
   return undefined;
 }
 
+function resolveRaceDate(dbMatch: DbRaceRow, staticMatch?: Race): string {
+  if (dbMatch.date) return dbMatch.date;
+  if (dbMatch.scheduled_date) return dbMatch.scheduled_date;
+  return staticMatch?.date ?? '';
+}
+
+function resolveRaceDuration(
+  dbMatch: DbRaceRow,
+  durationHours: number | undefined,
+  staticMatch?: Race
+): string {
+  if (dbMatch.duration) return dbMatch.duration;
+  if (durationHours) return `${durationHours} Hours`;
+  return staticMatch?.duration ?? '';
+}
+
+function resolveRaceRound(dbMatch: DbRaceRow, staticMatch?: Race): number | null {
+  if (dbMatch.round !== undefined) return dbMatch.round;
+  if (dbMatch.round_number !== undefined) return dbMatch.round_number;
+  return staticMatch?.round ?? null;
+}
+
+function resolveRaceSeason(dbMatch: DbRaceRow, staticMatch?: Race): number {
+  const year = extractSeasonYear(dbMatch);
+  if (year !== null) return year;
+  if (staticMatch) return staticMatch.season;
+  return new Date().getFullYear();
+}
+
+function pickNonEmpty(primary: string | null | undefined, fallback: string): string {
+  return primary || fallback;
+}
+
+function mergeDbWithStaticRace(dbMatch: DbRaceRow, staticMatch: Race): ResolvedRace {
+  const durationHours = dbMatch.duration_hours ?? staticMatch.duration_hours;
+  return {
+    ...staticMatch,
+    id: dbMatch.id,
+    staticId: staticMatch.id,
+    name: pickNonEmpty(dbMatch.name, staticMatch.name),
+    circuit: pickNonEmpty(dbMatch.circuit, staticMatch.circuit),
+    country: pickNonEmpty(dbMatch.country, staticMatch.country),
+    date: resolveRaceDate(dbMatch, staticMatch),
+    duration: resolveRaceDuration(dbMatch, durationHours, staticMatch),
+    duration_hours: durationHours,
+    status: normalizeRaceStatus(dbMatch.status, staticMatch.status),
+    flag: pickNonEmpty(dbMatch.flag, staticMatch.flag),
+    season: resolveRaceSeason(dbMatch, staticMatch),
+    round: resolveRaceRound(dbMatch, staticMatch),
+    winner: dbMatch.winner ?? staticMatch.winner,
+    winningTeam: dbMatch.winningTeam ?? staticMatch.winningTeam,
+  };
+}
+
+function normalizeDbRace(dbMatch: DbRaceRow): ResolvedRace {
+  const durationHours = dbMatch.duration_hours ?? undefined;
+  return {
+    id: dbMatch.id,
+    name: dbMatch.name,
+    circuit: dbMatch.circuit ?? '',
+    country: pickNonEmpty(dbMatch.country, dbMatch.country_code ?? ''),
+    date: resolveRaceDate(dbMatch),
+    endDate: dbMatch.endDate ?? undefined,
+    duration: resolveRaceDuration(dbMatch, durationHours),
+    duration_hours: durationHours,
+    status: normalizeRaceStatus(dbMatch.status, 'upcoming'),
+    flag: pickNonEmpty(dbMatch.flag, '🏁'),
+    season: resolveRaceSeason(dbMatch),
+    round: resolveRaceRound(dbMatch),
+    winner: dbMatch.winner ?? undefined,
+    winningTeam: dbMatch.winningTeam ?? undefined,
+  };
+}
+
 export function resolveRaceById(
   id: string | undefined,
   staticRaces: Race[],
@@ -113,58 +187,10 @@ export function resolveRaceById(
   if (!dbMatch) return undefined;
 
   const staticMatch = findMatchingStaticRace(dbMatch, staticRaces);
-  const date = dbMatch.date || dbMatch.scheduled_date || staticMatch?.date || '';
-  const season = extractSeasonYear(dbMatch) ?? staticMatch?.season ?? new Date().getFullYear();
-  const durationHours = dbMatch.duration_hours ?? staticMatch?.duration_hours;
-  const duration =
-    dbMatch.duration ||
-    (durationHours ? `${durationHours} Hours` : undefined) ||
-    staticMatch?.duration ||
-    '';
-  const round =
-    dbMatch.round !== undefined
-      ? dbMatch.round
-      : dbMatch.round_number !== undefined
-      ? dbMatch.round_number
-      : (staticMatch?.round ?? null);
-  const status = normalizeRaceStatus(dbMatch.status, staticMatch?.status ?? 'upcoming');
-
   if (staticMatch) {
-    return {
-      ...staticMatch,
-      id: dbMatch.id,
-      staticId: staticMatch.id,
-      name: dbMatch.name || staticMatch.name,
-      circuit: dbMatch.circuit || staticMatch.circuit,
-      country: dbMatch.country || staticMatch.country,
-      date,
-      duration,
-      duration_hours: durationHours ?? undefined,
-      status,
-      flag: dbMatch.flag || staticMatch.flag,
-      season,
-      round,
-      winner: dbMatch.winner ?? staticMatch.winner,
-      winningTeam: dbMatch.winningTeam ?? staticMatch.winningTeam,
-    };
+    return mergeDbWithStaticRace(dbMatch, staticMatch);
   }
-
-  return {
-    id: dbMatch.id,
-    name: dbMatch.name,
-    circuit: dbMatch.circuit || '',
-    country: dbMatch.country || dbMatch.country_code || '',
-    date,
-    endDate: dbMatch.endDate ?? undefined,
-    duration,
-    duration_hours: durationHours ?? undefined,
-    status,
-    flag: dbMatch.flag || '🏁',
-    season,
-    round,
-    winner: dbMatch.winner ?? undefined,
-    winningTeam: dbMatch.winningTeam ?? undefined,
-  };
+  return normalizeDbRace(dbMatch);
 }
 
 export function parseMarginToSeconds(marginStr: string): number | null {
