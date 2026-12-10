@@ -5,6 +5,7 @@ import React from 'react';
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import ErrorFallback from "./components/ErrorFallback";
+import { renderBootFallback } from "@/lib/bootFallback";
 
 injectSpeedInsights();
 inject();
@@ -63,12 +64,7 @@ async function bootstrap() {
     );
   } catch (err) {
     console.error("Boot error:", err);
-    document.getElementById("root")!.innerHTML = `
-      <div style="color: red; padding: 20px; background: #000; font-family: monospace; height: 100vh; overflow: auto;">
-        <h2>Failed to boot the application</h2>
-        <pre>${err instanceof Error ? err.stack : String(err)}</pre>
-      </div>
-    `;
+    renderBootFallback(document.getElementById("root"), err, import.meta.env.DEV);
   }
 }
 
