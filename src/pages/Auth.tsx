@@ -14,6 +14,9 @@ import { Mail, Lock, User, Loader2 } from 'lucide-react';
 
 const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
+const SIGNUP_CONFIRMATION_MESSAGE =
+  'If this email can be registered, check your inbox for a confirmation link. If no email arrives, try signing in or resetting your password.';
+const SIGNUP_ERROR_MESSAGE = 'Unable to complete sign-up right now. Please try again.';
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -124,21 +127,23 @@ const Auth = () => {
     }
 
     const { error } = await signUp(email, password, displayName);
-    if (error) {
-      if (error.message.includes('already registered')) {
-        toast.error('This email is already registered. Try logging in instead.');
-      } else {
-        toast.error(error.message);
-      }
-    } else {
+    const isAlreadyRegistered = error ? /already registered/i.test(error.message ?? '') : false;
+
+    if (error && !isAlreadyRegistered) {
+      toast.error(SIGNUP_ERROR_MESSAGE);
+      return;
+    }
+
+    if (!error && supabase && session?.user?.id) {
       await supabase
         .from('profiles')
         .update({ username, display_name: displayName || null })
-        .eq('user_id', session?.user?.id || '');
-      toast.success('Account created! Please check your email to verify.');
-      const from = (location.state as { from?: string })?.from || '/';
-      navigate(from, { replace: true });
+        .eq('user_id', session.user.id);
     }
+
+    toast.success(SIGNUP_CONFIRMATION_MESSAGE);
+    const from = (location.state as { from?: string })?.from || '/';
+    navigate(from, { replace: true });
   };
 
   const handleForgotPassword = async () => {
