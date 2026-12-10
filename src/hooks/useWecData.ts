@@ -54,7 +54,6 @@ export function useActiveSeasonId() {
   const [loading, setLoading] = useState(!!supabase);
   useEffect(() => {
     if (!supabase) {
-      setLoading(false);
       return;
     }
     let cancelled = false;
@@ -91,7 +90,7 @@ export function useActiveSeasonId() {
 export function useSeasonByYear(year: number | null) {
   const [seasonId, setSeasonId] = useState<string | null>(null);
   const [loading, setLoading] = useState(!!year && !!supabase);
-  const [prevYear, setPrevYear] = useState<number | null>(null);
+  const [prevYear, setPrevYear] = useState<number | null>(year);
 
   if (year !== prevYear) {
     setPrevYear(year);
@@ -101,7 +100,6 @@ export function useSeasonByYear(year: number | null) {
 
   useEffect(() => {
     if (!year || !supabase) {
-      setLoading(false);
       return;
     }
     let cancelled = false;
