@@ -46,6 +46,8 @@ export default function Dsar() {
               <iframe
                 src="https://app.termly.io/dsar/0f2158a4-214c-4d05-9c7a-31977bf28326"
                 title="Data Subject Access Request Form"
+                sandbox="allow-scripts allow-forms allow-same-origin"
+                referrerPolicy="no-referrer"
                 className="w-full"
                 style={{
                   border: 'none',
