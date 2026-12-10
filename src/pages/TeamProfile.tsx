@@ -219,6 +219,62 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
   </motion.div>
 );
 
+type TeamEntry = NonNullable<ReturnType<typeof getTeamById>>;
+
+const getClassBadge = (carClass: string) => {
+  switch (carClass) {
+    case 'HYPERCAR': return 'bg-primary/20 text-primary border-primary/30';
+    case 'LMP2': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+    case 'LMGT3': return 'bg-green-500/20 text-green-400 border-green-500/30';
+    default: return 'bg-muted text-muted-foreground';
+  }
+};
+
+const GT3_ENGINES: Record<string, string> = {
+  'Aston Martin': 'Aston Martin 4.0L Twin-Turbo V8',
+  'Porsche': 'Porsche 4.0L Flat-Six',
+  'Lamborghini': 'Lamborghini 5.2L V10',
+  'Ford': 'Ford 5.0L Coyote V8',
+  'Ferrari': 'Ferrari 3.0L Twin-Turbo V6',
+  'BMW': 'BMW 4.4L Twin-Turbo V8',
+  'Mercedes': 'Mercedes-AMG 4.0L Twin-Turbo V8',
+};
+
+const getDefaultChassis = (team: TeamEntry) => {
+  if (team.class === 'LMP2') return 'Oreca 07';
+  if (team.class === 'LMGT3') return `${team.manufacturer} GT3`;
+  return `${team.manufacturer} Hypercar`;
+};
+
+const getDefaultEngine = (team: TeamEntry) => {
+  if (team.class === 'LMP2') return 'Gibson GK428 4.2L V8';
+  if (team.class === 'LMGT3') {
+    return GT3_ENGINES[team.manufacturer] || `${team.manufacturer} Engine`;
+  }
+  return `${team.manufacturer} Hybrid Power Unit`;
+};
+
+const buildTeamData = (team: TeamEntry) => ({
+  fullName: team.fullName || team.name,
+  chassis: team.chassis || getDefaultChassis(team),
+  engine: team.engine || getDefaultEngine(team),
+  teamPrincipal: team.teamPrincipal || 'TBC',
+  base: team.base || team.country,
+  founded: team.founded || '-',
+  wecDebut: team.wecDebut || '-',
+  championships: team.championships || 0,
+  leMansWins: team.leMansWins || 0,
+  wecWins: team.wecWins || 0,
+  poles: team.poles || 0,
+  fastestLaps: team.fastestLaps || 0,
+  about: team.about || `${team.name} is a professional endurance racing team competing in the FIA World Endurance Championship ${team.class} category with ${team.manufacturer} machinery.`,
+  facts: team.facts || [
+    `Based in ${team.country}`,
+    `Competes with ${team.manufacturer} machinery`,
+    `Running car number ${team.carNumber}`,
+  ],
+});
+
 const TeamProfile = () => {
   const { id } = useParams<{ id: string }>();
   const team = getTeamById(id || '');
@@ -276,26 +332,24 @@ const TeamProfile = () => {
   const [favoriteId, setFavoriteId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (user && team) {
-      checkFavorite();
-    }
+    if (!user || !team || !supabase) return;
+
+    const checkFavorite = async () => {
+      const { data } = await supabase
+        .from('favorite_teams')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('team_id', team.id)
+        .single();
+
+      if (data) {
+        setIsFavorite(true);
+        setFavoriteId(data.id);
+      }
+    };
+
+    checkFavorite();
   }, [user, team]);
-
-  const checkFavorite = async () => {
-    if (!user || !supabase) return;
-
-    const { data } = await supabase
-      .from('favorite_teams')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('team_id', team.id)
-      .single();
-
-    if (data) {
-      setIsFavorite(true);
-      setFavoriteId(data.id);
-    }
-  };
 
   const toggleFavorite = async () => {
     if (AUTH_ENABLED && !user) {
@@ -350,62 +404,7 @@ const TeamProfile = () => {
     return <NotFound />;
   }
 
-  const getClassBadge = (carClass: string) => {
-    switch (carClass) {
-      case 'HYPERCAR': return 'bg-primary/20 text-primary border-primary/30';
-      case 'LMP2': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-      case 'LMGT3': return 'bg-green-500/20 text-green-400 border-green-500/30';
-      default: return 'bg-muted text-muted-foreground';
-    }
-  };
-
-  // Get class-appropriate default values
-  const getDefaultChassis = () => {
-    if (team.class === 'LMP2') return 'Oreca 07';
-    if (team.class === 'LMGT3') return `${team.manufacturer} GT3`;
-    return `${team.manufacturer} Hypercar`;
-  };
-
-  const getDefaultEngine = () => {
-    if (team.class === 'LMP2') return 'Gibson GK428 4.2L V8';
-    if (team.class === 'LMGT3') {
-      const gt3Engines: Record<string, string> = {
-        'Aston Martin': 'Aston Martin 4.0L Twin-Turbo V8',
-        'Porsche': 'Porsche 4.0L Flat-Six',
-        'Lamborghini': 'Lamborghini 5.2L V10',
-        'Ford': 'Ford 5.0L Coyote V8',
-        'Ferrari': 'Ferrari 3.0L Twin-Turbo V6',
-        'BMW': 'BMW 4.4L Twin-Turbo V8',
-        'Mercedes': 'Mercedes-AMG 4.0L Twin-Turbo V8',
-      };
-      return gt3Engines[team.manufacturer] || `${team.manufacturer} Engine`;
-    }
-    return `${team.manufacturer} Hybrid Power Unit`;
-  };
-
-
-
-  // Default values for extended data
-  const teamData = {
-    fullName: team.fullName || team.name,
-    chassis: team.chassis || getDefaultChassis(),
-    engine: team.engine || getDefaultEngine(),
-    teamPrincipal: team.teamPrincipal || 'TBC',
-    base: team.base || team.country,
-    founded: team.founded || '-',
-    wecDebut: team.wecDebut || '-',
-    championships: team.championships || 0,
-    leMansWins: team.leMansWins || 0,
-    wecWins: team.wecWins || 0,
-    poles: team.poles || 0,
-    fastestLaps: team.fastestLaps || 0,
-    about: team.about || `${team.name} is a professional endurance racing team competing in the FIA World Endurance Championship ${team.class} category with ${team.manufacturer} machinery.`,
-    facts: team.facts || [
-      `Based in ${team.country}`,
-      `Competes with ${team.manufacturer} machinery`,
-      `Running car number ${team.carNumber}`,
-    ],
-  };
+  const teamData = buildTeamData(team);
 
   const rosterDrivers =
     dbDrivers && dbDrivers.length > 0
