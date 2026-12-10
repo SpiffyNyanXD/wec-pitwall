@@ -1,8 +1,39 @@
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
+import fs from "fs";
 import path from "path";
 import { codecovVitePlugin } from "@codecov/vite-plugin";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
+import { PUBLIC_STATIC_ROUTES, injectRouteSeoIntoHtml } from "./src/lib/seoMetadata";
+
+function staticRouteShellsPlugin(): Plugin {
+  return {
+    name: "static-route-shells",
+    closeBundle() {
+      const distDir = path.resolve(__dirname, "dist");
+      const indexHtmlPath = path.join(distDir, "index.html");
+      if (!fs.existsSync(indexHtmlPath)) {
+        return;
+      }
+
+      const baseHtml = fs.readFileSync(indexHtmlPath, "utf8");
+      fs.writeFileSync(indexHtmlPath, injectRouteSeoIntoHtml(baseHtml, "/"), "utf8");
+
+      for (const route of PUBLIC_STATIC_ROUTES) {
+        if (route === "/") {
+          continue;
+        }
+        const routeDir = path.join(distDir, route.replace(/^\//, ""));
+        fs.mkdirSync(routeDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(routeDir, "index.html"),
+          injectRouteSeoIntoHtml(baseHtml, route),
+          "utf8"
+        );
+      }
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -20,6 +51,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      staticRouteShellsPlugin(),
       codecovVitePlugin({
         enableBundleAnalysis: process.env.CODECOV_TOKEN !== undefined,
         bundleName: "wec-pitwall",

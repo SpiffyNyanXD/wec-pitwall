@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import { SEO_METADATA } from "@/lib/seoMetadata";
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -100,11 +101,7 @@ const Drivers = () => {
   return (
     <div className="min-h-screen bg-background">
 
-            <SEOHead
-        title="WEC Drivers 2026 | WEC Pitwall"
-        description="All 2026 FIA WEC Hypercar and LMGT3 drivers — career stats, team info, championship points and race history."
-        url="/drivers"
-      />
+      <SEOHead routeKey="/drivers" />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
@@ -121,7 +118,7 @@ const Drivers = () => {
         >
           <div>
             <h1 className="text-3xl md:text-4xl font-bold mb-2">
-              <span className="text-gradient">Drivers</span>
+              <span className="text-gradient">{SEO_METADATA['/drivers'].h1}</span>
             </h1>
             <p className="text-muted-foreground">FIA World Endurance Championship drivers</p>
           </div>

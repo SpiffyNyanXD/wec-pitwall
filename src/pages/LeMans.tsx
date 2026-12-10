@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import { SEO_METADATA } from "@/lib/seoMetadata";
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -113,11 +114,7 @@ const LeMans = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SEOHead
-        title="24 Hours of Le Mans"
-        description="Everything about the 24 Hours of Le Mans — the most iconic endurance race in the world."
-        url="/le-mans"
-      />
+      <SEOHead routeKey="/le-mans" />
       {/* Background effects with Gold */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-wec-gold/5 rounded-full blur-[100px]" />
@@ -142,8 +139,8 @@ const LeMans = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <h1 className="text-5xl md:text-7xl font-bold text-gradient pb-2 bg-gradient-to-r from-wec-gold via-yellow-300 to-wec-gold bg-clip-text text-transparent">
-            24 HOURS OF LE MANS
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold uppercase text-gradient pb-2 bg-gradient-to-r from-wec-gold via-yellow-300 to-wec-gold bg-clip-text text-transparent">
+            {SEO_METADATA['/le-mans'].h1}
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground font-medium uppercase tracking-widest">
             The Greatest Race in the World

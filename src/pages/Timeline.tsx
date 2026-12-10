@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import { SEO_METADATA } from "@/lib/seoMetadata";
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -118,11 +119,7 @@ const Timeline = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead
-        title="Season Timeline"
-        description="FIA WEC season timeline — race winners, pole positions and championship milestones."
-        url="/timeline"
-      />
+      <SEOHead routeKey="/timeline" />
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
         <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-[100px]" />
@@ -139,7 +136,7 @@ const Timeline = () => {
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <h1 className="text-3xl md:text-4xl font-bold">
-              <span className="text-gradient">Season Timeline</span>
+              <span className="text-gradient">{SEO_METADATA['/timeline'].h1}</span>
             </h1>
 
             <Tabs
