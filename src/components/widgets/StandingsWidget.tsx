@@ -6,23 +6,22 @@ import { useAuth } from '@/hooks/useAuth';
 import { AuthModal } from '@/components/AuthModal';
 import { teams2024, drivers2024, teams2025, standings2025, standings2026, hypercars2026 } from '@/data/wecData';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 
 const StandingsWidget = () => {
   const [selectedSeason, setSelectedSeason] = useState<2025 | 2026>(2026);
   const { user } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const navigate = useNavigate();
 
   const teams = selectedSeason === 2026 ? hypercars2026 : (selectedSeason === 2025 ? teams2025 : teams2024);
   const drivers = selectedSeason === 2026 ? standings2026.hypercars.drivers : (selectedSeason === 2025 ? standings2025.hypercars.drivers : drivers2024);
 
   const getMedalIcon = (position: number) => {
     switch (position) {
-      case 1: return <Crown className="w-4 h-4 text-wec-gold" />;
-      case 2: return <Medal className="w-4 h-4 text-wec-silver" />;
-      case 3: return <Award className="w-4 h-4 text-wec-bronze" />;
+      case 1: return <Crown className="w-4 h-4 text-wec-gold" aria-hidden="true" />;
+      case 2: return <Medal className="w-4 h-4 text-wec-silver" aria-hidden="true" />;
+      case 3: return <Award className="w-4 h-4 text-wec-bronze" aria-hidden="true" />;
       default: return null;
     }
   };
@@ -63,7 +62,10 @@ const StandingsWidget = () => {
   const driversStandings = useMemo(() => getDriversStandings(), [getDriversStandings]);
 
   const EntryRow = ({ team, index }: { team: typeof teams[0]; index: number }) => (
-    <Link to={`/teams/${team.id.replace('-2025', '')}`}>
+    <Link
+      to={`/teams/${team.id.replace('-2025', '')}`}
+      className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
       <motion.div
         className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors group tap-highlight"
         initial={{ opacity: 0, x: -20 }}
@@ -101,25 +103,20 @@ const StandingsWidget = () => {
           </span>
           <span className="text-xs text-muted-foreground ml-0.5">pts</span>
         </div>
-        {AUTH_ENABLED && showAuthModal && <AuthModal featureName="Driver Profiles" onClose={() => setShowAuthModal(false)} />}
-    </motion.div>
+      </motion.div>
     </Link>
   );
 
   const DriverRow = ({ driver, index }: { driver: ReturnType<typeof getDriversStandings>[0]; index: number }) => {
-    const handleClick = (e: React.MouseEvent) => {
-      e.preventDefault();
-      if (!AUTH_ENABLED || user) {
-        navigate(`/drivers/${driver.id.replace('-2025', '')}`);
-      } else {
-        setShowAuthModal(true);
-      }
-    };
+    const driverSlug = (driver.id ?? '').replace('-2025', '').trim();
+    const isAuthGated = AUTH_ENABLED && !user;
+    const interactiveClassName =
+      'block w-full text-left relative rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
-    return (
-      <div onClick={handleClick} className="cursor-pointer relative">
+    const rowContent = (
+      <>
         <motion.div
-          className={`flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors tap-highlight ${AUTH_ENABLED && !user ? 'opacity-80' : ''}`}
+          className={`flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors tap-highlight ${isAuthGated ? 'opacity-80' : ''}`}
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: index * 0.1 }}
@@ -135,12 +132,38 @@ const StandingsWidget = () => {
           <span className="flex-1 text-foreground text-sm truncate">{driver.displayName}</span>
           <span className="font-racing text-sm font-bold">{driver.points} <span className="text-xs text-muted-foreground">pts</span></span>
         </motion.div>
-        {AUTH_ENABLED && !user && (
+        {isAuthGated && (
           <div className="absolute top-2 right-2">
-            <Lock className="w-3 h-3 text-zinc-400" />
+            <Lock className="w-3 h-3 text-zinc-400" aria-hidden="true" />
           </div>
         )}
-      </div>
+      </>
+    );
+
+    if (!isAuthGated && driverSlug) {
+      return (
+        <Link to={`/drivers/${driverSlug}`} className={interactiveClassName}>
+          {rowContent}
+        </Link>
+      );
+    }
+
+    if (isAuthGated) {
+      return (
+        <button
+          type="button"
+          onClick={() => setShowAuthModal(true)}
+          className={interactiveClassName}
+        >
+          {rowContent}
+        </button>
+      );
+    }
+
+    return (
+      <button type="button" disabled className={interactiveClassName}>
+        {rowContent}
+      </button>
     );
   };
 
@@ -214,7 +237,9 @@ const StandingsWidget = () => {
         </TabsContent>
       </Tabs>
 
-
+      {AUTH_ENABLED && showAuthModal && (
+        <AuthModal featureName="Driver Profiles" onClose={() => setShowAuthModal(false)} />
+      )}
     </motion.div>
   );
 };
