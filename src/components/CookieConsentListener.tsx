@@ -1,10 +1,23 @@
 import { useEffect } from 'react';
+import { loadClarity } from '@/lib/clarity';
 
 const CONSENT_KEY = 'wec_cookie_consent';
 const CONSENT_VERSION = '1';
 
 export function CookieConsentListener() {
   useEffect(() => {
+    try {
+      const stored = localStorage.getItem(CONSENT_KEY);
+      if (stored && stored !== 'true' && stored !== 'false') {
+        const record = JSON.parse(stored) as { status?: string; version?: string };
+        if (record.version === CONSENT_VERSION && record.status === 'accepted') {
+          loadClarity();
+        }
+      }
+    } catch {
+      // empty
+    }
+
     function handleConsent(event: Event) {
       const customEvent = event as CustomEvent;
       const status = customEvent.detail?.consent === 'accepted' ? 'accepted' : 'rejected';
@@ -16,6 +29,10 @@ export function CookieConsentListener() {
         }));
       } catch {
         // empty
+      }
+
+      if (status === 'accepted') {
+        loadClarity();
       }
     }
 
