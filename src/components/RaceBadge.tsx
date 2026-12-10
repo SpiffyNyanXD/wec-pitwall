@@ -17,8 +17,8 @@ export function RaceBadge({ status, className }: RaceBadgeProps) {
     live:      'bg-red-600 text-white animate-pulse',
     next:      'bg-white text-black font-semibold',
     upcoming:  'bg-zinc-800 text-zinc-400',
-    postponed: 'bg-amber-600 text-white',
-    cancelled: 'bg-zinc-800 text-zinc-500',
+    postponed: 'bg-amber-700 text-white',
+    cancelled: 'bg-zinc-900 text-zinc-400',
   }
 
   const badgeLabels: Record<RaceBadgeStatus, string> = {
