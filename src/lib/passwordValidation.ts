@@ -29,67 +29,119 @@ export interface AuthErrorLike {
   reasons?: string[];
 }
 
+interface AuthErrorRule {
+  codes?: readonly string[];
+  reasons?: readonly string[];
+  substrings: readonly string[];
+  message: string;
+}
+
+const AUTH_PASSWORD_ERROR_RULES: readonly AuthErrorRule[] = [
+  {
+    reasons: ['pwned'],
+    substrings: [
+      'pwned',
+      'leaked',
+      'data breach',
+      'compromised',
+      'known to be weak',
+      'easy to guess',
+      'haveibeenpwned',
+    ],
+    message:
+      'This password has appeared in a known data breach. Please choose a different, stronger password.',
+  },
+  {
+    codes: ['weak_password'],
+    substrings: [
+      'weak password',
+      'password should contain',
+      'password should be at least',
+      'password does not meet',
+    ],
+    message:
+      'Password does not meet security requirements. Use at least 8 characters with at least one letter and one number.',
+  },
+  {
+    codes: ['same_password'],
+    substrings: ['different from the old password', 'same password'],
+    message: 'New password must be different from your current password.',
+  },
+  {
+    codes: ['reauthentication_needed'],
+    substrings: ['reauthentication'],
+    message: 'Please verify your identity again before updating your password.',
+  },
+  {
+    codes: ['session_not_found'],
+    substrings: [
+      'auth session missing',
+      'session expired',
+      'jwt expired',
+      'invalid refresh token',
+    ],
+    message:
+      'Your recovery link has expired or is invalid. Please request a new password reset email.',
+  },
+];
+
+interface NormalizedAuthError {
+  rawMessage: string;
+  lowerMessage: string;
+  code: string;
+  reasons: string[];
+}
+
+function normalizeAuthError(
+  error: AuthErrorLike | string | null | undefined,
+): NormalizedAuthError {
+  if (typeof error === 'string') {
+    return {
+      rawMessage: error,
+      lowerMessage: error.toLowerCase(),
+      code: '',
+      reasons: [],
+    };
+  }
+  const rawMessage = error?.message ?? '';
+  const code = error?.code?.toLowerCase() ?? '';
+  const reasons = Array.isArray(error?.reasons)
+    ? error.reasons.map((r) => r.toLowerCase())
+    : [];
+  return {
+    rawMessage,
+    lowerMessage: rawMessage.toLowerCase(),
+    code,
+    reasons,
+  };
+}
+
+function matchesAuthErrorRule(
+  rule: AuthErrorRule,
+  normalized: NormalizedAuthError,
+): boolean {
+  if (rule.codes?.includes(normalized.code)) {
+    return true;
+  }
+  if (rule.reasons?.some((reason) => normalized.reasons.includes(reason))) {
+    return true;
+  }
+  return rule.substrings.some((substring) =>
+    normalized.lowerMessage.includes(substring),
+  );
+}
+
 export function mapAuthPasswordError(
   error: AuthErrorLike | string | null | undefined,
 ): string {
-  const rawMessage =
-    typeof error === 'string' ? error : error?.message ?? '';
-  const code =
-    typeof error === 'object' && error !== null ? error.code?.toLowerCase() ?? '' : '';
-  const reasons =
-    typeof error === 'object' && error !== null && Array.isArray(error.reasons)
-      ? error.reasons.map((r) => r.toLowerCase())
-      : [];
-  const lowerMessage = rawMessage.toLowerCase();
-
-  if (
-    reasons.includes('pwned') ||
-    lowerMessage.includes('pwned') ||
-    lowerMessage.includes('leaked') ||
-    lowerMessage.includes('data breach') ||
-    lowerMessage.includes('compromised') ||
-    lowerMessage.includes('known to be weak') ||
-    lowerMessage.includes('easy to guess') ||
-    lowerMessage.includes('haveibeenpwned')
-  ) {
-    return 'This password has appeared in a known data breach. Please choose a different, stronger password.';
+  const normalized = normalizeAuthError(error);
+  const matchedRule = AUTH_PASSWORD_ERROR_RULES.find((rule) =>
+    matchesAuthErrorRule(rule, normalized),
+  );
+  if (matchedRule) {
+    return matchedRule.message;
   }
 
-  if (
-    code === 'weak_password' ||
-    lowerMessage.includes('weak password') ||
-    lowerMessage.includes('password should contain') ||
-    lowerMessage.includes('password should be at least') ||
-    lowerMessage.includes('password does not meet')
-  ) {
-    return 'Password does not meet security requirements. Use at least 8 characters with at least one letter and one number.';
-  }
-
-  if (
-    code === 'same_password' ||
-    lowerMessage.includes('different from the old password') ||
-    lowerMessage.includes('same password')
-  ) {
-    return 'New password must be different from your current password.';
-  }
-
-  if (
-    code === 'reauthentication_needed' ||
-    lowerMessage.includes('reauthentication')
-  ) {
-    return 'Please verify your identity again before updating your password.';
-  }
-
-  if (
-    code === 'session_not_found' ||
-    lowerMessage.includes('auth session missing') ||
-    lowerMessage.includes('session expired') ||
-    lowerMessage.includes('jwt expired') ||
-    lowerMessage.includes('invalid refresh token')
-  ) {
-    return 'Your recovery link has expired or is invalid. Please request a new password reset email.';
-  }
-
-  const trimmed = rawMessage.trim();
+  const trimmed = normalized.rawMessage.trim();
   return trimmed || 'Unable to process password request. Please try again.';
 }

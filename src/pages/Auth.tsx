@@ -19,15 +19,132 @@ import {
 import { Mail, Lock, User, Loader2 } from 'lucide-react';
 
 const emailSchema = z.string().email('Please enter a valid email address');
+const REMEMBERED_EMAIL_KEY = 'wec_remembered_email';
+
+type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid';
+
+const getRememberedEmail = (): string => {
+  try {
+    return localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? '';
+  } catch {
+    return '';
+  }
+};
+
+const USERNAME_STATUS_STYLES: Record<UsernameStatus, string> = {
+  available: 'text-green-500',
+  taken: 'text-destructive',
+  invalid: 'text-destructive',
+  checking: 'text-muted-foreground',
+  idle: 'text-muted-foreground',
+};
+
+const getUsernameStatusMessage = (status: UsernameStatus, username: string): string | null => {
+  switch (status) {
+    case 'available':
+      return `✓ @${username} is available`;
+    case 'taken':
+      return `✗ @${username} is already taken`;
+    case 'invalid':
+      return '✗ Only letters, numbers, and underscores allowed';
+    case 'checking':
+      return 'Checking...';
+    default:
+      return null;
+  }
+};
+
+const getSignUpUsernameError = (username: string, status: UsernameStatus): string | null => {
+  if (!username || username.length < 3) {
+    return 'Username must be at least 3 characters';
+  }
+  switch (status) {
+    case 'taken':
+      return 'That username is already taken';
+    case 'invalid':
+      return 'Username can only contain letters, numbers, and underscores';
+    case 'checking':
+      return 'Please wait while we check username availability';
+    default:
+      return null;
+  }
+};
+
+interface SignUpProfileFieldsProps {
+  displayName: string;
+  onDisplayNameChange: (value: string) => void;
+  username: string;
+  onUsernameChange: (value: string) => void;
+  usernameStatus: UsernameStatus;
+}
+
+const SignUpProfileFields = ({
+  displayName,
+  onDisplayNameChange,
+  username,
+  onUsernameChange,
+  usernameStatus,
+}: SignUpProfileFieldsProps) => {
+  const statusMessage = getUsernameStatusMessage(usernameStatus, username);
+
+  return (
+    <>
+      <div className="space-y-2">
+        <Label htmlFor="displayName" className="text-muted-foreground">
+          Display Name
+        </Label>
+        <div className="relative">
+          <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            id="displayName"
+            type="text"
+            placeholder="Your racing alias"
+            value={displayName}
+            onChange={(e) => onDisplayNameChange(e.target.value)}
+            className="pl-10 bg-muted/50 border-border focus:border-primary"
+          />
+        </div>
+      </div>
+
+      {/* Username field — signup only */}
+      <div className="space-y-1.5">
+        <Label htmlFor="username" className="text-muted-foreground">
+          Username
+        </Label>
+        <div className="relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">@</span>
+          <Input
+            id="username"
+            type="text"
+            placeholder="yourname"
+            value={username}
+            onChange={(e) => onUsernameChange(e.target.value)}
+            className="pl-7 bg-muted/30 border-border"
+            maxLength={20}
+            autoCapitalize="none"
+            autoCorrect="off"
+          />
+        </div>
+        {/* Availability indicator */}
+        {username.length >= 3 && statusMessage && (
+          <p className={`text-xs mt-1 ${USERNAME_STATUS_STYLES[usernameStatus]}`}>
+            {statusMessage}
+          </p>
+        )}
+        <p className="text-xs text-muted-foreground">3–20 characters. Letters, numbers, underscores only.</p>
+      </div>
+    </>
+  );
+};
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [email, setEmail] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
+  const [email, setEmail] = useState(getRememberedEmail);
+  const [rememberMe, setRememberMe] = useState(() => Boolean(getRememberedEmail()));
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
-  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
+  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>('idle');
   const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -97,14 +214,6 @@ const Auth = () => {
     return true;
   };
 
-  useEffect(() => {
-    const remembered = localStorage.getItem('wec_remembered_email');
-    if (remembered) {
-      setEmail(remembered);
-      setRememberMe(true);
-    }
-  }, []);
-
   const handleLoginSubmit = async () => {
     const { error } = await signIn(email, password);
     if (error) {
@@ -126,45 +235,31 @@ const Auth = () => {
   };
 
   const handleSignUpSubmit = async () => {
-    if (!username || username.length < 3) {
-      toast.error('Username must be at least 3 characters');
-      return;
-    }
-    if (usernameStatus === 'taken') {
-      toast.error('That username is already taken');
-      return;
-    }
-    if (usernameStatus === 'invalid') {
-      toast.error('Username can only contain letters, numbers, and underscores');
-      return;
-    }
-    if (usernameStatus === 'checking') {
-      toast.error('Please wait while we check username availability');
+    const usernameError = getSignUpUsernameError(username, usernameStatus);
+    if (usernameError) {
+      toast.error(usernameError);
       return;
     }
 
     const { error } = await signUp(email, password, displayName);
     if (error) {
-      if (error.message.includes('already registered')) {
-        const message = 'This email is already registered. Try logging in instead.';
-        setFormError(message);
-        toast.error(message);
-      } else {
-        const message = mapAuthPasswordError(error);
-        setFormError(message);
-        toast.error(message);
-      }
-    } else {
-      if (supabase) {
-        await supabase
-          .from('profiles')
-          .update({ username, display_name: displayName || null })
-          .eq('user_id', session?.user?.id || '');
-      }
-      toast.success('Account created! Please check your email to verify.');
-      const from = (location.state as { from?: string })?.from || '/';
-      navigate(from, { replace: true });
+      const message = error.message.includes('already registered')
+        ? 'This email is already registered. Try logging in instead.'
+        : mapAuthPasswordError(error);
+      setFormError(message);
+      toast.error(message);
+      return;
     }
+
+    if (supabase) {
+      await supabase
+        .from('profiles')
+        .update({ username, display_name: displayName || null })
+        .eq('user_id', session?.user?.id || '');
+    }
+    toast.success('Account created! Please check your email to verify.');
+    const from = (location.state as { from?: string })?.from || '/';
+    navigate(from, { replace: true });
   };
 
   const handleForgotPassword = async () => {
@@ -281,60 +376,13 @@ const Auth = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
-              <div className="space-y-2">
-                <Label htmlFor="displayName" className="text-muted-foreground">
-                  Display Name
-                </Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    id="displayName"
-                    type="text"
-                    placeholder="Your racing alias"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    className="pl-10 bg-muted/50 border-border focus:border-primary"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Username field — signup only */}
-            {!isLogin && (
-              <div className="space-y-1.5">
-                <Label htmlFor="username" className="text-muted-foreground">
-                  Username
-                </Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">@</span>
-                  <Input
-                    id="username"
-                    type="text"
-                    placeholder="yourname"
-                    value={username}
-                    onChange={(e) => handleUsernameChange(e.target.value)}
-                    className="pl-7 bg-muted/30 border-border"
-                    maxLength={20}
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                  />
-                </div>
-                {/* Availability indicator */}
-                {username.length >= 3 && (
-                  <p className={`text-xs mt-1 ${
-                    usernameStatus === 'available' ? 'text-green-500' :
-                    usernameStatus === 'taken' ? 'text-destructive' :
-                    usernameStatus === 'invalid' ? 'text-destructive' :
-                    'text-muted-foreground'
-                  }`}>
-                    {usernameStatus === 'available' && `✓ @${username} is available`}
-                    {usernameStatus === 'taken' && `✗ @${username} is already taken`}
-                    {usernameStatus === 'invalid' && '✗ Only letters, numbers, and underscores allowed'}
-                    {usernameStatus === 'checking' && 'Checking...'}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">3–20 characters. Letters, numbers, underscores only.</p>
-              </div>
+              <SignUpProfileFields
+                displayName={displayName}
+                onDisplayNameChange={setDisplayName}
+                username={username}
+                onUsernameChange={handleUsernameChange}
+                usernameStatus={usernameStatus}
+              />
             )}
 
             <div className="space-y-2">
