@@ -3,6 +3,15 @@ import { motion } from 'framer-motion';
 import { AuthGate } from "@/components/AuthGate";
 import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { drivers2025 } from '@/data/wecData';
 
 const DriverComparison = () => {
@@ -95,73 +104,144 @@ const DriverComparison = () => {
             animate={{ opacity: 1, y: 0 }}
             className="glass-card overflow-hidden"
           >
-            {/* Driver headers */}
-            <div className="grid grid-cols-3 border-b border-border">
-              <div className="p-4 text-center border-r border-border">
-                <p className="font-racing text-lg font-bold text-primary">{driver1.carNumber}</p>
-                <p className="font-bold text-foreground text-sm mt-1">{driver1.name}</p>
-                <p className="text-xs text-muted-foreground">{driver1.team}</p>
-                <p className="text-lg mt-1">{driver1.countryFlag}</p>
-              </div>
-              <div className="p-4 text-center flex items-center justify-center">
-                <span className="text-2xl font-black text-muted-foreground/30">VS</span>
-              </div>
-              <div className="p-4 text-center border-l border-border">
-                <p className="font-racing text-lg font-bold text-primary">{driver2.carNumber}</p>
-                <p className="font-bold text-foreground text-sm mt-1">{driver2.name}</p>
-                <p className="text-xs text-muted-foreground">{driver2.team}</p>
-                <p className="text-lg mt-1">{driver2.countryFlag}</p>
-              </div>
-            </div>
+            <Table className="table-fixed w-full">
+              <TableCaption className="sr-only">
+                2025 head-to-head driver comparison between {driver1.name} and {driver2.name}
+              </TableCaption>
 
-            {/* Metrics rows */}
-            {metrics.map(metric => {
-              const winner = getWinner(metric.key, driver1, driver2);
-              const v1 = (driver1[metric.key] as number) || 0;
-              const v2 = (driver2[metric.key] as number) || 0;
-              return (
-                <div key={metric.key} className="grid grid-cols-3 border-b border-border last:border-0">
-                  <div className={`p-4 text-center ${winner === 'left' ? 'bg-primary/10' : ''}`}>
-                    <span className={`font-racing text-2xl font-bold ${winner === 'left' ? 'text-primary' : 'text-foreground'}`}>
-                      {v1}
+              {/* Driver headers */}
+              <TableHeader className="[&_tr]:border-b [&_tr]:border-border">
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead
+                    id="compare-driver-1"
+                    scope="col"
+                    className="w-1/3 h-auto p-2.5 sm:p-4 text-center border-r border-border align-top"
+                  >
+                    <p className="font-racing text-base sm:text-lg font-bold text-primary tabular-nums">
+                      {driver1.carNumber}
+                    </p>
+                    <p className="font-bold text-foreground text-xs sm:text-sm mt-1 break-words">
+                      {driver1.name}
+                    </p>
+                    <p className="text-[11px] sm:text-xs font-normal text-muted-foreground break-words">
+                      {driver1.team}
+                    </p>
+                    <p className="text-base sm:text-lg mt-1" aria-hidden="true">
+                      {driver1.countryFlag}
+                    </p>
+                  </TableHead>
+                  <TableHead
+                    id="compare-metric"
+                    scope="col"
+                    className="w-1/3 h-auto p-2.5 sm:p-4 text-center align-middle"
+                  >
+                    <span className="text-xl sm:text-2xl font-black text-muted-foreground/30" aria-hidden="true">
+                      VS
                     </span>
-                    {winner === 'left' && (
-                      <span className="ml-2 text-xs text-primary font-bold">▲</span>
-                    )}
-                  </div>
-                  <div className="p-4 text-center flex items-center justify-center">
-                    <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                      {metric.label}
-                    </span>
-                  </div>
-                  <div className={`p-4 text-center ${winner === 'right' ? 'bg-primary/10' : ''}`}>
-                    {winner === 'right' && (
-                      <span className="mr-2 text-xs text-primary font-bold">▲</span>
-                    )}
-                    <span className={`font-racing text-2xl font-bold ${winner === 'right' ? 'text-primary' : 'text-foreground'}`}>
-                      {v2}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+                    <span className="sr-only">Metric</span>
+                  </TableHead>
+                  <TableHead
+                    id="compare-driver-2"
+                    scope="col"
+                    className="w-1/3 h-auto p-2.5 sm:p-4 text-center border-l border-border align-top"
+                  >
+                    <p className="font-racing text-base sm:text-lg font-bold text-primary tabular-nums">
+                      {driver2.carNumber}
+                    </p>
+                    <p className="font-bold text-foreground text-xs sm:text-sm mt-1 break-words">
+                      {driver2.name}
+                    </p>
+                    <p className="text-[11px] sm:text-xs font-normal text-muted-foreground break-words">
+                      {driver2.team}
+                    </p>
+                    <p className="text-base sm:text-lg mt-1" aria-hidden="true">
+                      {driver2.countryFlag}
+                    </p>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
 
-            {/* Class and nationality info */}
-            <div className="grid grid-cols-3 bg-muted/20">
-              <div className="p-4 text-center">
-                <span className="text-xs px-2 py-1 rounded-full bg-primary/20 text-primary font-medium">
-                  {driver1.class}
-                </span>
-              </div>
-              <div className="p-4 text-center">
-                <span className="text-xs uppercase tracking-widest text-muted-foreground">Class</span>
-              </div>
-              <div className="p-4 text-center">
-                <span className="text-xs px-2 py-1 rounded-full bg-primary/20 text-primary font-medium">
-                  {driver2.class}
-                </span>
-              </div>
-            </div>
+              <TableBody>
+                {/* Metrics rows */}
+                {metrics.map(metric => {
+                  const winner = getWinner(metric.key, driver1, driver2);
+                  const v1 = (driver1[metric.key] as number) || 0;
+                  const v2 = (driver2[metric.key] as number) || 0;
+                  const metricId = `compare-metric-${metric.key}`;
+
+                  return (
+                    <TableRow key={metric.key} className="border-b border-border hover:bg-transparent">
+                      <TableCell
+                        headers={`compare-driver-1 ${metricId}`}
+                        className={`p-2.5 sm:p-4 text-center align-middle ${winner === 'left' ? 'bg-primary/10' : ''}`}
+                      >
+                        <span className={`font-racing text-xl sm:text-2xl font-bold tabular-nums ${winner === 'left' ? 'text-primary' : 'text-foreground'}`}>
+                          {v1}
+                        </span>
+                        {winner === 'left' && (
+                          <>
+                            <span className="ml-1.5 sm:ml-2 text-xs text-primary font-bold" aria-hidden="true">▲</span>
+                            <span className="sr-only"> ({driver1.name} leads)</span>
+                          </>
+                        )}
+                      </TableCell>
+                      <TableHead
+                        id={metricId}
+                        scope="row"
+                        className="h-auto p-2.5 sm:p-4 text-center align-middle font-normal"
+                      >
+                        <span className="text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-muted-foreground">
+                          {metric.label}
+                        </span>
+                      </TableHead>
+                      <TableCell
+                        headers={`compare-driver-2 ${metricId}`}
+                        className={`p-2.5 sm:p-4 text-center align-middle ${winner === 'right' ? 'bg-primary/10' : ''}`}
+                      >
+                        {winner === 'right' && (
+                          <span className="mr-1.5 sm:mr-2 text-xs text-primary font-bold" aria-hidden="true">▲</span>
+                        )}
+                        <span className={`font-racing text-xl sm:text-2xl font-bold tabular-nums ${winner === 'right' ? 'text-primary' : 'text-foreground'}`}>
+                          {v2}
+                        </span>
+                        {winner === 'right' && (
+                          <span className="sr-only"> ({driver2.name} leads)</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+
+                {/* Class and nationality info */}
+                <TableRow className="bg-muted/20 border-0 hover:bg-muted/20">
+                  <TableCell
+                    headers="compare-driver-1 compare-metric-class"
+                    className="p-2.5 sm:p-4 text-center align-middle"
+                  >
+                    <span className="text-xs px-2 py-1 rounded-full bg-primary/20 text-primary font-medium">
+                      {driver1.class}
+                    </span>
+                  </TableCell>
+                  <TableHead
+                    id="compare-metric-class"
+                    scope="row"
+                    className="h-auto p-2.5 sm:p-4 text-center align-middle font-normal"
+                  >
+                    <span className="text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-muted-foreground">
+                      Class
+                    </span>
+                  </TableHead>
+                  <TableCell
+                    headers="compare-driver-2 compare-metric-class"
+                    className="p-2.5 sm:p-4 text-center align-middle"
+                  >
+                    <span className="text-xs px-2 py-1 rounded-full bg-primary/20 text-primary font-medium">
+                      {driver2.class}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </motion.div>
         ) : (
           <div className="glass-card p-12 text-center text-muted-foreground text-sm">
