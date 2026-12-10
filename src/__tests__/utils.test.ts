@@ -1,62 +1,30 @@
-/**
- * Basic utility tests for WEC Pitwall
- * These verify core data formatting logic works correctly
- */
+import { cn } from '@/lib/utils';
 
-// Test date formatting
-describe('Date formatting', () => {
-  it('correctly parses YYYY-MM-DD without timezone offset', () => {
-    const dateString = '2026-06-13';
-    const [year, month, day] = dateString.split('-').map(Number);
-    const date = new Date(year, month - 1, day);
-    expect(date.getFullYear()).toBe(2026);
-    expect(date.getMonth()).toBe(5); // June is 5 (0-indexed)
-    expect(date.getDate()).toBe(13);
+describe('cn', () => {
+  it('merges plain class strings', () => {
+    expect(cn('px-4', 'py-2', 'text-sm')).toBe('px-4 py-2 text-sm');
   });
 
-  it('correctly formats date to readable string', () => {
-    const [year, month, day] = '2026-06-13'.split('-').map(Number);
-    const date = new Date(year, month - 1, day);
-    const formatted = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    expect(formatted).toContain('Jun');
-    expect(formatted).toContain('13');
-    expect(formatted).toContain('2026');
-  });
-});
-
-// Test username validation logic
-describe('Username validation', () => {
-  const isValidUsername = (username: string) =>
-    /^[a-z0-9_]+$/.test(username) && username.length >= 3 && username.length <= 20;
-
-  it('accepts valid usernames', () => {
-    expect(isValidUsername('spiffynyan')).toBe(true);
-    expect(isValidUsername('user_123')).toBe(true);
-    expect(isValidUsername('abc')).toBe(true);
+  it('ignores falsy and nullish values', () => {
+    expect(cn('base', false, null, undefined, '', 'active')).toBe('base active');
   });
 
-  it('rejects invalid usernames', () => {
-    expect(isValidUsername('ab')).toBe(false); // too short
-    expect(isValidUsername('user name')).toBe(false); // space
-    expect(isValidUsername('user@name')).toBe(false); // special char
-    expect(isValidUsername('a'.repeat(21))).toBe(false); // too long
+  it('supports conditional object and array syntax', () => {
+    expect(
+      cn(['flex', 'items-center'], {
+        'bg-primary': true,
+        'bg-muted': false,
+      })
+    ).toBe('flex items-center bg-primary');
   });
 
-  it('rejects uppercase letters', () => {
-    expect(isValidUsername('UserName')).toBe(false);
-  });
-});
-
-// Test points formatting
-describe('Points formatting', () => {
-  it('formats championship points correctly', () => {
-    const points = 334;
-    expect(points.toString()).toBe('334');
-    expect(typeof points).toBe('number');
+  it('resolves conflicting Tailwind utility classes in favor of the last class', () => {
+    expect(cn('px-2 py-1 text-muted-foreground', 'px-6 text-foreground')).toBe(
+      'py-1 px-6 text-foreground'
+    );
   });
 
-  it('handles zero points', () => {
-    const points = 0;
-    expect(points).toBe(0);
+  it('returns an empty string when called with no classes', () => {
+    expect(cn()).toBe('');
   });
 });

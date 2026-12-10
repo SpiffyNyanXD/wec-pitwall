@@ -1,18 +1,24 @@
 import { useState, useEffect } from 'react';
 import { formatInTimeZone, toDate } from 'date-fns-tz';
+import { safeGetItem, safeSetItem } from '@/lib/safeStorage';
 
 export type TimezonePreference = 'auto' | 'UTC' | 'Europe/Paris' | 'Asia/Kolkata' | 'Asia/Tokyo' | 'America/Sao_Paulo' | 'America/Chicago' | 'Asia/Riyadh';
 
 export type TimeFormat = '24h' | '12h';
 
+const isTimeFormat = (value: string | null): value is TimeFormat =>
+  value === '24h' || value === '12h';
+
 export const useTimeFormat = () => {
-  const [timeFormat, setTimeFormat] = useState<TimeFormat>(
-    () => (localStorage.getItem('wec-time-format') as TimeFormat) || '24h'
-  );
+  const [timeFormat, setTimeFormat] = useState<TimeFormat>(() => {
+    const saved = safeGetItem('wec-time-format');
+    return isTimeFormat(saved) ? saved : '24h';
+  });
 
   const updateTimeFormat = (format: TimeFormat) => {
+    if (!isTimeFormat(format)) return;
     setTimeFormat(format);
-    localStorage.setItem('wec-time-format', format);
+    safeSetItem('wec-time-format', format);
   };
 
   return { timeFormat, setTimeFormat: updateTimeFormat };
@@ -29,6 +35,11 @@ export const TIMEZONE_OPTIONS: { value: TimezonePreference; label: string }[] = 
   { value: 'Asia/Tokyo', label: 'JST (Japan)' },
 ];
 
+const VALID_TIMEZONES = new Set<string>(TIMEZONE_OPTIONS.map(option => option.value));
+
+const isTimezonePreference = (value: string | null): value is TimezonePreference =>
+  value !== null && VALID_TIMEZONES.has(value);
+
 export const CIRCUIT_TIMEZONES: Record<string, string> = {
   'Lusail International Circuit': 'Asia/Qatar',
   'Autodromo Enzo e Dino Ferrari': 'Europe/Rome',
@@ -42,47 +53,82 @@ export const CIRCUIT_TIMEZONES: Record<string, string> = {
   'Autodromo Nazionale Monza': 'Europe/Rome'
 };
 
+const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME_PATTERN = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/;
+
+const isValidCalendarDate = (dateStr: string): boolean => {
+  const match = DATE_PATTERN.exec(dateStr);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+};
+
+const buildIsoDateTime = (dateStr: string, timeStr: string): string | null => {
+  const trimmedDate = dateStr.trim();
+  if (!isValidCalendarDate(trimmedDate)) return null;
+
+  const timeMatch = TIME_PATTERN.exec(timeStr.trim());
+  if (!timeMatch) return null;
+
+  const hours = Number(timeMatch[1]);
+  const minutes = Number(timeMatch[2]);
+  const seconds = timeMatch[3] ? Number(timeMatch[3]) : 0;
+  if (hours > 23 || minutes > 59 || seconds > 59) return null;
+
+  const paddedHours = String(hours).padStart(2, '0');
+  const paddedMinutes = String(minutes).padStart(2, '0');
+  const paddedSeconds = String(seconds).padStart(2, '0');
+  return `${trimmedDate}T${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+};
+
 export const useTimezone = () => {
   const [timezone, setTimezone] = useState<TimezonePreference>(() => {
-    const saved = localStorage.getItem('wec-timezone');
-    return (saved as TimezonePreference) || 'auto';
+    const saved = safeGetItem('wec-timezone');
+    return isTimezonePreference(saved) ? saved : 'auto';
   });
 
   useEffect(() => {
-    localStorage.setItem('wec-timezone', timezone);
+    safeSetItem('wec-timezone', timezone);
   }, [timezone]);
 
   const getTargetTimezone = () => {
     if (timezone === 'auto') {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone;
+      try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      } catch {
+        return 'UTC';
+      }
     }
-    return timezone;
+    return isTimezonePreference(timezone) ? timezone : 'UTC';
   };
 
   const { timeFormat } = useTimeFormat();
 
   const convertTime = (dateStr: string, timeStr: string, circuitName: string) => {
-    if (!dateStr || !timeStr || !circuitName) return timeStr;
+    if (typeof timeStr !== 'string') return '';
+    if (typeof dateStr !== 'string' || typeof circuitName !== 'string' || !circuitName) return timeStr;
+
+    const dateTimeString = buildIsoDateTime(dateStr, timeStr);
+    if (!dateTimeString) return timeStr;
+
     try {
       const sourceTimezone = CIRCUIT_TIMEZONES[circuitName] || 'UTC';
       const targetTimezone = getTargetTimezone();
+      if (!targetTimezone) return timeStr;
 
-      const [hours, minutes] = timeStr.split(':');
-      // Create a string that can be parsed as UTC, then we will pretend it's the local time
-      // The reliable way to parse a date string as being in a specific timezone in date-fns-tz:
-      // We know the date and time in the source timezone.
-
-      const dateTimeString = `${dateStr}T${hours}:${minutes}:00`;
-
-      // Get the UTC time corresponding to the time in the source timezone
-      // We parse it assuming it's in the source timezone
       const dateInSourceTZ = toDate(dateTimeString, { timeZone: sourceTimezone });
+      if (Number.isNaN(dateInSourceTZ.getTime())) return timeStr;
 
-      // Now format this absolute time into the target timezone
       const formatString = timeFormat === '12h' ? 'hh:mm a' : 'HH:mm';
-      const formattedTime = formatInTimeZone(dateInSourceTZ, targetTimezone, formatString);
-
-      return formattedTime;
+      return formatInTimeZone(dateInSourceTZ, targetTimezone, formatString);
     } catch (e) {
       console.error('Error converting time', e);
       return timeStr;
