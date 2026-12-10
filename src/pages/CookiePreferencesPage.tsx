@@ -1,6 +1,4 @@
 import SEOHead from "@/components/SEOHead";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
@@ -11,9 +9,7 @@ const CookiePreferencesPage = () => {
         title="Cookie Preferences | WEC Pitwall"
         description="Manage your cookie and consent preferences for WEC Pitwall."
       />
-      <Header />
-
-      <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl pt-24">
+      <div className="flex-1 container mx-auto px-4 py-8 max-w-4xl pt-24">
         <div className="mb-8">
           <Link to="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors mb-6 tap-highlight">
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -31,9 +27,7 @@ const CookiePreferencesPage = () => {
             <div name="termly-embed" data-id="ff5c77aa-caca-4d6e-b6af-f7ef0e92df21" data-type="iframe" />
           </div>
         </div>
-      </main>
-
-      <Footer />
+      </div>
     </div>
   );
 };
