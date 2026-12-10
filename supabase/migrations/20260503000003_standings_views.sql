@@ -2,7 +2,8 @@
 -- VIEW: Hypercar Drivers Championship
 -- Aggregates points_drivers across all races per car
 -- ============================================================
-CREATE OR REPLACE VIEW public.v_hypercar_drivers_standings AS
+CREATE OR REPLACE VIEW public.v_hypercar_drivers_standings
+WITH (security_invoker = true) AS
 SELECT
   c.car_number,
   c.team_name,
@@ -21,7 +22,8 @@ ORDER BY total_points DESC;
 -- VIEW: Hypercar Manufacturers Championship
 -- Top 2 cars per manufacturer per race only
 -- ============================================================
-CREATE OR REPLACE VIEW public.v_hypercar_manufacturers_standings AS
+CREATE OR REPLACE VIEW public.v_hypercar_manufacturers_standings
+WITH (security_invoker = true) AS
 WITH ranked_per_race AS (
   SELECT
     rr.race_id,
@@ -49,7 +51,8 @@ ORDER BY total_points DESC;
 -- ============================================================
 -- VIEW: LMGT3 Teams Championship (primary trophy)
 -- ============================================================
-CREATE OR REPLACE VIEW public.v_lmgt3_teams_standings AS
+CREATE OR REPLACE VIEW public.v_lmgt3_teams_standings
+WITH (security_invoker = true) AS
 SELECT
   c.car_number,
   c.team_name,
@@ -65,7 +68,8 @@ ORDER BY total_points DESC;
 -- ============================================================
 -- VIEW: LMGT3 Drivers Championship (secondary)
 -- ============================================================
-CREATE OR REPLACE VIEW public.v_lmgt3_drivers_standings AS
+CREATE OR REPLACE VIEW public.v_lmgt3_drivers_standings
+WITH (security_invoker = true) AS
 SELECT
   c.car_number,
   c.team_name,
