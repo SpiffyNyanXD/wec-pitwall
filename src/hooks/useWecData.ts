@@ -53,6 +53,10 @@ export function useActiveSeasonId() {
   const [seasonId, setSeasonId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
     supabase.from('seasons').select('id, year').eq('is_active', true).single()
       .then(({ data }) => {
         if (data) {
@@ -154,7 +158,7 @@ export function useRaces(seasonId: string | null) {
 
       return races.map(normalize);
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 48),
   });
@@ -300,7 +304,7 @@ export function useSeasonStats(seasonId: string | null) {
         seasonHours: calculatedHours || override.seasonHours || 0,
       };
     },
-    enabled: !!seasonId,
+    enabled: !!seasonId && !!supabase,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 48),
   });
@@ -374,6 +378,7 @@ export function useLastRace() {
   const { data = null, isLoading, error } = useQuery({
     queryKey: ['last-race'],
     queryFn: async () => {
+      if (!supabase) return null;
       // Find the most recent completed race
       const { data: raceData, error: raceError } = await supabase
         .from('races')

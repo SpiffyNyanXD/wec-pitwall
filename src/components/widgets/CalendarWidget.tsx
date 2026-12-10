@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, Clock, CheckCircle, ChevronRight } from 'lucide-react';
-import { races2025 } from '@/data/wecData';
+import type { Race } from '@/data/types';
 import { computeAllRaceStatuses } from '@/utils/raceStatus';
 import { RaceBadge } from '@/components/RaceBadge';
 import { Link } from 'react-router-dom';
@@ -16,6 +16,9 @@ const CalendarWidget = () => {
   const { seasonId, loading: seasonLoading } = useActiveSeasonId();
   const { data: dbRaces, loading: racesLoading } = useRaces(seasonId);
   const isRacesLoading = seasonLoading || racesLoading;
+  const hasDbRaces = Boolean(dbRaces && dbRaces.length > 0);
+  const [fallbackRaces, setFallbackRaces] = useState<Race[] | null>(null);
+  const [fallbackLoading, setFallbackLoading] = useState(false);
 
   const [now, setNow] = useState(Date.now());
 
@@ -26,7 +29,38 @@ const CalendarWidget = () => {
     return () => clearInterval(interval);
   }, []);
 
-  if (isRacesLoading) {
+  useEffect(() => {
+    if (isRacesLoading || hasDbRaces || fallbackRaces !== null) {
+      return;
+    }
+
+    let cancelled = false;
+    setFallbackLoading(true);
+
+    import('@/data/seasons/2025Races')
+      .then(({ races2025 }) => {
+        if (!cancelled) {
+          setFallbackRaces(races2025);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load fallback calendar races:', err);
+        if (!cancelled) {
+          setFallbackRaces([]);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setFallbackLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isRacesLoading, hasDbRaces, fallbackRaces]);
+
+  if (isRacesLoading || fallbackLoading || (!hasDbRaces && fallbackRaces === null)) {
     return (
       <motion.div
         className="glass-card p-4 md:p-5 col-span-full md:col-span-1"
@@ -64,7 +98,7 @@ const CalendarWidget = () => {
   }
 
   // Determine which season to show based on current date or status
-  const currentSeasonRaces = (dbRaces && dbRaces.length > 0) ? dbRaces : races2025;
+  const currentSeasonRaces = hasDbRaces ? dbRaces : (fallbackRaces ?? []);
   const currentYear = currentSeasonRaces[0]?.season || (currentSeasonRaces[0]?.date ? new Date(currentSeasonRaces[0].date).getFullYear() : 2026);
 
   const raceStatuses = computeAllRaceStatuses(

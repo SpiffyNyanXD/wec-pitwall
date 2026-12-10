@@ -1,22 +1,80 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Users, User, Crown, Medal, Award, Lock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { AuthModal } from '@/components/AuthModal';
-import { teams2024, drivers2024, teams2025, standings2025, standings2026, hypercars2026 } from '@/data/wecData';
+import { standings2026, hypercars2026 } from '@/data/seasons/2026Standings';
+import type { Team } from '@/data/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+
+interface StandingDriverEntry {
+  id?: string;
+  position: number;
+  drivers: string;
+  name?: string;
+  lastName?: string;
+  displayName?: string;
+  team: string;
+  class?: string;
+  teamId?: string;
+  points: number;
+  countryFlag?: string;
+}
 
 const StandingsWidget = () => {
   const [selectedSeason, setSelectedSeason] = useState<2025 | 2026>(2026);
+  const [season2025Data, setSeason2025Data] = useState<{
+    teams: Team[];
+    drivers: StandingDriverEntry[];
+  } | null>(null);
+  const [isLoading2025, setIsLoading2025] = useState(false);
   const { user } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const navigate = useNavigate();
 
-  const teams = selectedSeason === 2026 ? hypercars2026 : (selectedSeason === 2025 ? teams2025 : teams2024);
-  const drivers = selectedSeason === 2026 ? standings2026.hypercars.drivers : (selectedSeason === 2025 ? standings2025.hypercars.drivers : drivers2024);
+  useEffect(() => {
+    if (selectedSeason !== 2025 || season2025Data !== null) {
+      return;
+    }
+
+    let cancelled = false;
+    setIsLoading2025(true);
+
+    import('@/data/seasons/2025Standings')
+      .then(({ teams2025, standings2025 }) => {
+        if (!cancelled) {
+          setSeason2025Data({
+            teams: teams2025,
+            drivers: standings2025.hypercars.drivers,
+          });
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load 2025 standings data:', err);
+        if (!cancelled) {
+          setSeason2025Data({ teams: [], drivers: [] });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoading2025(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedSeason, season2025Data]);
+
+  const teams = selectedSeason === 2026 ? hypercars2026 : (season2025Data?.teams ?? []);
+  const drivers = useMemo<StandingDriverEntry[]>(
+    () => (selectedSeason === 2026 ? standings2026.hypercars.drivers : (season2025Data?.drivers ?? [])),
+    [selectedSeason, season2025Data]
+  );
 
   const getMedalIcon = (position: number) => {
     switch (position) {
@@ -53,7 +111,7 @@ const StandingsWidget = () => {
       return Object.values(driverGroups)
         .map(crew => ({
           ...crew[0],
-          displayName: crew.map(d => d.lastName || d.name.split(' ').pop()).join(' / ')
+          displayName: crew.map(d => d.lastName || d.name?.split(' ').pop() || d.drivers).join(' / ')
         }))
         .sort((a, b) => b.points - a.points);
     };
@@ -110,7 +168,7 @@ const StandingsWidget = () => {
     const handleClick = (e: React.MouseEvent) => {
       e.preventDefault();
       if (!AUTH_ENABLED || user) {
-        navigate(`/drivers/${driver.id.replace('-2025', '')}`);
+        navigate(`/drivers/${(driver.id ?? '').replace('-2025', '')}`);
       } else {
         setShowAuthModal(true);
       }
@@ -202,15 +260,27 @@ const StandingsWidget = () => {
         </TabsList>
 
         <TabsContent value="entries" className="mt-0 space-y-1">
-          {hypercarTeams.slice(0, 6).map((team, index) => (
-            <EntryRow key={team.id} team={team} index={index} />
-          ))}
+          {selectedSeason === 2025 && isLoading2025 ? (
+            [...Array(6)].map((_, index) => (
+              <Skeleton key={index} className="h-12 w-full rounded-lg" />
+            ))
+          ) : (
+            hypercarTeams.slice(0, 6).map((team, index) => (
+              <EntryRow key={team.id} team={team} index={index} />
+            ))
+          )}
         </TabsContent>
 
         <TabsContent value="drivers" className="mt-0 space-y-1">
-          {driversStandings.slice(0, 6).map((driver, index) => (
-            <DriverRow key={driver.id} driver={driver} index={index} />
-          ))}
+          {selectedSeason === 2025 && isLoading2025 ? (
+            [...Array(6)].map((_, index) => (
+              <Skeleton key={index} className="h-10 w-full rounded-lg" />
+            ))
+          ) : (
+            driversStandings.slice(0, 6).map((driver, index) => (
+              <DriverRow key={driver.id ?? `${driver.team}-${driver.position}`} driver={driver} index={index} />
+            ))
+          )}
         </TabsContent>
       </Tabs>
 
