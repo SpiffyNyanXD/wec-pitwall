@@ -6,5 +6,7 @@ Disallow: /auth
 Disallow: /settings
 Disallow: /favorites
 Disallow: /notifications
+Disallow: /reset-password
+Disallow: /data-request
 
 Sitemap: https://wec-pitwall.vercel.app/sitemap.xml

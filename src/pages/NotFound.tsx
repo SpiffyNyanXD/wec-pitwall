@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Home, Calendar, Trophy, ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
+import SEOHead from '@/components/SEOHead';
 
 const quickLinks = [
   { to: '/', label: 'Dashboard', icon: Home },
@@ -11,14 +12,11 @@ const quickLinks = [
 ];
 
 const NotFound = () => {
-  useEffect(() => {
-    document.title = "Page Not Found | WEC Pitwall";
-  }, []);
-
   const location = useLocation();
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead title="Page Not Found | WEC Pitwall" noIndex={true} />
       {/* Background effects */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
