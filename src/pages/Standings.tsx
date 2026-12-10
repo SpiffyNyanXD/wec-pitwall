@@ -3,6 +3,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, Users, User, Factory, Info, Crown, Medal, Award, Calendar } from 'lucide-react';
 import Header from '@/components/Header';
+import { StandingsRowSkeleton } from '@/components/PageSkeleton';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -40,10 +41,10 @@ const Standings = () => {
   
   // Use DB hooks for 2026
   const is2026 = selectedSeason === 2026;
-  const { data: dbHypercarDrivers } = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: dbHypercarMfg } = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: dbLmgt3Drivers } = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: dbLmgt3Teams } = useLmgt3TeamsStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: dbHypercarDrivers, loading: hcDriversLoading } = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: dbHypercarMfg, loading: hcMfgLoading } = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: dbLmgt3Drivers, loading: lmgt3DriversLoading } = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: dbLmgt3Teams, loading: lmgt3TeamsLoading } = useLmgt3TeamsStandings(is2026 ? SEASON_2026_ID : null);
 
   // Calculate completed rounds
   const completedRounds = races.filter(r => r.status === 'completed').length;
@@ -424,7 +425,13 @@ const Standings = () => {
                   {CHAMPIONSHIPS.HYPERCAR_DRIVERS} • {POINTS_INFO.DRIVERS_SHARED}
                 </span>
               </div>
-              {hasHypercarDrivers ? (
+              {is2026 && hcDriversLoading ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2" aria-busy="true">
+                  {Array.from({ length: 8 }).map((_, index) => (
+                    <StandingsRowSkeleton key={index} />
+                  ))}
+                </div>
+              ) : hasHypercarDrivers ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                   {!isHistoric
                     ? hypercarDrivers.map((driver, index) => (
@@ -455,7 +462,13 @@ const Standings = () => {
                   {CHAMPIONSHIPS.HYPERCAR_TEAMS} • {POINTS_INFO.ENTRIES_INDEPENDENT}
                 </span>
               </div>
-              {hasHypercarTeams ? (
+              {is2026 && hcDriversLoading ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2" aria-busy="true">
+                  {Array.from({ length: 8 }).map((_, index) => (
+                    <StandingsRowSkeleton key={index} />
+                  ))}
+                </div>
+              ) : hasHypercarTeams ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                   {!isHistoric
                     ? hypercarEntries.map((team, index) => (
@@ -486,7 +499,13 @@ const Standings = () => {
                   {CHAMPIONSHIPS.HYPERCAR_MANUFACTURERS} • {POINTS_INFO.MANUFACTURERS_COMBINED}
                 </span>
               </div>
-              {hasHypercarManufacturers ? (
+              {is2026 && hcMfgLoading ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2" aria-busy="true">
+                  {Array.from({ length: 8 }).map((_, index) => (
+                    <StandingsRowSkeleton key={index} />
+                  ))}
+                </div>
+              ) : hasHypercarManufacturers ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                   {!isHistoric
                     ? manufacturersStandings.map((manufacturer, index) => (
@@ -541,7 +560,13 @@ const Standings = () => {
                   {CHAMPIONSHIPS.LMGT3_DRIVERS}
                 </span>
               </div>
-              {hasLmgt3Drivers ? (
+              {is2026 && lmgt3DriversLoading ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2" aria-busy="true">
+                  {Array.from({ length: 8 }).map((_, index) => (
+                    <StandingsRowSkeleton key={index} />
+                  ))}
+                </div>
+              ) : hasLmgt3Drivers ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                   {!isHistoric
                     ? lmgt3Drivers.map((driver, index) => (
@@ -572,7 +597,13 @@ const Standings = () => {
                   {CHAMPIONSHIPS.LMGT3_TEAMS}
                 </span>
               </div>
-              {hasLmgt3Teams ? (
+              {is2026 && lmgt3TeamsLoading ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2" aria-busy="true">
+                  {Array.from({ length: 8 }).map((_, index) => (
+                    <StandingsRowSkeleton key={index} />
+                  ))}
+                </div>
+              ) : hasLmgt3Teams ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                   {!isHistoric
                     ? lmgt3Teams.map((team, index) => (
