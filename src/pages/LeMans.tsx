@@ -1,20 +1,14 @@
 import SEOHead from "@/components/SEOHead";
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, Trophy, MapPin, Flag, ChevronRight } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BackButton from '@/components/BackButton';
+import CountdownClock from '@/components/CountdownClock';
 import { races } from '@/data/wecData';
 import { useTimezone, CIRCUIT_TIMEZONES } from '@/hooks/useTimezone';
-
-interface TimeLeft {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-}
 
 const recentWinners = [
   {
@@ -55,61 +49,42 @@ const recentWinners = [
 ];
 
 const LeMans = () => {
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  const [hasUpcomingRace, setHasUpcomingRace] = useState(true);
   const { convertTime, timezone } = useTimezone();
 
-  const nextRace = races.find(r => r.id === '2026-3'); // 2026 Le Mans
+  const nextRace = useMemo(() => races.find(r => r.id === '2026-3'), []); // 2026 Le Mans
 
-  useEffect(() => {
-    if (!nextRace) {
-      setHasUpcomingRace(false);
-      return;
-    }
-
-    const calculateTimeLeft = () => {
-      const raceSession = nextRace.sessions?.find(s => s.type === 'Race');
-      const targetStr = raceSession
-        ? `${raceSession.date}T${raceSession.startTime}:00`
-        : `${nextRace.date}T16:00:00`;
-      const target = new Date(targetStr);
-
-      const now = new Date();
-      const difference = target.getTime() - now.getTime();
-
-      if (difference > 0) {
-        setHasUpcomingRace(true);
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60),
-        });
-      } else {
-        setHasUpcomingRace(false);
-      }
-    };
-
-    calculateTimeLeft();
-    const timer = setInterval(calculateTimeLeft, 1000);
-    return () => clearInterval(timer);
+  const targetTimeMs = useMemo(() => {
+    if (!nextRace) return null;
+    const raceSession = nextRace.sessions?.find(s => s.type === 'Race');
+    const targetStr = raceSession
+      ? `${raceSession.date}T${raceSession.startTime}:00`
+      : `${nextRace.date}T16:00:00`;
+    return new Date(targetStr).getTime();
   }, [nextRace]);
 
-  const TimeBlock = ({ value, label }: { value: number; label: string }) => (
-    <motion.div
-      className="flex flex-col items-center"
-      whileHover={{ scale: 1.05 }}
-    >
-      <div className="glass-card px-4 py-3 md:px-6 md:py-4 min-w-[70px] md:min-w-[90px] text-center border-wec-gold/30">
-        <span className="text-2xl md:text-4xl font-bold text-foreground">
-          {value.toString().padStart(2, '0')}
-        </span>
-      </div>
-      <span className="text-xs md:text-sm text-muted-foreground mt-2 uppercase tracking-wider">
-        {label}
-      </span>
-    </motion.div>
-  );
+  const formattedRaceDate = useMemo(() => {
+    if (!nextRace) return '';
+    const [y, m, d] = nextRace.date.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }, [nextRace]);
+
+  const formattedSessions = useMemo(() => {
+    if (!nextRace?.sessions || nextRace.sessions.length === 0) return [];
+    return nextRace.sessions.map((session) => ({
+      type: session.type,
+      formattedDate: new Date(session.date).toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+      }),
+      timeRange: `${convertTime(session.date, session.startTime, nextRace.circuit)} - ${convertTime(session.date, session.endTime, nextRace.circuit)}`,
+      localRange: `${session.startTime}-${session.endTime} local`,
+    }));
+  }, [nextRace, convertTime]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -325,14 +300,7 @@ const LeMans = () => {
                         </span>
                         <span className="flex items-center gap-1.5">
                           <Calendar className="w-4 h-4" />
-                          {(() => {
-                            const [y, m, d] = nextRace.date.split('-').map(Number);
-                            return new Date(y, m - 1, d).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric'
-                            });
-                          })()}
+                          {formattedRaceDate}
                         </span>
                         <span className="flex items-center gap-1.5">
                           <Clock className="w-4 h-4" />
@@ -341,35 +309,32 @@ const LeMans = () => {
                       </div>
                     </div>
 
-                    {hasUpcomingRace ? (
-                      <div className="flex gap-3 md:gap-4">
-                        <TimeBlock value={timeLeft.days} label="Days" />
-                        <TimeBlock value={timeLeft.hours} label="Hours" />
-                        <TimeBlock value={timeLeft.minutes} label="Mins" />
-                        <TimeBlock value={timeLeft.seconds} label="Secs" />
-                      </div>
-                    ) : (
-                      <div className="text-xl font-bold text-wec-gold">Race Started</div>
+                    {targetTimeMs !== null && (
+                      <CountdownClock
+                        targetTimeMs={targetTimeMs}
+                        variant="gold"
+                        expiredFallback={<div className="text-xl font-bold text-wec-gold">Race Started</div>}
+                      />
                     )}
                   </div>
                 </div>
 
-                {nextRace.sessions && nextRace.sessions.length > 0 && (
+                {formattedSessions.length > 0 && (
                   <div className="relative z-10 mt-6 pt-4 border-t border-wec-gold/20">
                     <h3 className="text-sm font-medium text-foreground mb-3">Session Schedule</h3>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-                      {nextRace.sessions.map((session, index) => (
+                      {formattedSessions.map((session, index) => (
                         <div key={index} className="bg-muted/30 rounded p-2 text-xs border border-wec-gold/10">
                           <div className="font-medium text-wec-gold mb-1">{session.type}</div>
                           <div className="text-muted-foreground">
-                            {new Date(session.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                            {session.formattedDate}
                           </div>
                           <div className="text-muted-foreground font-mono">
-                            {convertTime(session.date, session.startTime, nextRace.circuit)} - {convertTime(session.date, session.endTime, nextRace.circuit)}
+                            {session.timeRange}
                           </div>
                           {timezone !== 'auto' && CIRCUIT_TIMEZONES[nextRace.circuit] && (
                             <div className="text-[9px] text-muted-foreground/50 font-mono mt-0.5">
-                              {session.startTime}-{session.endTime} local
+                              {session.localRange}
                             </div>
                           )}
                         </div>
