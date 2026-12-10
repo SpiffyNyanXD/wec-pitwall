@@ -51,6 +51,9 @@ export function useCookieConsent() {
           const record: ConsentRecord = JSON.parse(stored);
           if (record.version === CONSENT_VERSION) {
             setConsent(record.status);
+            if (record.status === 'accepted') {
+              void posthog.opt_in_capturing();
+            }
             return;
           }
         }
