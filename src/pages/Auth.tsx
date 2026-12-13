@@ -134,10 +134,12 @@ const AuthForm = () => {
         toast.error(error.message);
       }
     } else {
-      await supabase
-        .from('profiles')
-        .update({ username, display_name: displayName || null })
-        .eq('user_id', session?.user?.id || '');
+      if (supabase) {
+        await supabase
+          .from('profiles')
+          .update({ username, display_name: displayName || null })
+          .eq('user_id', session?.user?.id || '');
+      }
       toast.success('Account created! Please check your email to verify.');
       const from = (location.state as { from?: string })?.from || '/';
       navigate(from, { replace: true });
@@ -147,6 +149,10 @@ const AuthForm = () => {
   const handleForgotPassword = async () => {
     if (!email.trim()) {
       toast.error('Please enter your email address first.');
+      return;
+    }
+    if (!supabase) {
+      toast.error('Supabase is not configured');
       return;
     }
     setIsSubmitting(true);

@@ -126,6 +126,10 @@ const SettingsPage = () => {
     setUsernameStatus('checking');
     if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
+      if (!supabase) {
+        setUsernameStatus('idle');
+        return;
+      }
       const { data } = await supabase.rpc('is_username_available', { uname: cleaned });
       setUsernameStatus(data ? 'available' : 'taken');
     }, 500);
