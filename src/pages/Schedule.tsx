@@ -1,7 +1,7 @@
 import SEOHead from "@/components/SEOHead";
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, Clock, Trophy, ChevronRight } from 'lucide-react';
+import { Calendar, MapPin, Clock, Trophy, ChevronRight, Flag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import { computeAllRaceStatuses } from '@/utils/raceStatus';
@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { AuthGate } from "@/components/AuthGate";
 import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
 import { RaceCardSkeleton } from '@/components/PageSkeleton';
+import { getRaceHref } from '@/lib/entityLinks';
 
 /**
  * Displays season schedules with computed race statuses, combining the active
@@ -61,13 +62,22 @@ const Schedule = () => {
    */
   const RaceCard = ({ race, index }: { race: Record<string, unknown>; index: number }) => {
     const isCancelled = race.status === "cancelled" || raceStatuses.get(race.id as string) === "cancelled";
-    return (
-    <Link to={`/race/${race.id}`}>
+    const raceHref = getRaceHref({
+      id: typeof race.id === 'string' ? race.id : null,
+      name: typeof race.name === 'string' ? race.name : null,
+      circuit: typeof race.circuit === 'string' ? race.circuit : null,
+      date: typeof race.date === 'string' ? race.date : null,
+      scheduled_date: typeof race.scheduled_date === 'string' ? race.scheduled_date : null,
+      season: typeof race.season === 'number' ? race.season : null,
+      round: typeof race.round === 'number' ? race.round : null,
+      round_number: typeof race.round_number === 'number' ? race.round_number : null,
+    });
+    const cardContent = (
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: index * 0.05 }}
-        className={`glass-card p-4 md:p-5 hover:border-primary/50 transition-all duration-300 group cursor-pointer tap-highlight ${isCancelled ? "opacity-60 grayscale-[30%]" : ""}`}
+        className={`glass-card p-4 md:p-5 transition-all duration-300 ${raceHref ? 'hover:border-primary/50 group cursor-pointer tap-highlight' : ''} ${isCancelled ? "opacity-60 grayscale-[30%]" : ""}`}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
           {/* Round & Flag */}
@@ -134,11 +144,13 @@ const Schedule = () => {
           )}
 
           {/* Chevron indicator */}
-          <ChevronRight className="hidden md:block w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+          {raceHref && (
+            <ChevronRight className="hidden md:block w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+          )}
         </div>
       </motion.div>
-    </Link>
     );
+    return raceHref ? <Link to={raceHref}>{cardContent}</Link> : cardContent;
   };
 
   return (
@@ -189,12 +201,22 @@ const Schedule = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-6 md:mb-8"
+          className="mb-6 md:mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"
         >
-          <h1 className="text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold mb-1 md:mb-2">
-            <span className="text-gradient">Race Calendar</span>
-          </h1>
-          <p className="text-sm md:text-base text-muted-foreground">FIA World Endurance Championship</p>
+          <div>
+            <h1 className="text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold mb-1 md:mb-2">
+              <span className="text-gradient">Race Calendar</span>
+            </h1>
+            <p className="text-sm md:text-base text-muted-foreground">FIA World Endurance Championship</p>
+          </div>
+          <Link
+            to="/le-mans"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-card/60 hover:border-primary/50 hover:text-primary text-sm font-medium text-foreground transition-colors min-h-[44px] md:min-h-0 self-start sm:self-auto tap-highlight"
+          >
+            <Flag className="w-4 h-4 text-primary shrink-0" />
+            <span>24 Hours of Le Mans Hub</span>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          </Link>
         </motion.div>
 
         <Tabs defaultValue="2026" className="w-full">

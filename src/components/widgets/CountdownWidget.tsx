@@ -6,6 +6,7 @@ import { races } from '@/data/wecData';
 import { useTimezone } from '@/hooks/useTimezone';
 import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
 import { useMemo } from 'react';
+import { getRaceHref } from '@/lib/entityLinks';
 
 interface TimeLeft {
   days: number;
@@ -100,6 +101,7 @@ const CountdownWidget = () => {
   // If no upcoming races, show season complete message
   if (!nextRace || !hasUpcomingRace) {
     const lastCompletedRace = [...races].reverse().find(r => r.status === 'completed');
+    const lastCompletedRaceHref = lastCompletedRace ? getRaceHref(lastCompletedRace) : null;
     
     return (
       <motion.div 
@@ -123,9 +125,9 @@ const CountdownWidget = () => {
             No upcoming race is currently scheduled.
           </p>
           
-          {lastCompletedRace && (
+          {lastCompletedRace && lastCompletedRaceHref && (
             <Link 
-              to={`/race/${lastCompletedRace.id}`}
+              to={lastCompletedRaceHref}
               className="inline-flex items-center gap-4 text-sm text-muted-foreground hover:text-foreground transition-colors group"
             >
               <span className="flex items-center gap-1.5">
@@ -145,83 +147,86 @@ const CountdownWidget = () => {
     );
   }
 
-  return (
-    <Link to={`/race/${nextRace.id}`}>
-      <motion.div 
-        className="glass-card p-6 md:p-8 relative overflow-hidden group cursor-pointer hover:border-primary/50 transition-colors"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        {/* Background glow effect */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 pointer-events-none" />
-        
-        <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-2">
-            <Flag className="w-4 h-4 text-primary" />
-            <span className="text-xs uppercase tracking-widest text-muted-foreground">Next Race</span>
+  const nextRaceHref = getRaceHref(nextRace);
+  const countdownCard = (
+    <motion.div 
+      className={`glass-card p-6 md:p-8 relative overflow-hidden transition-colors ${nextRaceHref ? 'group cursor-pointer hover:border-primary/50' : ''}`}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+    >
+      {/* Background glow effect */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 pointer-events-none" />
+      
+      <div className="relative z-10">
+        <div className="flex items-center gap-2 mb-2">
+          <Flag className="w-4 h-4 text-primary" />
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">Next Race</span>
+          {nextRaceHref && (
             <ChevronRight className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
+          )}
+        </div>
+        
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div>
+            <h2 className={`text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold text-foreground mb-2 transition-colors ${nextRaceHref ? 'group-hover:text-primary' : ''}`}>
+              {nextRace.name}
+            </h2>
+            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <span className="text-lg">{nextRace.flag}</span>
+                {nextRace.circuit}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Calendar className="w-4 h-4" />
+                {(() => {
+                  const [y, m, d] = nextRace.date.split('-').map(Number);
+                  return new Date(y, m - 1, d).toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    year: 'numeric'
+                  });
+                })()}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-4 h-4" />
+                {nextRace.duration}
+              </span>
+            </div>
           </div>
           
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <div>
-              <h2 className="text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
-                {nextRace.name}
-              </h2>
-              <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1.5">
-                  <span className="text-lg">{nextRace.flag}</span>
-                  {nextRace.circuit}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4" />
-                  {(() => {
-                    const [y, m, d] = nextRace.date.split('-').map(Number);
-                    return new Date(y, m - 1, d).toLocaleDateString('en-US', { 
-                      month: 'short', 
-                      day: 'numeric',
-                      year: 'numeric'
-                    });
-                  })()}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4" />
-                  {nextRace.duration}
-                </span>
-              </div>
-            </div>
-            
-            <div className="flex gap-2 justify-between md:gap-4">
-              <TimeBlock value={timeLeft.days} label="Days" />
-              <TimeBlock value={timeLeft.hours} label="Hours" />
-              <TimeBlock value={timeLeft.minutes} label="Mins" />
-              <TimeBlock value={timeLeft.seconds} label="Secs" />
-            </div>
+          <div className="flex gap-2 justify-between md:gap-4">
+            <TimeBlock value={timeLeft.days} label="Days" />
+            <TimeBlock value={timeLeft.hours} label="Hours" />
+            <TimeBlock value={timeLeft.minutes} label="Mins" />
+            <TimeBlock value={timeLeft.seconds} label="Secs" />
           </div>
         </div>
+      </div>
 
-        {/* Feature 2: Session breakdown */}
-        {nextRace.sessions && nextRace.sessions.length > 0 && (
-          <div className="relative z-10 mt-6 pt-4 border-t border-border/50">
-            <h3 className="text-sm font-medium text-foreground mb-3">Session Schedule</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-              {nextRace.sessions.map((session, index) => (
-                <div key={index} className="bg-muted/30 rounded p-2 text-xs border border-border/30">
-                  <div className="font-medium text-primary mb-1">{session.type}</div>
-                  <div className="text-muted-foreground">
-                    {new Date(session.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-                  </div>
-                  <div className="text-muted-foreground font-mono">
-                    {convertTime(session.date, session.startTime, nextRace.circuit)} - {convertTime(session.date, session.endTime, nextRace.circuit)}
-                  </div>
+      {/* Feature 2: Session breakdown */}
+      {nextRace.sessions && nextRace.sessions.length > 0 && (
+        <div className="relative z-10 mt-6 pt-4 border-t border-border/50">
+          <h3 className="text-sm font-medium text-foreground mb-3">Session Schedule</h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+            {nextRace.sessions.map((session, index) => (
+              <div key={index} className="bg-muted/30 rounded p-2 text-xs border border-border/30">
+                <div className="font-medium text-primary mb-1">{session.type}</div>
+                <div className="text-muted-foreground">
+                  {new Date(session.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                 </div>
-              ))}
-            </div>
+                <div className="text-muted-foreground font-mono">
+                  {convertTime(session.date, session.startTime, nextRace.circuit)} - {convertTime(session.date, session.endTime, nextRace.circuit)}
+                </div>
+              </div>
+            ))}
           </div>
-        )}
-      </motion.div>
-    </Link>
+        </div>
+      )}
+    </motion.div>
   );
+
+  return nextRaceHref ? <Link to={nextRaceHref}>{countdownCard}</Link> : countdownCard;
 };
 
 export default CountdownWidget;

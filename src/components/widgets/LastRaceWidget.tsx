@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Trophy, Calendar, ChevronRight } from 'lucide-react';
 import { useLastRace } from '@/hooks/useWecData';
+import { getRaceHref } from '@/lib/entityLinks';
 
 const LastRaceWidget = () => {
   const { data: lastRace, loading, error } = useLastRace();
@@ -23,6 +24,8 @@ const LastRaceWidget = () => {
 
   if (!lastRace) return null;
 
+  const raceHref = getRaceHref(lastRace);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -35,9 +38,11 @@ const LastRaceWidget = () => {
           <HistoryIcon className="w-5 h-5 text-wec-gold" />
           Last Race Result
         </h3>
-        <Link to={`/race/${lastRace.id}`} className="text-xs text-muted-foreground flex items-center hover:text-primary transition-colors">
-          View details <ChevronRight className="w-3 h-3 ml-1" />
-        </Link>
+        {raceHref && (
+          <Link to={raceHref} className="text-xs text-muted-foreground flex items-center hover:text-primary transition-colors">
+            View details <ChevronRight className="w-3 h-3 ml-1" />
+          </Link>
+        )}
       </div>
 
       <div className="flex-1 flex flex-col justify-center">

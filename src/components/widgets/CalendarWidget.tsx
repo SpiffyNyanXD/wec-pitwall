@@ -7,6 +7,7 @@ import { RaceBadge } from '@/components/RaceBadge';
 import { Link } from 'react-router-dom';
 import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getRaceHref } from '@/lib/entityLinks';
 
 /**
  * Displays the active season calendar with computed race badges, falling back
@@ -92,13 +93,14 @@ const CalendarWidget = () => {
       </div>
       
       <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin">
-        {currentSeasonRaces.slice(0, 5).map((race, index) => (
-          <Link key={race.id} to={`/race/${race.id}`}>
+        {currentSeasonRaces.slice(0, 5).map((race, index) => {
+          const raceHref = getRaceHref(race);
+          const card = (
             <motion.div
-              className={`p-3 rounded-lg border transition-all cursor-pointer tap-highlight ${
+              className={`p-3 rounded-lg border transition-all ${raceHref ? 'cursor-pointer tap-highlight' : ''} ${
                 race.status === 'completed' 
                   ? 'bg-muted/20 border-muted/30 opacity-60' 
-                  : 'bg-muted/30 border-glass-border hover:border-primary/30'
+                  : `bg-muted/30 border-glass-border ${raceHref ? 'hover:border-primary/30' : ''}`
               }`}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -117,7 +119,7 @@ const CalendarWidget = () => {
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   {raceStatuses.has(race.id) && <RaceBadge status={raceStatuses.get(race.id)!} />}
-                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  {raceHref && <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                 </div>
               </div>
               
@@ -138,8 +140,15 @@ const CalendarWidget = () => {
                 )}
               </div>
             </motion.div>
-          </Link>
-        ))}
+          );
+          return raceHref ? (
+            <Link key={race.id} to={raceHref}>
+              {card}
+            </Link>
+          ) : (
+            <div key={race.id}>{card}</div>
+          );
+        })}
       </div>
     </motion.div>
   );

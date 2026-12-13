@@ -24,7 +24,7 @@ const CookiePreferencesPage = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#000000]">
+    <div className="min-h-screen flex flex-col bg-background">
       <SEOHead
         title="Cookie Preferences | WEC Pitwall"
         description="Manage your cookie and consent preferences for WEC Pitwall."

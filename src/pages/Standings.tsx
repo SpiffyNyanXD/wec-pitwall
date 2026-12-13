@@ -13,6 +13,7 @@ import { AuthGate } from '@/components/AuthGate';
 import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { SeasonYear } from '@/contexts/SeasonContext';
+import { getDriverHref, getTeamHref } from '@/lib/entityLinks';
 
 type SeasonStatus = 'completed' | 'in-progress' | 'upcoming';
 
@@ -138,25 +139,31 @@ const Standings = () => {
     });
 
     // Create unique entries with crew names
-    const uniqueDriverEntries = Object.values(driverGroups).map(crew => ({
-      ...crew[0],
-      crewNames: crew.map(d => d.name),
-      displayName: crew.map(d => d.lastName || d.name.split(' ').pop()).join(' / ')
-    }));
+    const uniqueDriverEntries = Object.values(driverGroups).map(crew => {
+      const displayName = crew.map(d => d.lastName || d.name.split(' ').pop()).join(' / ');
+      return {
+        ...crew[0],
+        crewNames: crew.map(d => d.name),
+        displayName,
+        profileHref: getDriverHref({
+          id: crew[0].id,
+          name: crew[0].name,
+          displayName,
+          teamId: crew[0].teamId,
+          teamName: crew[0].team,
+          carNumber: crew[0].carNumber,
+          class: crew[0].class,
+        }),
+      };
+    });
 
     return uniqueDriverEntries.sort((a, b) => b.points - a.points);
   }, [drivers]);
 
-  const DriverRow = ({ driver, position }: { driver: ReturnType<typeof getDriversStandings>[0]; position: number }) => (
-    <motion.div
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: position * 0.03 }}
-    >
-      <Link
-        to={`/drivers/${driver.id}`}
-        className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
-      >
+  const DriverRow = ({ driver, position }: { driver: { id: string; displayName: string; team: string; carNumber: string; points: number; countryFlag: string; profileHref?: string | null }; position: number }) => {
+    const driverHref = driver.profileHref ?? null;
+    const rowContent = (
+      <>
         <div className="flex items-center gap-2 w-12">
           {getMedalIcon(position) || (
             <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
@@ -170,7 +177,7 @@ const Standings = () => {
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-foreground text-sm truncate group-hover:text-primary transition-colors">
+          <p className={`font-medium text-foreground text-sm truncate ${driverHref ? 'group-hover:text-primary transition-colors' : ''}`}>
             {driver.displayName}
           </p>
           <p className="text-xs text-muted-foreground truncate">{driver.team} {driver.carNumber}</p>
@@ -180,20 +187,43 @@ const Standings = () => {
           <span className="font-racing text-lg 3xl:text-2xl font-bold text-foreground">{driver.points}</span>
           <span className="text-xs text-muted-foreground ml-1">pts</span>
         </div>
-      </Link>
-    </motion.div>
-  );
+      </>
+    );
 
-  const EntryRow = ({ team, position }: { team: typeof teams[0]; position: number }) => (
-    <motion.div
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: position * 0.03 }}
-    >
-      <Link
-        to={`/teams/${team.id}`}
-        className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
+    return (
+      <motion.div
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: position * 0.03 }}
       >
+        {driverHref ? (
+          <Link
+            to={driverHref}
+            className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
+          >
+            {rowContent}
+          </Link>
+        ) : (
+          <div className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 border border-border/50">
+            {rowContent}
+          </div>
+        )}
+      </motion.div>
+    );
+  };
+
+  const EntryRow = ({ team, position }: { team: { id: string; name: string; carNumber: string; manufacturer: string; chassis?: string; points: number; color: string; class: string; profileHref?: string | null }; position: number }) => {
+    const teamHref = team.profileHref !== undefined
+      ? team.profileHref
+      : getTeamHref({
+          id: team.id,
+          carNumber: team.carNumber,
+          teamName: team.name,
+          manufacturer: team.manufacturer,
+          class: team.class,
+        });
+    const rowContent = (
+      <>
         <div className="flex items-center gap-2 w-12">
           {getMedalIcon(position) || (
             <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
@@ -227,7 +257,7 @@ const Standings = () => {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="font-racing text-sm font-bold text-primary">{team.carNumber}</span>
-            <p className="font-medium text-foreground text-sm truncate group-hover:text-primary transition-colors">
+            <p className={`font-medium text-foreground text-sm truncate ${teamHref ? 'group-hover:text-primary transition-colors' : ''}`}>
               {team.name}
             </p>
           </div>
@@ -238,9 +268,30 @@ const Standings = () => {
           <span className="font-racing text-lg 3xl:text-2xl font-bold text-foreground">{team.points}</span>
           <span className="text-xs text-muted-foreground ml-1">pts</span>
         </div>
-      </Link>
-    </motion.div>
-  );
+      </>
+    );
+
+    return (
+      <motion.div
+        initial={{ opacity: 0, x: -10 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: position * 0.03 }}
+      >
+        {teamHref ? (
+          <Link
+            to={teamHref}
+            className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
+          >
+            {rowContent}
+          </Link>
+        ) : (
+          <div className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 border border-border/50">
+            {rowContent}
+          </div>
+        )}
+      </motion.div>
+    );
+  };
 
   const ManufacturerRow = ({ manufacturer, position }: { manufacturer: ReturnType<typeof getManufacturersStandings>[0]; position: number }) => (
     <motion.div
@@ -281,17 +332,26 @@ const Standings = () => {
 
   const hypercarDrivers = useMemo(() => {
     if (is2026) {
-      return (dbHypercarDrivers || []).map(d => ({
-        id: d.car_number,
-        name: d.team_name,
-        displayName: d.team_name,
-        points: d.total_points,
-        position: d.position,
-        teamId: d.car_number,
-        team: d.team_name,
-        carNumber: d.car_number,
-        countryFlag: '🏁'
-      }));
+      return (dbHypercarDrivers || []).map(d => {
+        const carNumber = String(d.car_number ?? '');
+        const teamName = String(d.team_name ?? '');
+        return {
+          id: carNumber,
+          name: teamName,
+          displayName: teamName,
+          points: Number(d.total_points ?? 0),
+          position: Number(d.position ?? 0),
+          teamId: carNumber,
+          team: teamName,
+          carNumber,
+          countryFlag: '🏁',
+          profileHref: getDriverHref({
+            carNumber,
+            teamName,
+            class: 'HYPERCAR',
+          }),
+        };
+      });
     }
     return getDriversStandings('HYPERCAR');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -317,16 +377,27 @@ const Standings = () => {
   const hypercarEntries = useMemo(() => {
     if (is2026) {
       return (dbHypercarDrivers || [])
-        .map(d => ({
-          id: d.car_number,
-          name: d.team_name,
-          carNumber: d.car_number,
-          manufacturer: d.manufacturer,
-          points: d.total_points,
-          position: d.position,
-          color: '#E8002D',
-          class: 'HYPERCAR' as const,
-        }))
+        .map(d => {
+          const carNumber = String(d.car_number ?? '');
+          const teamName = String(d.team_name ?? '');
+          const manufacturer = String(d.manufacturer ?? '');
+          return {
+            id: carNumber,
+            name: teamName,
+            carNumber,
+            manufacturer,
+            points: Number(d.total_points ?? 0),
+            position: Number(d.position ?? 0),
+            color: '#E8002D',
+            class: 'HYPERCAR' as const,
+            profileHref: getTeamHref({
+              carNumber,
+              teamName,
+              manufacturer,
+              class: 'HYPERCAR',
+            }),
+          };
+        })
         .sort((a, b) => b.points - a.points);
     }
     return getHypercarEntries();
@@ -334,17 +405,26 @@ const Standings = () => {
 
   const lmgt3Drivers = useMemo(() => {
     if (is2026) {
-      return (dbLmgt3Drivers || []).map(d => ({
-        id: d.car_number,
-        name: d.team_name,
-        displayName: d.team_name,
-        points: d.total_points,
-        position: d.position,
-        teamId: d.car_number,
-        team: d.team_name,
-        carNumber: d.car_number,
-        countryFlag: '🏁'
-      }));
+      return (dbLmgt3Drivers || []).map(d => {
+        const carNumber = String(d.car_number ?? '');
+        const teamName = String(d.team_name ?? '');
+        return {
+          id: carNumber,
+          name: teamName,
+          displayName: teamName,
+          points: Number(d.total_points ?? 0),
+          position: Number(d.position ?? 0),
+          teamId: carNumber,
+          team: teamName,
+          carNumber,
+          countryFlag: '🏁',
+          profileHref: getDriverHref({
+            carNumber,
+            teamName,
+            class: 'LMGT3',
+          }),
+        };
+      });
     }
     return getDriversStandings('LMGT3');
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -352,16 +432,25 @@ const Standings = () => {
 
   const lmgt3Teams = useMemo(() => {
     if (is2026) {
-      return (dbLmgt3Teams || []).map(t => ({
-        id: t.car_number,
-        name: t.team_name,
-        carNumber: t.car_number,
-        manufacturer: '',
-        points: t.total_points,
-        position: t.position,
-        color: '#E8002D',
-        class: 'LMGT3' as const
-      }));
+      return (dbLmgt3Teams || []).map(t => {
+        const carNumber = String(t.car_number ?? '');
+        const teamName = String(t.team_name ?? '');
+        return {
+          id: carNumber,
+          name: teamName,
+          carNumber,
+          manufacturer: '',
+          points: Number(t.total_points ?? 0),
+          position: Number(t.position ?? 0),
+          color: '#E8002D',
+          class: 'LMGT3' as const,
+          profileHref: getTeamHref({
+            carNumber,
+            teamName,
+            class: 'LMGT3',
+          }),
+        };
+      });
     }
     return teams.filter(t => t.class === 'LMGT3').sort((a, b) => b.points - a.points);
   }, [teams, is2026, dbLmgt3Teams]);
