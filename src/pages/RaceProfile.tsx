@@ -80,7 +80,7 @@ const RaceProfile = () => {
       (a, b) => (a.finish_position ?? 999) - (b.finish_position ?? 999)
     );
     const fastestRow = ordered.find(r => r.fastest_lap_car_id === r.car_id);
-    const poleRow = ordered.find(r => !!r.pole_time);
+    const poleRow = ordered.find(r => !!r.pole_time && r.category === 'Hypercar') ?? ordered.find(r => !!r.pole_time);
     const colorFor = (teamName: string) => {
       const staticTeam = [...teams2026Static].find(t => t.name === teamName);
       return staticTeam?.color ?? '#9ca3af';
