@@ -1,9 +1,9 @@
-@import '@fontsource/orbitron/400.css';
-@import '@fontsource/orbitron/700.css';
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
 
 @tailwind base;
 @tailwind components;
@@ -69,8 +69,9 @@
     --shadow-glow: 0 0 40px hsl(var(--wec-blue) / 0.2);
     --shadow-card: 0 8px 32px hsl(222 47% 4% / 0.5);
 
-    --font-racing: 'Orbitron', sans-serif;
-    --font-body: 'Inter', sans-serif;
+    --font-racing: 'IBM Plex Sans', sans-serif;
+    --font-body: 'IBM Plex Sans', sans-serif;
+    --font-numeric: 'IBM Plex Mono', ui-monospace, monospace;
 
     --sidebar-background: 222 47% 8%;
     --sidebar-foreground: 210 40% 98%;
@@ -165,6 +166,19 @@
     text-wrap: balance;
     font-family: var(--font-racing);
   }
+
+  /* Numerals never jitter. Any table cell, numeric element or explicit .tabular-nums
+     gets tabular figures even if a proportional face is applied to it later, so a new
+     table cannot regress the column alignment. */
+  table,
+  td,
+  th,
+  tfoot,
+  output,
+  [data-numeric],
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @layer components {
@@ -194,8 +208,21 @@
 }
 
 @layer utilities {
-  .font-racing {
+  /* Display face: headings and titles, via the h1-h6 base rule above. */
+  .font-display {
     font-family: var(--font-racing);
+  }
+
+  /* Figures. Every number in the app already carries .font-racing, so that class is the
+     numeric role: IBM Plex Mono with tabular figures, so every digit shares one advance
+     width and a points column holds its alignment whatever the value. The doubled
+     selector keeps this ahead of the generated Tailwind utility of the same name. */
+  .font-racing,
+  .font-racing.font-racing,
+  .font-numeric {
+    font-family: var(--font-numeric);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
   }
 
   .font-body {
