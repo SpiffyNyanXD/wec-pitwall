@@ -481,7 +481,7 @@ const RaceProfile = () => {
                 {raceResult?.polePosition ? (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Pole Position</span>
-                    <span className="font-medium">{raceResult.polePosition} — {raceResult.poleTime}</span>
+                    <span className="font-medium">{raceResult.poleTime ? `${raceResult.polePosition} — ${raceResult.poleTime}` : raceResult.polePosition}</span>
                   </div>
                 ) : race.polePosition && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
@@ -492,7 +492,7 @@ const RaceProfile = () => {
                 {raceResult?.fastestLap ? (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Fastest Lap</span>
-                    <span className="font-medium text-wec-gold">{raceResult.fastestLapTime}</span>
+                    <span className="font-medium text-wec-gold">{raceResult.fastestLapTime || raceResult.fastestLap}</span>
                   </div>
                 ) : race.fastestLap && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
