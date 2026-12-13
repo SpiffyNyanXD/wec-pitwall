@@ -250,9 +250,14 @@ Every PR must:
 - JSON-LD: `JsonLd` component always escapes `<` characters
 - Sitemap: only include confirmed routes from React Router config
 - Canonical URL: every page must have one via `SEOHead`
-- Canonical and prerender: `index.html` keeps a static canonical as the floor for crawlers that do not run JS. The prerender step must strip it before injecting the per-route tag, or the prerender waits on the first canonical tag and the build hangs.
 
 ---
+
+## Canonical / Prerender Rule
+
+- `index.html` ships a static `<link rel="canonical">` as the floor for crawlers that do not run JavaScript
+- Any prerender or SSR step must remove that static canonical before it injects the route-specific one. Left in place, the prerender waits on the first canonical tag and the build hangs
+- `SEOHead` omits the canonical whenever `noIndex` is true
 
 ## Security Rules
 
