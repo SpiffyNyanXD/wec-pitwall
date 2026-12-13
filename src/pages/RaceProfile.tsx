@@ -1,14 +1,16 @@
 import { useParams } from 'react-router-dom';
 import NotFound from './NotFound';
 import { motion } from 'framer-motion';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { toDate } from 'date-fns-tz';
 import { MapPin, Calendar, Clock, Trophy, Flag, Route, Timer, History } from 'lucide-react';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { RaceBadge } from '@/components/RaceBadge';
+import { computeAllRaceStatuses } from '@/utils/raceStatus';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { races2024, races2025, races2026, raceResults } from '@/data/wecData';
-import { useTimezone } from '@/hooks/useTimezone';
+import { CIRCUIT_TIMEZONES, useTimezone } from '@/hooks/useTimezone';
 import { parseMarginToSeconds } from '@/lib/raceUtils';
 
 interface CircuitFacts {
@@ -672,12 +674,27 @@ const RaceScheduleSection = ({
   </motion.div>
 );
 
+const allRaces = [...races2026, ...races2025, ...races2024];
+const racesForStatus = allRaces.map(race => {
+  const session = race.sessions?.find(session => session.type === 'Race');
+  const start = session && toDate(`${session.date}T${session.startTime}`, {
+    timeZone: CIRCUIT_TIMEZONES[race.circuit] ?? 'UTC',
+  });
+  // The status helper combines the date and time as UTC.
+  const startUtc = start && Number.isFinite(start.getTime()) ? start.toISOString() : undefined;
+
+  return {
+    id: race.id,
+    scheduled_date: startUtc?.slice(0, 10) ?? race.date,
+    start_time_utc: startUtc?.slice(11, 19),
+    duration_hours: race.duration_hours || 6,
+    status: race.status || 'scheduled',
+  };
+});
+
 const RaceProfile = () => {
   const { id } = useParams();
   const { convertTime } = useTimezone();
-
-  // Find race across all seasons
-  const allRaces = [...races2026, ...races2025, ...races2024];
   const race = allRaces.find(r => r.id === id);
   const raceResult = raceResults.find(r => r.raceId === id);
 
@@ -687,10 +704,23 @@ const RaceProfile = () => {
     }
   }, [race]);
 
+  const [raceStatuses, setRaceStatuses] = useState(() => computeAllRaceStatuses(racesForStatus));
+
+  useEffect(() => {
+    if (!race) return;
+
+    const timer = window.setInterval(() => {
+      setRaceStatuses(computeAllRaceStatuses(racesForStatus));
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [race]);
+
   if (!race) {
     return <NotFound />;
   }
 
+  const raceStatus = raceStatuses.get(race.id);
   const circuitKey = getCircuitKey(race.id);
   const circuit = circuitKey ? CIRCUIT_DETAILS[circuitKey] : null;
   const utcOffset = getUtcOffset(circuitKey);
