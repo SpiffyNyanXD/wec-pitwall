@@ -824,7 +824,7 @@ export const races2025: Race[] = [
   { 
     id: '2025-1', name: 'Qatar 1812 km', circuit: 'Lusail International Circuit', country: 'Qatar',
     date: '2025-02-28', duration: '10 Hours', duration_hours: 10, status: 'completed', flag: '🇶🇦', season: 2025, round: 1,
-    winner: 'Ferrari #51', winningTeam: 'Ferrari AF Corse', trackLength: '5.419 km', laps: 336,
+    winner: 'Ferrari #50', winningTeam: 'Ferrari AF Corse', trackLength: '5.419 km', laps: 336,
     sessions: [
       { type: 'FP1', date: '2025-02-26', startTime: '11:00', endTime: '12:30', duration: '1h 30m' },
       { type: 'FP2', date: '2025-02-26', startTime: '16:00', endTime: '17:30', duration: '1h 30m' },
@@ -846,9 +846,9 @@ export const races2025: Race[] = [
     ]
   },
   { 
-    id: '2025-3', name: '6 Hours of Spa', circuit: 'Circuit de Spa-Francorchamps', country: 'Belgium', 
+    id: '2025-3', name: '6 Hours of Spa-Francorchamps', circuit: 'Circuit de Spa-Francorchamps', country: 'Belgium', 
     date: '2025-05-10', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇧🇪', season: 2025, round: 3,
-    winner: 'Porsche #5', winningTeam: 'Porsche Penske Motorsport', trackLength: '7.004 km', laps: 164,
+    winner: 'Ferrari #51', winningTeam: 'Ferrari AF Corse', trackLength: '7.004 km', laps: 164,
     sessions: [
       { type: 'FP1', date: '2025-05-08', startTime: '14:00', endTime: '15:30', duration: '1h 30m' },
       { type: 'FP2', date: '2025-05-08', startTime: '19:00', endTime: '20:30', duration: '1h 30m' },
@@ -871,6 +871,26 @@ export const races2025: Race[] = [
 
 
     ]
+  },
+  { 
+    id: '2025-5', name: 'Rolex 6 Hours of São Paulo', circuit: 'Interlagos', country: 'Brazil', 
+    date: '2025-07-13', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇧🇷', season: 2025, round: 5,
+    winner: 'Cadillac #12', winningTeam: 'Cadillac Hertz Team JOTA', trackLength: '4.309 km'
+  },
+  { 
+    id: '2025-6', name: 'Lone Star Le Mans', circuit: 'Circuit of the Americas', country: 'USA', 
+    date: '2025-09-07', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇺🇸', season: 2025, round: 6,
+    winner: 'Porsche #6', winningTeam: 'Porsche Penske Motorsport', trackLength: '5.513 km'
+  },
+  { 
+    id: '2025-7', name: '6 Hours of Fuji', circuit: 'Fuji Speedway', country: 'Japan', 
+    date: '2025-09-28', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇯🇵', season: 2025, round: 7,
+    winner: 'Alpine #35', winningTeam: 'Alpine Endurance Team', trackLength: '4.563 km'
+  },
+  { 
+    id: '2025-8', name: '8 Hours of Bahrain', circuit: 'Bahrain International Circuit', country: 'Bahrain', 
+    date: '2025-11-08', duration: '8 Hours', duration_hours: 8, status: 'completed', flag: '🇧🇭', season: 2025, round: 8,
+    winner: 'Toyota #7', winningTeam: 'Toyota Gazoo Racing', trackLength: '5.412 km'
   }
 ];
 
