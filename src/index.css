@@ -281,9 +281,34 @@
      .t-acceptAllButton  .t-declineButton  .t-preference-button
      .t-allowAllButton   .t-declineAllButton  .t-closeModal
 
-   Everything below is scoped to those hooks. !important is required
-   because Termly's own colours are inline styles, which no ordinary
-   rule can beat. Keep it that way: a broad reset such as
+   Colours come from the app's theme tokens only (see :root, .dark and
+   .light above), so the banner follows whatever theme next-themes puts
+   on <html>. No literal colours, no prefers-color-scheme branch: the
+   tokens already switch.
+
+     surface          hsl(var(--card))
+     copy             hsl(var(--muted-foreground))
+     headings, links  hsl(var(--foreground))
+     borders          hsl(var(--border))
+     accept           hsl(var(--primary)) on hsl(var(--primary-foreground))
+     decline          hsl(var(--muted)) fill, hsl(var(--border)) edge
+     preferences      hsl(var(--muted-foreground)), quiet
+     scrim            hsl(var(--background) / 0.75)
+     shadow           var(--shadow-card)
+     focus ring       hsl(var(--ring))
+
+   !important is kept only where Termly beats us without it, for two
+   reasons: (1) Termly writes its colours as inline style attributes,
+   which only !important can override — banner surface and text, the
+   actions row background, every button colour, the dialog panel; and
+   (2) Termly's own layout rules are multi-class selectors such as
+   `.termly-styles-root-xxx.termly-styles-termly-banner-xxx`, which
+   out-specify our single attribute selector, so position, inset,
+   z-index, padding, borders, radii and flex/grid placement need it too.
+   Additive properties Termly never sets (isolation, overscroll,
+   transitions, cursor, outline) are left without it.
+
+   Keep every rule scoped to those hooks. A broad reset such as
    `#termly-code-snippet-support div { background: transparent }` is what
    previously stripped the banner's surface and made the prompt look like
    it was sitting in the page flow.
@@ -295,27 +320,27 @@
   position: fixed !important;
   inset: auto 0 0 !important;
   z-index: 2147483000 !important;
-  isolation: isolate;
   display: block !important;
   width: auto !important;
   max-width: none !important;
   max-height: min(78vh, 620px) !important;
   overflow-y: auto !important;
-  overscroll-behavior: contain;
   padding: 0 !important;
   margin: 0 !important;
-  color-scheme: dark !important;
-  background: #101010 !important;
+  isolation: isolate;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
   border: 0 !important;
-  border-top: 1px solid #27272a !important;
+  border-top: 1px solid hsl(var(--border)) !important;
   border-radius: 16px 16px 0 0 !important;
   /* First shadow lifts the sheet; the second paints a full-viewport scrim
      so the page reads as sitting behind the prompt. */
   box-shadow:
-    0 -18px 48px rgba(0, 0, 0, 0.6),
-    0 0 0 100vmax rgba(0, 0, 0, 0.45) !important;
-  font-family: Inter, system-ui, sans-serif !important;
-  -webkit-overflow-scrolling: touch;
+    var(--shadow-card),
+    0 0 0 100vmax hsl(var(--background) / 0.75) !important;
+  font-family: var(--font-body) !important;
 }
 
 [data-termly-part="consent-banner"] > div:first-child {
@@ -337,23 +362,23 @@
   font-size: 10px !important;
   line-height: 1.4 !important;
   letter-spacing: 0.01em;
-  color: #52525b !important;
+  color: hsl(var(--muted-foreground)) !important;
 }
 
 [data-termly-part="consent-banner"] div:has(> a[href*="termly.io"]) a {
-  color: #71717a !important;
+  color: hsl(var(--muted-foreground)) !important;
   text-decoration: none !important;
 }
 
 [data-termly-part="consent-banner"] div:has(> a[href*="termly.io"]) a:hover {
-  color: #a1a1aa !important;
+  color: hsl(var(--foreground)) !important;
   text-decoration: underline !important;
 }
 
 [data-termly-part="consent-banner"] div:has(> a[href*="termly.io"]) img {
   height: 13px !important;
   width: auto !important;
-  opacity: 0.45;
+  opacity: 0.6;
 }
 
 /* ---------- Consent copy ---------- */
@@ -364,11 +389,11 @@
   max-width: 72ch;
   font-size: 12.5px !important;
   line-height: 1.55 !important;
-  color: #a1a1aa !important;
+  color: hsl(var(--muted-foreground)) !important;
 }
 
 [data-termly-part="banner-message"] span[role="button"] {
-  color: #f5f5f5 !important;
+  color: hsl(var(--foreground)) !important;
   text-decoration: underline !important;
   text-underline-offset: 2px;
   cursor: pointer;
@@ -397,7 +422,7 @@
   margin: 0 !important;
   padding: 11px 14px !important;
   border-radius: 10px !important;
-  font-family: Inter, system-ui, sans-serif !important;
+  font-family: var(--font-body) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
   line-height: 1.2 !important;
@@ -411,48 +436,48 @@
 /* Decline and Accept share the top row, primary on the right;
    Preferences sits under them. */
 
-/* Decline — same touch target as Accept, clearly secondary */
+/* Decline — the site's muted surface, same touch target as Accept */
 [data-termly-part="consent-banner"] button.t-declineButton {
   grid-column: 1;
   grid-row: 1;
-  background-color: transparent !important;
-  border: 1px solid #3f3f46 !important;
-  color: #f5f5f5 !important;
+  background-color: hsl(var(--muted)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
 }
 
 [data-termly-part="consent-banner"] button.t-declineButton:hover {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-  border-color: #52525b !important;
+  background-color: hsl(var(--muted) / 0.8) !important;
+  border-color: hsl(var(--ring)) !important;
 }
 
-/* Accept — the one filled, high-emphasis action */
+/* Accept — the site's primary action */
 [data-termly-part="consent-banner"] button.t-acceptAllButton {
   grid-column: 2;
   grid-row: 1;
-  background-color: #E8002D !important;
-  border: 1px solid #E8002D !important;
-  color: #ffffff !important;
+  background-color: hsl(var(--primary)) !important;
+  border: 1px solid hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
 }
 
 [data-termly-part="consent-banner"] button.t-acceptAllButton:hover {
-  background-color: #c40026 !important;
-  border-color: #c40026 !important;
+  background-color: hsl(var(--primary) / 0.88) !important;
+  border-color: hsl(var(--primary) / 0.88) !important;
 }
 
-/* Preferences — a quiet text action, not a third red button */
+/* Preferences — a quiet text action, not a third filled button */
 [data-termly-part="consent-banner"] button.t-preference-button {
   grid-column: 1 / -1;
   grid-row: 2;
   background-color: transparent !important;
   border: 1px solid transparent !important;
-  color: #a1a1aa !important;
+  color: hsl(var(--muted-foreground)) !important;
   font-weight: 500 !important;
 }
 
 [data-termly-part="consent-banner"] button.t-preference-button:hover {
   background-color: transparent !important;
   border-color: transparent !important;
-  color: #f5f5f5 !important;
+  color: hsl(var(--foreground)) !important;
   text-decoration: underline !important;
   text-underline-offset: 2px;
 }
@@ -461,27 +486,43 @@
 [data-termly-part="consent-banner"] span[role="button"]:focus-visible,
 [data-termly-part="consent-banner"] a:focus-visible,
 dialog:has(.t-closeModal) button:focus-visible {
-  outline: 2px solid #E8002D !important;
+  outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
 
 /* ---------- Preferences dialog ----------
-   Left on Termly's own light surface: its copy is black text on white,
-   and re-tinting it dark fights the inline colours it ships with. We only
-   add the scrim, the card and the button treatment. */
+   Termly ships this dialog with black-on-white inline colours, so on the
+   card surface its text and its white section blocks have to be brought
+   back to the tokens, scoped to this dialog only. */
 
 dialog:has(.t-closeModal) {
-  background: rgba(0, 0, 0, 0.72) !important;
+  background: hsl(var(--background) / 0.75) !important;
   border: 0 !important;
   padding: 0 !important;
 }
 
 dialog:has(.t-closeModal) > div:first-child {
-  background: #ffffff !important;
-  border: 1px solid #e4e4e7 !important;
+  background: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border)) !important;
   border-radius: 16px !important;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: var(--shadow-card) !important;
+  color: hsl(var(--card-foreground)) !important;
+  font-family: var(--font-body) !important;
   overflow: hidden;
+}
+
+/* Termly's white section blocks, scoped to inside the panel */
+dialog:has(.t-closeModal) > div:first-child div {
+  background-color: transparent !important;
+}
+
+dialog:has(.t-closeModal) > div:first-child h2,
+dialog:has(.t-closeModal) > div:first-child p,
+dialog:has(.t-closeModal) > div:first-child span,
+dialog:has(.t-closeModal) > div:first-child label,
+dialog:has(.t-closeModal) > div:first-child li,
+dialog:has(.t-closeModal) > div:first-child div {
+  color: hsl(var(--card-foreground)) !important;
 }
 
 dialog:has(.t-closeModal) button.t-allowAllButton,
@@ -490,7 +531,7 @@ dialog:has(.t-closeModal) button.t-declineAllButton {
   margin: 0 !important;
   padding: 11px 18px !important;
   border-radius: 10px !important;
-  font-family: Inter, system-ui, sans-serif !important;
+  font-family: var(--font-body) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
   line-height: 1.2 !important;
@@ -499,19 +540,19 @@ dialog:has(.t-closeModal) button.t-declineAllButton {
 }
 
 dialog:has(.t-closeModal) button.t-allowAllButton {
-  background-color: #E8002D !important;
-  border: 1px solid #E8002D !important;
-  color: #ffffff !important;
+  background-color: hsl(var(--primary)) !important;
+  border: 1px solid hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
 }
 
 dialog:has(.t-closeModal) button.t-declineAllButton {
-  background-color: #ffffff !important;
-  border: 1px solid #d4d4d8 !important;
-  color: #18181b !important;
+  background-color: hsl(var(--muted)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
 }
 
 dialog:has(.t-closeModal) button.t-declineAllButton:hover {
-  background-color: #f4f4f5 !important;
+  background-color: hsl(var(--muted) / 0.8) !important;
 }
 
 dialog:has(.t-closeModal) .t-closeModal {
@@ -521,7 +562,7 @@ dialog:has(.t-closeModal) .t-closeModal {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  color: #52525b !important;
+  color: hsl(var(--muted-foreground)) !important;
   background: transparent !important;
 }
 
@@ -533,7 +574,7 @@ dialog:has(.t-closeModal) .t-closeModal {
     transform: translateX(-50%);
     width: min(760px, calc(100vw - 48px)) !important;
     max-height: min(70vh, 520px) !important;
-    border: 1px solid #27272a !important;
+    border: 1px solid hsl(var(--border)) !important;
     border-radius: 16px !important;
   }
 
@@ -592,7 +633,6 @@ dialog:has(.t-closeModal) .t-closeModal {
     width: auto !important;
     min-width: 116px;
   }
-
 }
 
 /* Scrollbar — WEC Pitwall */
