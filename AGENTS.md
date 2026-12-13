@@ -15,7 +15,8 @@ When starting a new session, Jules must run the setup script to ensure dependenc
 ## Design & UI Rules
 
 **CRITICAL: Before making any UI, CSS, or layout changes, you MUST read `DESIGN.md`.**
-- Never break the dark-mode-only constraint.
+- Dark is the default theme. A light palette also exists as a supported option and applies only when a user
+  selects it or their system resolves to it; see Design System below.
 - Never deviate from the defined color palette or typography rules.
 
 ## Project Overview
@@ -120,11 +121,34 @@ Rules:
 
 | Token | Value |
 |---|---|
-| Background | `#000000` (true black — never `#0a0a0a` or `#111`) |
+| Background | `#080C16` — `--background: 222 47% 6%` on `:root` and `.dark` |
 | Primary accent | `#E8002D` (WEC Red) |
 | Text primary | `#ffffff` |
 | Text secondary | `#999999` |
-| Card background | `#0d0d0d` or `#111111` |
+| Card background | `#0B111E` — `--card: 222 47% 8%` |
+
+**Light theme (opt-in, supported):**
+
+The `.light` block in `src/index.css` is a complete palette, not an exception. It applies only when a user
+picks Light in Settings or their system theme resolves to light. `:root` and `.dark` are untouched by it, so
+the default appearance of every page is unchanged.
+
+| Light token | Value |
+|---|---|
+| Page background | `#FAFAFA` |
+| Card | `#FFFFFF` |
+| Secondary surface (`--muted`) | `#F1F3F5` |
+| Heading (`--foreground`) | `#111111` |
+| Body (`--body`) | `#333333` |
+| Muted text (`--muted-foreground`) | `#5F6572` |
+| Border (`--border`) | `#E5E7EB` |
+| Primary button (`--primary`) | `#2563EB` |
+
+Rules for the light palette:
+- Both themes are driven by the same tokens. Never hardcode a hex in a component to make one theme work.
+- `--muted-foreground` on `--muted` must clear 4.5:1. `#5F6572` on `#F1F3F5` is 5.26:1; the earlier
+  `#6B7280` was 4.35:1 and failed.
+- Never use `#000000` for text in light mode.
 
 **Font rules (strict):**
 - `Orbitron` — numbers, times, lap data, race positions ONLY
