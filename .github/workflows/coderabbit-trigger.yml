@@ -15,9 +15,14 @@ jobs:
   trigger-review:
     # Only the cr-review label counts. Bot authors are skipped as well:
     # CodeRabbit refuses them, so a comment there would only be noise.
+    # Fork PRs are skipped because a pull_request workflow run from a fork gets
+    # a read-only GITHUB_TOKEN whatever this file asks for, so the comment would
+    # fail instead of posting. Those PRs are already covered by the automatic
+    # review that .coderabbit.yaml turns on.
     if: >-
       github.event.label.name == 'cr-review' &&
-      github.event.pull_request.user.type != 'Bot'
+      github.event.pull_request.user.type != 'Bot' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Comment @coderabbitai review
