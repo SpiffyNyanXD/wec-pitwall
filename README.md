@@ -88,15 +88,20 @@ npm run build
 
 ## Supabase Setup
 
-The app uses three tables in Supabase:
+The app talks to Supabase from the browser only, through the client in `src/integrations/supabase/client.ts`. There is no server-side Supabase SDK in this repo.
+
+Tables the app reads or writes:
 
 | Table | Purpose |
 |---|---|
 | `profiles` | Username, display name, avatar per user |
 | `favorite_teams` | User-saved favourite teams |
 | `notification_subscriptions` | Race alert preferences |
+| `seasons`, `races`, `cars`, `drivers`, `race_results`, `points_scales` | 2026 season data |
 
-RLS is enabled on all tables. Migrations are tracked in the repo. The `handle_new_user` trigger auto-creates a profile row on every new signup.
+Plus the standings views `v_hypercar_drivers_standings`, `v_hypercar_manufacturers_standings`, `v_lmgt3_drivers_standings`, `v_lmgt3_teams_standings` and `v_car_season_stats`, which are read but created outside the tracked migrations.
+
+RLS is enabled on all tables. Migrations are tracked in `supabase/migrations/`. The `handle_new_user` trigger auto-creates a profile row on every new signup.
 
 ---
 
@@ -122,10 +127,10 @@ src/
 ├── components/       # Reusable UI components and widgets
 │   ├── ui/           # shadcn/ui base components
 │   └── widgets/      # Dashboard widgets (countdown, standings, etc.)
-├── contexts/         # React context (AuthContext)
+├── contexts/         # React context (AuthContext, SeasonContext)
 ├── data/             # Static WEC data (wecData.ts — races, drivers, teams)
-├── hooks/            # Custom hooks (useTimezone, useTimeFormat, etc.)
-├── integrations/     # Supabase client
+├── hooks/            # Custom hooks (useWecData, useTimezone, useAuth, ...)
+├── integrations/     # Supabase client and generated types
 └── pages/            # Route-level page components
 ```
 
