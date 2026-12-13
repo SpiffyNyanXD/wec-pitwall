@@ -7,6 +7,8 @@ import { AuthGate } from '@/components/AuthGate';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { getDriverById, getTeamById } from '@/data/wecData';
+import { useDriverProfile } from '@/hooks/useDriverProfile';
+import NotFound from './NotFound';
 import { getFlagEmoji } from '@/lib/flagUtils';
 
 
