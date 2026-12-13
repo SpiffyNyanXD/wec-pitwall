@@ -98,7 +98,7 @@
 
   .light {
     /* Light palette: page #FAFAFA, card #FFFFFF, secondary surface #F1F3F5,
-       heading #111111, body #333333, muted text #6B7280, border #E5E7EB,
+       heading #111111, body #333333, muted text #5F6572, border #E5E7EB,
        primary button #2563EB. Never #000000 for text in light mode. */
     --background: 0 0% 98%;
     --foreground: 0 0% 7%;
@@ -110,7 +110,7 @@
     --primary: 221 83% 53%;
     --primary-foreground: 0 0% 100%;
     --muted: 210 16% 95%;
-    --muted-foreground: 220 9% 46%;
+    --muted-foreground: 220 9% 41%;
     --border: 220 13% 91%;
     --input: 220 13% 91%;
     --glass: 0 0% 97%;
