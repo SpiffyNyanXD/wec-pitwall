@@ -19,8 +19,9 @@ export default {
         '4xl': '2560px',
       },
       fontFamily: {
-        racing: ['Orbitron', 'sans-serif'],
-        body: ['Inter', 'sans-serif'],
+        racing: ['IBM Plex Sans', 'sans-serif'],
+        body: ['IBM Plex Sans', 'sans-serif'],
+        numeric: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
