@@ -531,11 +531,11 @@ const TeamProfile = () => {
                       </div>
                       <div className="flex gap-4 text-sm">
                         <div>
-                          <span className="text-wec-gold font-bold">{driver?.championships}</span>
+                          <span className="text-wec-gold font-bold">{driver?.championships ?? '—'}</span>
                           <span className="text-muted-foreground ml-1">titles</span>
                         </div>
                         <div>
-                          <span className="text-secondary font-bold">{driver?.leMansWins}</span>
+                          <span className="text-secondary font-bold">{driver?.leMansWins ?? '—'}</span>
                           <span className="text-muted-foreground ml-1">Le Mans</span>
                         </div>
                       </div>
