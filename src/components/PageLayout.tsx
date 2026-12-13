@@ -5,7 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { SkeletonBox } from '@/components/PageSkeleton';
 
-const FOOTER_ROUTES = new Set(['/', '/le-mans']);
+const FOOTER_ROUTES = new Set(['/', '/le-mans', '/cookie-preferences']);
 
 export const PageLoader = () => (
   <div className="min-h-screen bg-background flex items-center justify-center">
@@ -30,7 +30,7 @@ const PageLayout = ({ showFooter }: PageLayoutProps) => {
   const shouldShowFooter = showFooter ?? FOOTER_ROUTES.has(location.pathname);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background md:pl-20 lg:pl-64 3xl:pl-72">
       <SkipLink />
       <Header />
       <main

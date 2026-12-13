@@ -1,8 +1,26 @@
 import SEOHead from "@/components/SEOHead";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 const CookiePreferencesPage = () => {
+  const embedRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const src = "https://app.termly.io/embed-policy.min.js";
+
+    // The renderer watches data-id changes, including on a new route mount.
+    embedRef.current?.setAttribute("name", "termly-embed");
+    embedRef.current?.setAttribute("data-id", "ff5c77aa-caca-4d6e-b6af-f7ef0e92df21");
+
+    if (!document.querySelector(`script[src="${src}"]`)) {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#000000]">
       <SEOHead
@@ -24,7 +42,7 @@ const CookiePreferencesPage = () => {
 
         <div className="glass-card p-6 md:p-8 min-h-[500px]">
           <div id="termly-code-snippet-support">
-            <div name="termly-embed" data-id="ff5c77aa-caca-4d6e-b6af-f7ef0e92df21" data-type="iframe" />
+            <div ref={embedRef} data-type="iframe" />
           </div>
         </div>
       </div>

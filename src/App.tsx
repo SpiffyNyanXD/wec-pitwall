@@ -37,6 +37,7 @@ const Notifications = lazy(() => import("./pages/Notifications"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const CookiePolicy = lazy(() => import("./pages/CookiePolicy"));
+const CookiePreferencesPage = lazy(() => import("./pages/CookiePreferencesPage"));
 const DriverComparison = lazy(() => import('./pages/DriverComparison'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Dsar = lazy(() => import('./pages/Dsar'));
@@ -106,6 +107,7 @@ const App = () => (
                 <Route path="/notifications" element={<Notifications />} />
                 <Route path="/privacy" element={<PrivacyPolicy />} />
                 <Route path="/cookie-policy" element={<CookiePolicy />} />
+                <Route path="/cookie-preferences" element={<CookiePreferencesPage />} />
                 <Route path="/compare" element={<DriverComparison />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/data-request" element={<Dsar />} />
