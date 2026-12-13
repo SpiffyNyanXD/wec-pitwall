@@ -549,7 +549,7 @@ export const drivers2024: Driver[] = [
 export const teams2024: Team[] = [
   // HYPERCAR
   { 
-    id: 'toyota-8', name: 'Toyota Gazoo Racing', manufacturer: 'Toyota', carNumber: '#8', class: 'HYPERCAR', 
+    id: 'toyota-8', name: 'Toyota Racing', manufacturer: 'Toyota', carNumber: '#8', class: 'HYPERCAR', 
     points: 135, position: 3, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵',
     drivers: ['buemi', 'hartley', 'hirakawa'],
     fullName: 'Toyota Gazoo Racing', chassis: 'Toyota GR010 Hybrid', engine: 'Toyota 3.5L Twin-Turbo V6 Hybrid',
@@ -559,7 +559,7 @@ export const teams2024: Team[] = [
     facts: ['Most successful team in modern WEC era', 'First Japanese manufacturer to win Le Mans overall since Mazda in 1991', 'GR010 Hybrid uses technology from Toyota road cars', 'Has won 5 consecutive Le Mans races (2018-2022)']
   },
   { 
-    id: 'toyota-7', name: 'Toyota Gazoo Racing', manufacturer: 'Toyota', carNumber: '#7', class: 'HYPERCAR', 
+    id: 'toyota-7', name: 'Toyota Racing', manufacturer: 'Toyota', carNumber: '#7', class: 'HYPERCAR', 
     points: 113, position: 5, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵',
     drivers: ['conway', 'kobayashi', 'delacruz'],
     fullName: 'Toyota Gazoo Racing', chassis: 'Toyota GR010 Hybrid', engine: 'Toyota 3.5L Twin-Turbo V6 Hybrid',
@@ -665,7 +665,7 @@ export const teams2024: Team[] = [
   },
   // LMGT3 (GT3-based customer racing category)
   { 
-    id: 'hor-27', name: 'Heart of Racing', manufacturer: 'Aston Martin', carNumber: '#27', class: 'LMGT3', 
+    id: 'hor-27', name: 'Heart of Racing Team', manufacturer: 'Aston Martin', carNumber: '#27', class: 'LMGT3', 
     points: 124, position: 1, color: '#006400', country: 'USA', countryFlag: '🇺🇸', 
     drivers: ['sorensen', 'gunn', 'de-angelis'],
     fullName: 'Heart of Racing Team', chassis: 'Aston Martin Vantage AMR GT3', engine: 'Aston Martin 4.0L Twin-Turbo V8',
@@ -2029,7 +2029,7 @@ export const teams2025: Team[] = [
     facts: ['2025 World Champions', 'Won at COTA', 'Strong mid-season form']
   },
   { 
-    id: 'toyota-7-2025', name: 'Toyota Gazoo Racing', manufacturer: 'Toyota', carNumber: '#7', class: 'HYPERCAR', 
+    id: 'toyota-7-2025', name: 'Toyota Racing', manufacturer: 'Toyota', carNumber: '#7', class: 'HYPERCAR', 
     points: 89, position: 4, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵', 
     drivers: ['kobayashi-2025', 'conway-2025', 'delacruz-2025'],
     fullName: 'Toyota Gazoo Racing', chassis: 'Toyota GR010 Hybrid', engine: 'Toyota 3.5L Twin-Turbo V6 Hybrid',
@@ -2039,7 +2039,7 @@ export const teams2025: Team[] = [
     facts: ['2025 Le Mans Winners', 'Nyck de Vries joined the team', 'Kamui Kobayashi serves as driver and team principal']
   },
   { 
-    id: 'toyota-8-2025', name: 'Toyota Gazoo Racing', manufacturer: 'Toyota', carNumber: '#8', class: 'HYPERCAR', 
+    id: 'toyota-8-2025', name: 'Toyota Racing', manufacturer: 'Toyota', carNumber: '#8', class: 'HYPERCAR', 
     points: 66, position: 5, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵', 
     drivers: ['buemi-2025', 'hartley-2025', 'hirakawa-2025'],
     fullName: 'Toyota Gazoo Racing', chassis: 'Toyota GR010 Hybrid', engine: 'Toyota 3.5L Twin-Turbo V6 Hybrid',
@@ -2095,7 +2095,7 @@ export const teams2025: Team[] = [
     facts: ['2025 LMGT3 Champions', 'Won at Le Mans']
   },
   { 
-    id: 'hor-27-2025', name: 'Heart of Racing', manufacturer: 'Aston Martin', carNumber: '#27', class: 'LMGT3', 
+    id: 'hor-27-2025', name: 'Heart of Racing Team', manufacturer: 'Aston Martin', carNumber: '#27', class: 'LMGT3', 
     points: 128, position: 2, color: '#006400', country: 'USA', countryFlag: '🇺🇸', 
     drivers: ['sorensen', 'gunn', 'de-angelis'],
     fullName: 'Heart of Racing Team', chassis: 'Aston Martin Vantage AMR GT3', engine: 'Aston Martin 4.0L Twin-Turbo V8',
@@ -2308,8 +2308,8 @@ export const getTeamsBySeason = (season: number): Team[] => {
   return season === 2025 ? teams2025 : teams2024;
 };
 export const hypercars2026: Team[] = [
-  { id: 'toyota-8', name: 'Toyota Gazoo Racing', manufacturer: 'Toyota', carNumber: '#8', class: 'HYPERCAR', points: 115, position: 1, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵', drivers: ['Sébastien Buemi', 'Brendon Hartley', 'Ryō Hirakawa'] },
-  { id: 'toyota-7', name: 'Toyota Gazoo Racing', manufacturer: 'Toyota', carNumber: '#7', class: 'HYPERCAR', points: 97, position: 2, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵', drivers: ['Mike Conway', 'Kamui Kobayashi', 'Nyck de Vries'] },
+  { id: 'toyota-8', name: 'Toyota Racing', manufacturer: 'Toyota', carNumber: '#8', class: 'HYPERCAR', points: 115, position: 1, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵', drivers: ['Sébastien Buemi', 'Brendon Hartley', 'Ryō Hirakawa'] },
+  { id: 'toyota-7', name: 'Toyota Racing', manufacturer: 'Toyota', carNumber: '#7', class: 'HYPERCAR', points: 97, position: 2, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵', drivers: ['Mike Conway', 'Kamui Kobayashi', 'Nyck de Vries'] },
   { id: 'bmw-15', name: 'BMW M Team WRT', manufacturer: 'BMW', carNumber: '#15', class: 'HYPERCAR', points: 85, position: 3, color: '#1C69D4', country: 'Germany', countryFlag: '🇩🇪', drivers: ['Kevin Magnussen', 'Raffaele Marciello', 'Dries Vanthoor'] },
   { id: 'bmw-20', name: 'BMW M Team WRT', manufacturer: 'BMW', carNumber: '#20', class: 'HYPERCAR', points: 81, position: 4, color: '#1C69D4', country: 'Germany', countryFlag: '🇩🇪', drivers: ['Robin Frijns', 'René Rast', 'Sheldon van der Linde'] },
   { id: 'cadillac-38', name: 'Cadillac Hertz Team JOTA', manufacturer: 'Cadillac', carNumber: '#38', class: 'HYPERCAR', points: 81, position: 5, color: '#1E3A5F', country: 'USA', countryFlag: '🇺🇸', drivers: ['Earl Bamber', 'Sébastien Bourdais', 'Jack Aitken'] },
@@ -3401,9 +3401,9 @@ export const lmgt3Teams2026: Team[] = [
   { id: 'the-bend-manthey-92', name: 'The Bend Manthey', manufacturer: 'Porsche', carNumber: '#92', class: 'LMGT3', points: 99, position: 2, color: '#C4A747', country: 'Germany', countryFlag: '🇩🇪', drivers: ['Yasser Shahin', 'Riccardo Pera', 'Richard Lietz'] },
   { id: 'team-wrt-69', name: 'Team WRT', manufacturer: 'BMW', carNumber: '#69', class: 'LMGT3', points: 78, position: 3, color: '#1C69D4', country: 'Germany', countryFlag: '🇩🇪', drivers: ['Anthony Mcintosh', 'Parker Thompson', 'Daniel Harper'] },
   { id: 'racing-team-turkey-by-tf-34', name: 'Racing Team Turkey by TF', manufacturer: 'Chevrolet', carNumber: '#34', class: 'LMGT3', points: 70, position: 4, color: '#FFD700', country: 'USA', countryFlag: '🇺🇸', drivers: ['Peter Dempsey', 'Salih Yoluç', 'Charlie Eastwood'] },
-  { id: 'heart-of-racing-23', name: 'Heart of Racing', manufacturer: 'Aston Martin', carNumber: '#23', class: 'LMGT3', points: 69, position: 5, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: ['Gray Newell', 'Jonny Adam', 'Eduardo Barrichello'] },
+  { id: 'heart-of-racing-23', name: 'Heart of Racing Team', manufacturer: 'Aston Martin', carNumber: '#23', class: 'LMGT3', points: 69, position: 5, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: ['Gray Newell', 'Jonny Adam', 'Eduardo Barrichello'] },
   { id: 'vista-af-corse-21', name: 'Vista AF Corse', manufacturer: 'Ferrari', carNumber: '#21', class: 'LMGT3', points: 68, position: 6, color: '#DC0000', country: 'Italy', countryFlag: '🇮🇹', drivers: ['François Hériau', 'Simon Mann', 'Alessio Rovera'] },
-  { id: 'heart-of-racing-27', name: 'Heart of Racing', manufacturer: 'Aston Martin', carNumber: '#27', class: 'LMGT3', points: 64, position: 7, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: ['Ian James', 'Zacharie Robichon', 'Mattia Drudi'] },
+  { id: 'heart-of-racing-27', name: 'Heart of Racing Team', manufacturer: 'Aston Martin', carNumber: '#27', class: 'LMGT3', points: 64, position: 7, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: ['Ian James', 'Zacharie Robichon', 'Mattia Drudi'] },
   { id: 'manthey-dk-engineering-91', name: 'Manthey DK Engineering', manufacturer: 'Porsche', carNumber: '#91', class: 'LMGT3', points: 64, position: 8, color: '#C4A747', country: 'Germany', countryFlag: '🇩🇪', drivers: ['James Cottingham', 'Timur Boguslavskiy', 'Ayhancan Güven'] },
   { id: 'garage-59-10', name: 'Garage 59', manufacturer: 'McLaren', carNumber: '#10', class: 'LMGT3', points: 57, position: 9, color: '#FF8000', country: 'UK', countryFlag: '🇬🇧', drivers: ['Antares Au', 'Thomas Fleming', 'Marvin Kirchhöfer'] },
   { id: 'team-wrt-32', name: 'Team WRT', manufacturer: 'BMW', carNumber: '#32', class: 'LMGT3', points: 48, position: 10, color: '#1C69D4', country: 'Germany', countryFlag: '🇩🇪', drivers: ['Darren Leung', 'Sean Gelael', 'Augusto Farfus'] },
@@ -3421,8 +3421,8 @@ export const lmgt3Teams2026: Team[] = [
 export const standings2026 = {
   hypercars: {
     drivers: [
-      { id: 'sebastien-buemi-2026', position: 1, drivers: 'Sébastien Buemi / Brendon Hartley / Ryō Hirakawa', name: 'Sébastien Buemi / Brendon Hartley / Ryō Hirakawa', displayName: 'Sébastien Buemi / Brendon Hartley / Ryō Hirakawa', team: 'Toyota Gazoo Racing #8', class: 'HYPERCAR', teamId: 'toyota-8', points: 115, countryFlag: '🇯🇵' },
-      { id: 'mike-conway-2026', position: 2, drivers: 'Mike Conway / Kamui Kobayashi / Nyck de Vries', name: 'Mike Conway / Kamui Kobayashi / Nyck de Vries', displayName: 'Mike Conway / Kamui Kobayashi / Nyck de Vries', team: 'Toyota Gazoo Racing #7', class: 'HYPERCAR', teamId: 'toyota-7', points: 97, countryFlag: '🇯🇵' },
+      { id: 'sebastien-buemi-2026', position: 1, drivers: 'Sébastien Buemi / Brendon Hartley / Ryō Hirakawa', name: 'Sébastien Buemi / Brendon Hartley / Ryō Hirakawa', displayName: 'Sébastien Buemi / Brendon Hartley / Ryō Hirakawa', team: 'Toyota Racing #8', class: 'HYPERCAR', teamId: 'toyota-8', points: 115, countryFlag: '🇯🇵' },
+      { id: 'mike-conway-2026', position: 2, drivers: 'Mike Conway / Kamui Kobayashi / Nyck de Vries', name: 'Mike Conway / Kamui Kobayashi / Nyck de Vries', displayName: 'Mike Conway / Kamui Kobayashi / Nyck de Vries', team: 'Toyota Racing #7', class: 'HYPERCAR', teamId: 'toyota-7', points: 97, countryFlag: '🇯🇵' },
       { id: 'kevin-magnussen-2026', position: 3, drivers: 'Kevin Magnussen / Raffaele Marciello / Dries Vanthoor', name: 'Kevin Magnussen / Raffaele Marciello / Dries Vanthoor', displayName: 'Kevin Magnussen / Raffaele Marciello / Dries Vanthoor', team: 'BMW M Team WRT #15', class: 'HYPERCAR', teamId: 'bmw-15', points: 85, countryFlag: '🇩🇪' },
       { id: 'robin-frijns-2026', position: 4, drivers: 'Robin Frijns / René Rast / Sheldon van der Linde', name: 'Robin Frijns / René Rast / Sheldon van der Linde', displayName: 'Robin Frijns / René Rast / Sheldon van der Linde', team: 'BMW M Team WRT #20', class: 'HYPERCAR', teamId: 'bmw-20', points: 81, countryFlag: '🇩🇪' },
       { id: 'earl-bamber-2026', position: 5, drivers: 'Earl Bamber / Sébastien Bourdais / Jack Aitken', name: 'Earl Bamber / Sébastien Bourdais / Jack Aitken', displayName: 'Earl Bamber / Sébastien Bourdais / Jack Aitken', team: 'Cadillac Hertz Team JOTA #38', class: 'HYPERCAR', teamId: 'cadillac-38', points: 81, countryFlag: '🇺🇸' },
@@ -4078,7 +4078,7 @@ export const standings2024 = {
     drivers: [
       { position: 1, drivers: 'Lotterer / Estre / Vanthoor', team: 'Porsche Penske Motorsport #6', points: 152 },
       { position: 2, drivers: 'Fuoco / Molina / Nielsen', team: 'Ferrari AF Corse #50', points: 142 },
-      { position: 3, drivers: 'Buemi / Hartley / Hirakawa', team: 'Toyota Gazoo Racing #8', points: 135 },
+      { position: 3, drivers: 'Buemi / Hartley / Hirakawa', team: 'Toyota Racing #8', points: 135 },
     ],
     teams: [
       { position: 1, team: 'Ferrari AF Corse', points: 257 },
