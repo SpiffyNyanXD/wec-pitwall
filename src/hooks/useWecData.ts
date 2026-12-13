@@ -34,9 +34,11 @@ export type WinnerMap = Record<string, { winner: string | null; winningTeam: str
 export const winnerMap: WinnerMap = {};
 
 // Season statistics overrides constant when DB entries are incomplete
+// 2026: 20 teams (9 Hypercar entries + 11 LMGT3 teams) over eight rounds totalling 66 race hours
+// (seven six-hour races plus the 24 Hours of Le Mans). The table row count is 35 cars, not teams.
 export const SEASON_STAT_OVERRIDES: Record<string, Partial<SeasonStats>> = {
-  'a1b2c3d4-0001-0001-0001-000000000001': { totalTeams: 35, seasonHours: 66 },
-  '2026': { totalTeams: 35, seasonHours: 66 },
+  'a1b2c3d4-0001-0001-0001-000000000001': { totalTeams: 20, seasonHours: 66 },
+  '2026': { totalTeams: 20, seasonHours: 66 },
 };
 
 export function getStaleTimeForSeason(seasonId: string | null, defaultStaleTime: number): number {
@@ -295,7 +297,7 @@ export function useSeasonStats(seasonId: string | null) {
 
       return {
         totalRaces: racesRes.count ?? override.totalRaces ?? 0,
-        totalTeams: carsRes.count ?? override.totalTeams ?? 0,
+        totalTeams: override.totalTeams ?? carsRes.count ?? 0,
         totalManufacturers: uniqueMfrs || override.totalManufacturers || 0,
         seasonHours: calculatedHours || override.seasonHours || 0,
       };

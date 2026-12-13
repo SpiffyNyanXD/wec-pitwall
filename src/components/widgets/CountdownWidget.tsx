@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Flag, Calendar, Clock, CheckCircle, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { races } from '@/data/wecData';
+import { races, hypercars2026 } from '@/data/wecData';
 import { useTimezone } from '@/hooks/useTimezone';
 import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
 import { useMemo } from 'react';
@@ -99,7 +99,12 @@ const CountdownWidget = () => {
 
   // If no upcoming races, show season complete message
   if (!nextRace || !hasUpcomingRace) {
-    const lastCompletedRace = [...races].reverse().find(r => r.status === 'completed');
+    const completedRaces = races
+      .filter(r => r.status === 'completed')
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    const lastCompletedRace = completedRaces[completedRaces.length - 1];
+    const latestSeason = completedRaces.reduce((max, r) => Math.max(max, r.season), 0);
+    const championTeam = [...hypercars2026].sort((a, b) => b.points - a.points)[0];
     
     return (
       <motion.div 
@@ -113,14 +118,19 @@ const CountdownWidget = () => {
         <div className="relative z-10 text-center py-4">
           <div className="flex items-center justify-center gap-2 mb-4">
             <CheckCircle className="w-6 h-6 text-primary" />
-            <span className="text-sm uppercase tracking-widest text-muted-foreground">2025 Season Complete</span>
+            <span className="text-sm uppercase tracking-widest text-muted-foreground">{latestSeason} Season Complete</span>
           </div>
           
           <h2 className="text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold text-foreground mb-2">
-            2026 Season Coming Soon
+            {championTeam
+              ? `${championTeam.manufacturer} #${championTeam.carNumber.replace('#', '')} — ${championTeam.points} points`
+              : `${latestSeason} Champion`}
           </h2>
+          <p className="text-muted-foreground mb-1">
+            {championTeam ? `Drivers' champions: ${championTeam.drivers.join(' / ')}` : 'Season champion'}
+          </p>
           <p className="text-muted-foreground mb-4">
-            No upcoming race is currently scheduled.
+            No further rounds are scheduled for this season.
           </p>
           
           {lastCompletedRace && (
