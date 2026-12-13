@@ -3291,6 +3291,25 @@ export const drivers2026: Driver[] = [{
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
     biography: '', careerHighlights: [], facts: [],
     championships: null, leMansWins: null, wecWins: null,
+  },
+  {
+    id: 'alex-lynn-2026',
+    name: 'Alex Lynn', firstName: 'Alex', lastName: 'Lynn',
+    nationality: 'British', dateOfBirth: '1993-09-17', placeOfBirth: 'Great Dunmow, England', countryFlag: '🇬🇧',
+    team: 'Cadillac Hertz Team JOTA', teamId: 'cadillac-12', carNumber: '#12',
+    class: 'HYPERCAR', points: 58, position: 8,
+    wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
+    biography: '', careerHighlights: [], facts: [],
+    championships: null, leMansWins: null, wecWins: null,
+  },  {
+    id: 'ross-gunn-2026',
+    name: 'Ross Gunn', firstName: 'Ross', lastName: 'Gunn',
+    nationality: 'British', countryFlag: '🇬🇧',
+    team: 'Aston Martin THOR Team', teamId: 'aston-007', carNumber: '#007',
+    class: 'HYPERCAR', points: 42, position: 12,
+    wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
+    biography: '', careerHighlights: [], facts: [],
+    championships: null, leMansWins: null, wecWins: null,
   }];
 
 export const lmgt3Teams2026: Team[] = [
