@@ -11,6 +11,11 @@ interface RawRaceResultRow {
   classified: boolean;
   status: 'finished' | 'dnf' | 'dsq' | 'dns';
   laps_completed: number | null;
+  total_time: string | null;
+  gap: string | null;
+  pole_time: string | null;
+  fastest_lap_time: string | null;
+  fastest_lap_car_id: string | null;
   points_drivers: string | number;
   points_teams: string | number;
   points_manufacturers: string | number;
@@ -264,6 +269,12 @@ export function useRaceResults(raceId: string | null) {
         finish_position: r.finish_position,
         classified: r.classified,
         status: r.status,
+        laps_completed: r.laps_completed,
+        total_time: r.total_time,
+        gap: r.gap,
+        pole_time: r.pole_time,
+        fastest_lap_time: r.fastest_lap_time,
+        fastest_lap_car_id: r.fastest_lap_car_id,
         points_drivers: Number(r.points_drivers),
         points_teams: Number(r.points_teams),
         points_manufacturers: Number(r.points_manufacturers),
