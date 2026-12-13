@@ -87,6 +87,16 @@ const RaceProfile = () => {
     };
     return {
       raceId: id ?? '',
+      winner: (() => {
+        // finish_position is the position within class, so the overall winner
+        // is the Hypercar in P1, not simply the first row.
+        const w = ordered.find(r => r.finish_position === 1 && r.category === 'Hypercar') ?? ordered[0];
+        return w ? `${w.manufacturer} #${w.car_number}` : '';
+      })(),
+      winningTeam: (() => {
+        const w = ordered.find(r => r.finish_position === 1 && r.category === 'Hypercar') ?? ordered[0];
+        return w?.team_name ?? '';
+      })(),
       polePosition: poleRow ? `#${poleRow.car_number} ${poleRow.team_name}` : '',
       poleTime: poleRow?.pole_time ?? '',
       fastestLap: fastestRow ? `#${fastestRow.car_number} ${fastestRow.team_name}` : '',
@@ -109,7 +119,13 @@ const RaceProfile = () => {
     };
   }, [dbRace, dbResults, dbLineups, id]);
 
-  const raceResult = dbResultSet ?? raceResults.find(r => r.raceId === id);
+  const staticResultSet = raceResults.find(r => r.raceId === id);
+  // For 2026 the database is the only source. No fallback: showing a stale
+  // static value next to a database-driven table is how the two disagree.
+  const raceResult = routeYear === 2026 ? dbResultSet : staticResultSet;
+  const is2026 = routeYear === 2026;
+  const displayWinner = is2026 ? dbResultSet?.winner : race?.winner;
+  const displayWinningTeam = is2026 ? dbResultSet?.winningTeam : race?.winningTeam;
 
   useEffect(() => {
     if (race) {
@@ -466,19 +482,28 @@ const RaceProfile = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {race.winner && (
+                {displayWinner && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Winner</span>
-                    <span className="font-medium text-wec-gold">{race.winner}</span>
+                    <span className="font-medium text-wec-gold">{displayWinner}</span>
                   </div>
                 )}
-                {race.winningTeam && (
+                {displayWinningTeam && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Winning Team</span>
-                    <span className="font-medium">{race.winningTeam}</span>
+                    <span className="font-medium">{displayWinningTeam}</span>
                   </div>
                 )}
-                {raceResult?.polePosition ? (
+                {is2026 ? (
+                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                    <span className="text-muted-foreground">Pole Position</span>
+                    <span className="font-medium">
+                      {dbResultSet?.polePosition
+                        ? (dbResultSet.poleTime ? `${dbResultSet.polePosition} — ${dbResultSet.poleTime}` : `${dbResultSet.polePosition} (time not sourced)`)
+                        : 'Not in the database yet'}
+                    </span>
+                  </div>
+                ) : raceResult?.polePosition ? (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Pole Position</span>
                     <span className="font-medium">{raceResult.poleTime ? `${raceResult.polePosition} — ${raceResult.poleTime}` : raceResult.polePosition}</span>
@@ -489,7 +514,16 @@ const RaceProfile = () => {
                     <span className="font-medium">{race.polePosition}</span>
                   </div>
                 )}
-                {raceResult?.fastestLap ? (
+                {is2026 ? (
+                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                    <span className="text-muted-foreground">Fastest Lap</span>
+                    <span className="font-medium text-wec-gold">
+                      {dbResultSet?.fastestLap
+                        ? (dbResultSet.fastestLapTime ? `${dbResultSet.fastestLapTime} — ${dbResultSet.fastestLap}` : `${dbResultSet.fastestLap} (time not sourced)`)
+                        : 'Not in the database yet'}
+                    </span>
+                  </div>
+                ) : raceResult?.fastestLap ? (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Fastest Lap</span>
                     <span className="font-medium text-wec-gold">{raceResult.fastestLapTime || raceResult.fastestLap}</span>
