@@ -259,6 +259,8 @@ Every PR must:
 - Any prerender or SSR step must remove that static canonical before it injects the route-specific one. Left in place, the prerender waits on the first canonical tag and the build hangs
 - `SEOHead` omits the canonical whenever `noIndex` is true
 
+---
+
 ## Security Rules
 
 - Never expose Supabase service role key in client code
