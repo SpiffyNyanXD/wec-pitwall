@@ -27,7 +27,7 @@ const Switch = React.forwardRef<
     <SwitchPrimitives.Thumb
       className={cn(
         "pointer-events-none block h-5 w-5 rounded-full shadow-sm ring-0 transition-transform",
-        "data-[state=checked]:translate-x-[22px] data-[state=checked]:bg-primary-foreground",
+        "data-[state=checked]:translate-x-[22px] data-[state=checked]:bg-white",
         "data-[state=unchecked]:translate-x-0 data-[state=unchecked]:bg-muted-foreground",
       )}
     />
