@@ -1,6 +1,5 @@
 import SEOHead from "@/components/SEOHead";
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Trophy, Calendar, Car, Shield, Milestone, Flag } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -65,10 +64,8 @@ const Manufacturers = () => {
       <div className="relative pt-8 pb-8 overflow-hidden z-10">
         <div className="container relative z-10 px-4">
           <BackButton to="/standings" label="Back to Standings" />
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-6"
+          <div
+            className="mt-6 animate-fade-in"
           >
             <Badge variant="outline" className="mb-4 border-primary/50 text-primary uppercase tracking-widest bg-primary/10">
               <Car className="w-3 h-3 mr-2" />
@@ -80,7 +77,7 @@ const Manufacturers = () => {
             <p className="text-lg text-muted-foreground max-w-2xl">
               Explore the pinnacle of endurance racing engineering, from current standings to future contenders.
             </p>
-          </motion.div>
+          </div>
         </div>
       </div>
 
@@ -88,10 +85,9 @@ const Manufacturers = () => {
         {/* Championship History Stats */}
         <section>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
+            <div
+              className="animate-fade-in"
+              style={{ animationDelay: '0.1s' }}
             >
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
@@ -105,12 +101,11 @@ const Manufacturers = () => {
                   <p className="text-sm text-muted-foreground mt-1">20 victories</p>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
+            <div
+              className="animate-fade-in"
+              style={{ animationDelay: '0.2s' }}
             >
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
@@ -124,12 +119,11 @@ const Manufacturers = () => {
                   <p className="text-sm text-muted-foreground mt-1">2025</p>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
+            <div
+              className="animate-fade-in"
+              style={{ animationDelay: '0.3s' }}
             >
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
@@ -143,12 +137,11 @@ const Manufacturers = () => {
                   <p className="text-sm text-muted-foreground mt-1">Ferrari 499P</p>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
+            <div
+              className="animate-fade-in"
+              style={{ animationDelay: '0.4s' }}
             >
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
@@ -162,7 +155,7 @@ const Manufacturers = () => {
                   <p className="text-sm text-muted-foreground mt-1">7 titles (LMP1 era)</p>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -190,12 +183,10 @@ const Manufacturers = () => {
                   const width = `${(manufacturer.points / maxPoints) * 100}%`;
 
                   return (
-                    <motion.div
+                    <div
                       key={manufacturer.manufacturer}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                      className="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center relative overflow-hidden group"
+                      className="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center relative overflow-hidden group animate-fade-in-left"
+                      style={{ animationDelay: `${index * 0.05}s` }}
                     >
                       {/* Left accent border */}
                       <div
@@ -217,19 +208,16 @@ const Manufacturers = () => {
 
                       <div className="flex-1 w-full flex items-center gap-4">
                         <div className="flex-1 h-3 rounded-full overflow-hidden relative" style={{ backgroundColor: `${color}33` }}>
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width }}
-                            transition={{ duration: 1, delay: 0.2 + (index * 0.05) }}
-                            className="absolute left-0 top-0 bottom-0 rounded-full"
-                            style={{ backgroundColor: color }}
+                          <div
+                            className="absolute left-0 top-0 bottom-0 rounded-full origin-left animate-grow-x"
+                            style={{ backgroundColor: color, width, animationDelay: `${0.2 + index * 0.05}s` }}
                           />
                         </div>
                         <div className="text-2xl font-bold w-16 text-right tabular-nums">
                           {manufacturer.points}
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })}
               </div>
@@ -250,12 +238,10 @@ const Manufacturers = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {Object.entries(carsByManufacturer).map(([manufacturer, cars], mIndex) => (
-              <motion.div
+              <div
                 key={`${manufacturer}-${mIndex}`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: mIndex * 0.05 }}
-                className="space-y-4"
+                className="space-y-4 animate-fade-in"
+                style={{ animationDelay: `${mIndex * 0.05}s` }}
               >
                 <div className="flex items-center gap-2 pb-2 border-b border-border/50">
                   <div
@@ -293,7 +279,7 @@ const Manufacturers = () => {
                     </Card>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </section>

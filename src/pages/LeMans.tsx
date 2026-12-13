@@ -1,6 +1,5 @@
 import SEOHead from "@/components/SEOHead";
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, Trophy, MapPin, Flag, ChevronRight } from 'lucide-react';
 import Header from '@/components/Header';
@@ -96,9 +95,8 @@ const LeMans = () => {
   }, [nextRace]);
 
   const TimeBlock = ({ value, label }: { value: number; label: string }) => (
-    <motion.div
-      className="flex flex-col items-center"
-      whileHover={{ scale: 1.05 }}
+    <div
+      className="flex flex-col items-center transition-transform duration-200 hover:scale-105"
     >
       <div className="glass-card px-4 py-3 md:px-6 md:py-4 min-w-[70px] md:min-w-[90px] text-center border-wec-gold/30">
         <span className="text-2xl md:text-4xl font-bold text-foreground">
@@ -108,7 +106,7 @@ const LeMans = () => {
       <span className="text-xs md:text-sm text-muted-foreground mt-2 uppercase tracking-wider">
         {label}
       </span>
-    </motion.div>
+    </div>
   );
 
   return (
@@ -129,18 +127,15 @@ const LeMans = () => {
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4 relative z-10 max-w-6xl mx-auto space-y-8">
 
         {/* Navigation */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
+        <div
+          className="animate-fade-in-left"
         >
           <BackButton to="/schedule" label="Back to Schedule" />
-        </motion.div>
+        </div>
 
         {/* Hero Section */}
-        <motion.div
-          className="text-center space-y-4"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
+          className="text-center space-y-4 animate-fade-in"
         >
           <h1 className="text-5xl md:text-7xl font-bold text-gradient pb-2 bg-gradient-to-r from-wec-gold via-yellow-300 to-wec-gold bg-clip-text text-transparent">
             24 HOURS OF LE MANS
@@ -152,14 +147,12 @@ const LeMans = () => {
             <MapPin className="w-5 h-5 text-wec-gold" />
             <span>Circuit de la Sarthe, Le Mans, France 🇫🇷</span>
           </div>
-        </motion.div>
+        </div>
 
         {/* Stats Bar */}
-        <motion.div
-          className="glass-card p-4 md:p-6 border-wec-gold/20 flex flex-wrap items-center justify-center gap-6 md:gap-12 text-center"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+        <div
+          className="glass-card p-4 md:p-6 border-wec-gold/20 flex flex-wrap items-center justify-center gap-6 md:gap-12 text-center animate-fade-in"
+          style={{ animationDelay: '0.1s' }}
         >
           <div>
             <div className="font-racing text-2xl font-bold text-wec-gold">1923</div>
@@ -180,27 +173,23 @@ const LeMans = () => {
             <div className="font-racing text-2xl font-bold text-wec-gold">38</div>
             <div className="text-sm text-muted-foreground uppercase tracking-wider">Corners</div>
           </div>
-        </motion.div>
+        </div>
 
         {/* The Legend Card */}
-        <motion.div
-          className="glass-card p-6 md:p-8 border-wec-gold/30 bg-wec-gold/5"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+        <div
+          className="glass-card p-6 md:p-8 border-wec-gold/30 bg-wec-gold/5 animate-fade-in"
+          style={{ animationDelay: '0.2s' }}
         >
           <h2 className="text-2xl font-bold text-wec-gold mb-4">The Legend</h2>
           <p className="text-lg leading-relaxed text-foreground/90">
             The 24 Hours of Le Mans has been run since 1923 on the Circuit de la Sarthe — a unique combination of permanent racing sections and public roads closed for the event. The legendary Mulsanne Straight once allowed cars to exceed 400 km/h before chicanes were added in 1990. Modern Hypercars now lap in under 3 minutes 24 seconds. Winning Le Mans is considered the pinnacle of motorsport endurance.
           </p>
-        </motion.div>
+        </div>
 
         {/* Winners Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="space-y-4"
+        <div
+          className="space-y-4 animate-fade-in"
+          style={{ animationDelay: '0.3s' }}
         >
           <h2 className="text-2xl font-bold flex items-center gap-2">
             <Trophy className="w-6 h-6 text-wec-gold" />
@@ -210,12 +199,10 @@ const LeMans = () => {
           <div className="overflow-x-auto pb-4 custom-scrollbar">
             <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 min-w-max md:min-w-0">
               {recentWinners.map((winner, index) => (
-                <motion.div
+                <div
                   key={winner.year}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 + index * 0.05 }}
-                  className="glass-card p-5 border-wec-gold/10 hover:border-wec-gold/30 transition-colors w-[280px] md:w-auto shrink-0 flex flex-col h-full"
+                  className="glass-card p-5 border-wec-gold/10 hover:border-wec-gold/30 transition-colors w-[280px] md:w-auto shrink-0 flex flex-col h-full animate-fade-in"
+                  style={{ animationDelay: `${0.3 + index * 0.05}s` }}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <span className="font-racing text-3xl font-bold text-wec-gold">{winner.year}</span>
@@ -235,18 +222,16 @@ const LeMans = () => {
                   <div className="mt-4 pt-3 border-t border-border/50 text-sm font-medium">
                     {winner.drivers}
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Circuit Facts Grid */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
+        <div
+          className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 animate-fade-in"
+          style={{ animationDelay: '0.4s' }}
         >
           <div className="glass-card p-6">
             <h3 className="text-xl font-bold text-wec-gold mb-4">Circuit Details</h3>
@@ -294,14 +279,13 @@ const LeMans = () => {
               </li>
             </ul>
           </div>
-        </motion.div>
+        </div>
 
         {/* 2026 Countdown */}
         {nextRace && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
+          <div
+            className="animate-fade-in"
+            style={{ animationDelay: '0.5s' }}
           >
             <Link to={`/race/${nextRace.id}`}>
               <div className="glass-card p-6 md:p-8 relative overflow-hidden group cursor-pointer hover:border-wec-gold/50 transition-colors border-wec-gold/20">
@@ -379,7 +363,7 @@ const LeMans = () => {
                 )}
               </div>
             </Link>
-          </motion.div>
+          </div>
         )}
 
       </main>

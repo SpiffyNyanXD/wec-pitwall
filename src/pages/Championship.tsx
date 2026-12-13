@@ -1,6 +1,5 @@
 import SEOHead from "@/components/SEOHead";
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AuthGate } from "@/components/AuthGate";
 import Header from '@/components/Header';
@@ -120,10 +119,8 @@ const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: 
 );
 
 const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap }: { lmgt3Drivers: Record<string, unknown>[], driverNamesMap: Record<string, string> }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="grid md:grid-cols-2 gap-8"
+  <div
+    className="grid md:grid-cols-2 gap-8 animate-fade-in"
   >
     <div className="glass-card p-6 rounded-xl">
       <h3 className="font-bold text-xl mb-4 text-gradient">LMGT3 Drivers Championship</h3>
@@ -144,7 +141,7 @@ const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap }: { lmgt3Drivers: R
         })}
       </div>
     </div>
-  </motion.div>
+  </div>
 );
 
 export default function Championship() {
@@ -174,10 +171,8 @@ export default function Championship() {
       <Header />
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8">
         <AuthGate featureName="Championship Battle">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="space-y-8"
+        <div
+          className="space-y-8 animate-fade-in"
         >
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
@@ -197,23 +192,19 @@ export default function Championship() {
           <div className="grid gap-8">
 
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="grid md:grid-cols-2 gap-8"
+            <div
+              className="grid md:grid-cols-2 gap-8 animate-fade-in"
             >
               <ManufacturerStandingsTable season={season} hcMfg={hcMfg} standings={standings} />
               <DriverStandingsTable season={season} hcDrivers={hcDrivers} standings={standings} driverNamesMap={driverNamesMap} />
-            </motion.div>
+            </div>
 
             {season === '2026' && lmgt3Drivers.length > 0 && (
               <Lmgt3StandingsTable lmgt3Drivers={lmgt3Drivers} driverNamesMap={driverNamesMap} />
             )}
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center text-muted-foreground italic py-4"
+            <div
+              className="text-center text-muted-foreground italic py-4 animate-fade-in-only"
             >
               {season === '2026' ? (
                 <div className="flex flex-col items-center gap-1">
@@ -231,9 +222,9 @@ export default function Championship() {
               ) : season === '2025'
                 ? "Rounds 5–8 data will be available after each race."
                 : "Final standings — Season complete."}
-            </motion.div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </AuthGate>
       </main>
     </div>

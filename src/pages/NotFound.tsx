@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Home, Calendar, Trophy, ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
 
@@ -29,17 +28,13 @@ const NotFound = () => {
       <Header />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-12 px-4 relative z-10 flex flex-col items-center justify-center min-h-[70vh]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center max-w-md"
+        <div
+          className="text-center max-w-md animate-fade-in"
         >
           {/* 404 Number */}
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.1 }}
-            className="mb-6 relative"
+          <div
+            className="mb-6 relative animate-scale-in"
+            style={{ animationDelay: '0.1s' }}
           >
             {/* Caveman GIF background */}
             <div
@@ -60,41 +55,33 @@ const NotFound = () => {
                 404
               </span>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.h1
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="text-2xl md:text-3xl font-bold text-foreground mb-3"
+          <h1
+            className="text-2xl md:text-3xl font-bold text-foreground mb-3 animate-fade-in-only"
+            style={{ animationDelay: '0.3s' }}
           >
             Off the Racing Line
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="text-muted-foreground mb-2"
+          <p
+            className="text-muted-foreground mb-2 animate-fade-in-only"
+            style={{ animationDelay: '0.4s' }}
           >
             This page doesn't exist or has been moved.
-          </motion.p>
+          </p>
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.45 }}
-            className="text-xs text-muted-foreground/60 mb-8 font-mono"
+          <p
+            className="text-xs text-muted-foreground/60 mb-8 font-mono animate-fade-in-only"
+            style={{ animationDelay: '0.45s' }}
           >
             {location.pathname}
-          </motion.p>
+          </p>
 
           {/* Back button */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="mb-8"
+          <div
+            className="mb-8 animate-fade-in"
+            style={{ animationDelay: '0.5s' }}
           >
             <Link
               to="/"
@@ -103,13 +90,12 @@ const NotFound = () => {
               <ArrowLeft className="w-4 h-4" />
               Back to Dashboard
             </Link>
-          </motion.div>
+          </div>
 
           {/* Quick links */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
+          <div
+            className="animate-fade-in-only"
+            style={{ animationDelay: '0.6s' }}
           >
             <p className="text-xs uppercase tracking-widest text-muted-foreground mb-3">
               Quick Navigation
@@ -128,8 +114,8 @@ const NotFound = () => {
                 </Link>
               ))}
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </main>
     </div>
   );
