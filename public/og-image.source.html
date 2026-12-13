@@ -1,0 +1,34 @@
+<!doctype html>
+<!--
+  WEC Pitwall - Open Graph card source.
+  This file produced public/og-image.png. Nothing else did.
+
+  Regenerate:
+    google-chrome-stable --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=5000 --screenshot=public/og-image.png file://$PWD/public/og-image.source.html
+
+  Specs: 1200x630, ground #080C16, type #FAFAFA, rule #232C3B at y=512, left margin 80px.
+  Wordmark: Archivo Expanded 800 (width axis 125) at 142px, tracking -0.05em, leading 0.86.
+  Eyebrow and domain: IBM Plex Mono 500/400. Copy line: IBM Plex Sans 400 at 26px.
+  Fonts are pinned to the versions package-lock.json already installs; Archivo comes from
+  Google Fonts at a pinned release.
+-->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Plex';src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.1/files/ibm-plex-sans-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'PlexMono';src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/files/ibm-plex-mono-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'PlexMono';src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/files/ibm-plex-mono-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'ArchivoX';src:url(https://fonts.gstatic.com/s/archivo/v25/k3kQo8UDI-1M0wlSfdnoLg.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1200px;height:630px;overflow:hidden;background:#080C16;color:#FAFAFA;-webkit-font-smoothing:antialiased}
+.card{position:relative;width:1200px;height:630px;overflow:hidden;background:#080C16}
+.eyebrow{position:absolute;left:84px;top:96px;font-family:'PlexMono',monospace;font-weight:500;font-size:16px;letter-spacing:.22em;text-transform:uppercase;color:#8B96AA}
+.wordmark{position:absolute;left:80px;top:176px;font-family:'ArchivoX',sans-serif;font-weight:800;font-stretch:125%;font-variation-settings:'wdth' 125,'wght' 800;font-size:142px;letter-spacing:-.05em;line-height:.86;color:#FAFAFA}
+.rule{position:absolute;left:80px;top:512px;width:1040px;height:1px;background:#232C3B}
+.copy{position:absolute;left:80px;top:548px;font-family:'Plex',sans-serif;font-weight:400;font-size:26px;letter-spacing:-.005em;color:#A9B3C6}
+.domain{position:absolute;right:80px;top:556px;font-family:'PlexMono',monospace;font-weight:400;font-size:15px;letter-spacing:.06em;color:#5A6478}
+</style></head><body><div class="card">
+<div class="eyebrow">FIA World Endurance Championship</div>
+<div class="wordmark">WEC<br>PITWALL</div>
+<div class="rule"></div>
+<div class="copy">Analytics platform for the FIA World Endurance Championship.</div>
+<div class="domain">wec-pitwall.vercel.app</div>
+</div></body></html>
