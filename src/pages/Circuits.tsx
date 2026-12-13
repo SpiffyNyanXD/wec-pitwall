@@ -6,6 +6,7 @@ import { MapPin, Route, Calendar, Search, X } from 'lucide-react';
 import Header from '@/components/Header';
 import { Badge } from '@/components/ui/badge';
 import { circuits } from '@/data/wecData';
+import { LiveStatus } from '@/components/LiveStatus';
 
 const Circuits = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -113,11 +114,21 @@ const Circuits = () => {
           ))}
         </div>
 
-        {filteredCircuits.length === 0 && (
-          <div className="py-12 text-center text-muted-foreground text-sm">
-            No circuits found for "{searchQuery}"
-          </div>
-        )}
+        <LiveStatus
+          politeness="polite"
+          srOnly={filteredCircuits.length > 0}
+          className={
+            filteredCircuits.length === 0
+              ? 'py-12 text-center text-muted-foreground text-sm break-words'
+              : undefined
+          }
+        >
+          {filteredCircuits.length === 0
+            ? searchQuery.trim()
+              ? `No circuits found for "${searchQuery.trim()}"`
+              : 'No circuits found.'
+            : `Showing ${filteredCircuits.length} ${filteredCircuits.length === 1 ? 'circuit' : 'circuits'}${searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ''}.`}
+        </LiveStatus>
       </main>
     </div>
   );

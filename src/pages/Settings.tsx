@@ -15,6 +15,7 @@ import { useTheme } from 'next-themes';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { LiveStatus } from '@/components/LiveStatus';
 
 import {
   AlertDialog,
@@ -84,9 +85,19 @@ const SettingsPage = () => {
     }
   };
 
+  useEffect(() => {
+    return () => {
+      if (usernameCheckTimer.current) {
+        clearTimeout(usernameCheckTimer.current);
+      }
+    };
+  }, []);
+
   const handleUsernameEdit = (value: string) => {
     const cleaned = value.toLowerCase().replace(/[^a-z0-9_]/g, '');
     setEditUsername(cleaned);
+
+    if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
 
     if (cleaned === profile?.username) {
       setUsernameStatus('unchanged');
@@ -100,10 +111,14 @@ const SettingsPage = () => {
       setUsernameStatus('invalid');
       return;
     }
+    if (!supabase) {
+      setUsernameStatus('idle');
+      return;
+    }
 
     setUsernameStatus('checking');
-    if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
+      if (!supabase) return;
       const { data } = await supabase.rpc('is_username_available', { uname: cleaned });
       setUsernameStatus(data ? 'available' : 'taken');
     }, 500);
@@ -254,6 +269,12 @@ const SettingsPage = () => {
                       id="settings-username"
                       value={editUsername}
                       onChange={(e) => handleUsernameEdit(e.target.value)}
+                      aria-invalid={usernameStatus === 'taken' || usernameStatus === 'invalid'}
+                      aria-describedby={
+                        editUsername.length >= 3 && usernameStatus !== 'unchanged' && usernameStatus !== 'idle'
+                          ? 'settings-username-status'
+                          : undefined
+                      }
                       className="pl-7 bg-muted/30 border-border"
                       placeholder="yourname"
                       maxLength={20}
@@ -261,18 +282,26 @@ const SettingsPage = () => {
                       autoCorrect="off"
                     />
                   </div>
-                  {editUsername.length >= 3 && usernameStatus !== 'unchanged' && (
-                    <p className={`text-xs mt-1 ${
-                      usernameStatus === 'available' ? 'text-green-500' :
-                      usernameStatus === 'taken' || usernameStatus === 'invalid' ? 'text-destructive' :
-                      'text-muted-foreground'
-                    }`}>
-                      {usernameStatus === 'available' && `✓ @${editUsername} is available`}
-                      {usernameStatus === 'taken' && `✗ @${editUsername} is already taken`}
-                      {usernameStatus === 'invalid' && '✗ Invalid characters'}
-                      {usernameStatus === 'checking' && 'Checking...'}
-                    </p>
-                  )}
+                  <LiveStatus
+                    id="settings-username-status"
+                    politeness="polite"
+                    className={
+                      editUsername.length >= 3 && usernameStatus !== 'unchanged' && usernameStatus !== 'idle'
+                        ? `text-xs mt-1 break-words ${
+                            usernameStatus === 'available'
+                              ? 'text-green-600 dark:text-green-400'
+                              : usernameStatus === 'taken' || usernameStatus === 'invalid'
+                                ? 'text-destructive'
+                                : 'text-muted-foreground'
+                          }`
+                        : undefined
+                    }
+                  >
+                    {editUsername.length >= 3 && usernameStatus === 'available' && `✓ @${editUsername} is available`}
+                    {editUsername.length >= 3 && usernameStatus === 'taken' && `✗ @${editUsername} is already taken`}
+                    {editUsername.length >= 3 && usernameStatus === 'invalid' && '✗ Invalid characters'}
+                    {editUsername.length >= 3 && usernameStatus === 'checking' && 'Checking...'}
+                  </LiveStatus>
                 </div>
 
                 {/* Display Name */}

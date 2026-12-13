@@ -8,9 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { Mail, Lock, User, Loader2 } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { LiveStatus } from '@/components/LiveStatus';
+import { FormFieldMessage } from '@/components/FormFieldMessage';
+import { Mail, Lock, User, Loader2, AlertCircle } from 'lucide-react';
 
 const emailSchema = z.string().email('Please enter a valid email address');
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
@@ -25,13 +28,35 @@ const Auth = () => {
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
   const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    password?: string;
+    username?: string;
+  }>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const { signIn, signUp, session, user, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
+  useEffect(() => {
+    return () => {
+      if (usernameCheckTimer.current) {
+        clearTimeout(usernameCheckTimer.current);
+      }
+    };
+  }, []);
+
+  const clearFieldError = (field: 'email' | 'password' | 'username') => {
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+    if (formError) setFormError(null);
+  };
+
   const handleUsernameChange = (value: string) => {
     const cleaned = value.toLowerCase().replace(/[^a-z0-9_]/g, '');
     setUsername(cleaned);
+    clearFieldError('username');
+
+    if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
 
     if (cleaned.length < 3) {
       setUsernameStatus('idle');
@@ -44,10 +69,15 @@ const Auth = () => {
       return;
     }
 
+    if (!supabase) {
+      setUsernameStatus('idle');
+      return;
+    }
+
     // Debounced availability check
     setUsernameStatus('checking');
-    if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
     usernameCheckTimer.current = setTimeout(async () => {
+      if (!supabase) return;
       const { data, error } = await supabase.rpc('is_username_available', { uname: cleaned });
       if (!error) {
         setUsernameStatus(data ? 'available' : 'taken');
@@ -62,18 +92,40 @@ const Auth = () => {
   }, [user, loading, navigate]);
 
   const validateForm = () => {
+    const errors: { email?: string; password?: string; username?: string } = {};
+
+    if (!isLogin) {
+      if (!username || username.length < 3) {
+        errors.username = 'Username must be at least 3 characters';
+      } else if (usernameStatus === 'taken') {
+        errors.username = 'That username is already taken';
+      } else if (usernameStatus === 'invalid') {
+        errors.username = 'Username can only contain letters, numbers, and underscores';
+      } else if (usernameStatus === 'checking') {
+        errors.username = 'Please wait while we check username availability';
+      }
+    }
+
     const emailResult = emailSchema.safeParse(email);
     if (!emailResult.success) {
-      toast.error(emailResult.error.errors[0].message);
-      return false;
+      errors.email = emailResult.error.errors[0].message;
     }
 
     const passwordResult = passwordSchema.safeParse(password);
     if (!passwordResult.success) {
-      toast.error(passwordResult.error.errors[0].message);
+      errors.password = passwordResult.error.errors[0].message;
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      const firstError = errors.username || errors.email || errors.password || 'Please fix the highlighted errors.';
+      setFormError(firstError);
+      toast.error(firstError);
       return false;
     }
 
+    setFieldErrors({});
+    setFormError(null);
     return true;
   };
 
@@ -88,12 +140,13 @@ const Auth = () => {
   const handleLoginSubmit = async () => {
     const { error } = await signIn(email, password);
     if (error) {
-      if (error.message.includes('Invalid login credentials')) {
-        toast.error('Invalid email or password');
-      } else {
-        toast.error(error.message);
-      }
+      const message = error.message.includes('Invalid login credentials')
+        ? 'Invalid email or password'
+        : error.message;
+      setFormError(message);
+      toast.error(message);
     } else {
+      setFormError(null);
       toast.success('Welcome back!');
       if (rememberMe) {
         localStorage.setItem('wec_remembered_email', email);
@@ -107,34 +160,49 @@ const Auth = () => {
 
   const handleSignUpSubmit = async () => {
     if (!username || username.length < 3) {
-      toast.error('Username must be at least 3 characters');
+      const message = 'Username must be at least 3 characters';
+      setFieldErrors((prev) => ({ ...prev, username: message }));
+      setFormError(message);
+      toast.error(message);
       return;
     }
     if (usernameStatus === 'taken') {
-      toast.error('That username is already taken');
+      const message = 'That username is already taken';
+      setFieldErrors((prev) => ({ ...prev, username: message }));
+      setFormError(message);
+      toast.error(message);
       return;
     }
     if (usernameStatus === 'invalid') {
-      toast.error('Username can only contain letters, numbers, and underscores');
+      const message = 'Username can only contain letters, numbers, and underscores';
+      setFieldErrors((prev) => ({ ...prev, username: message }));
+      setFormError(message);
+      toast.error(message);
       return;
     }
     if (usernameStatus === 'checking') {
-      toast.error('Please wait while we check username availability');
+      const message = 'Please wait while we check username availability';
+      setFieldErrors((prev) => ({ ...prev, username: message }));
+      setFormError(message);
+      toast.error(message);
       return;
     }
 
     const { error } = await signUp(email, password, displayName);
     if (error) {
-      if (error.message.includes('already registered')) {
-        toast.error('This email is already registered. Try logging in instead.');
-      } else {
-        toast.error(error.message);
-      }
+      const message = error.message.includes('already registered')
+        ? 'This email is already registered. Try logging in instead.'
+        : error.message;
+      setFormError(message);
+      toast.error(message);
     } else {
-      await supabase
-        .from('profiles')
-        .update({ username, display_name: displayName || null })
-        .eq('user_id', session?.user?.id || '');
+      setFormError(null);
+      if (supabase && session?.user?.id) {
+        await supabase
+          .from('profiles')
+          .update({ username, display_name: displayName || null })
+          .eq('user_id', session.user.id);
+      }
       toast.success('Account created! Please check your email to verify.');
       const from = (location.state as { from?: string })?.from || '/';
       navigate(from, { replace: true });
@@ -143,15 +211,35 @@ const Auth = () => {
 
   const handleForgotPassword = async () => {
     if (!email.trim()) {
-      toast.error('Please enter your email address first.');
+      const message = 'Please enter your email address first.';
+      setFieldErrors((prev) => ({ ...prev, email: message }));
+      setFormError(message);
+      toast.error(message);
       return;
     }
+    const emailResult = emailSchema.safeParse(email.trim());
+    if (!emailResult.success) {
+      const message = emailResult.error.errors[0].message;
+      setFieldErrors((prev) => ({ ...prev, email: message }));
+      setFormError(message);
+      toast.error(message);
+      return;
+    }
+    if (!supabase) {
+      const message = 'Authentication service is currently unavailable.';
+      setFormError(message);
+      toast.error(message);
+      return;
+    }
+    setFieldErrors((prev) => ({ ...prev, email: undefined }));
+    setFormError(null);
     setIsSubmitting(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setIsSubmitting(false);
     if (error) {
+      setFormError(error.message);
       toast.error(error.message);
     } else {
       toast.success('Password reset email sent. Check your inbox.');
@@ -236,12 +324,18 @@ const Auth = () => {
         </div>
 
         {/* Auth Card */}
-        <div className="glass-card p-8">
+        <div className="glass-card p-6 sm:p-8">
           <h2 className="text-xl text-center mb-6">
             {isLogin ? 'Welcome Back' : 'Create Account'}
           </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {formError && (
+              <Alert variant="destructive" className="break-words">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{formError}</AlertDescription>
+              </Alert>
+            )}
             {!isLogin && (
               <div className="space-y-2">
                 <Label htmlFor="displayName" className="text-muted-foreground">
@@ -275,27 +369,47 @@ const Auth = () => {
                     placeholder="yourname"
                     value={username}
                     onChange={(e) => handleUsernameChange(e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.username) || usernameStatus === 'taken' || usernameStatus === 'invalid'}
+                    aria-describedby={
+                      [
+                        fieldErrors.username ? 'username-error' : null,
+                        username.length >= 3 && usernameStatus !== 'idle' ? 'username-status' : null,
+                        'username-hint',
+                      ]
+                        .filter(Boolean)
+                        .join(' ') || undefined
+                    }
                     className="pl-7 bg-muted/30 border-border"
                     maxLength={20}
                     autoCapitalize="none"
                     autoCorrect="off"
                   />
                 </div>
-                {/* Availability indicator */}
-                {username.length >= 3 && (
-                  <p className={`text-xs mt-1 ${
-                    usernameStatus === 'available' ? 'text-green-500' :
-                    usernameStatus === 'taken' ? 'text-destructive' :
-                    usernameStatus === 'invalid' ? 'text-destructive' :
-                    'text-muted-foreground'
-                  }`}>
-                    {usernameStatus === 'available' && `✓ @${username} is available`}
-                    {usernameStatus === 'taken' && `✗ @${username} is already taken`}
-                    {usernameStatus === 'invalid' && '✗ Only letters, numbers, and underscores allowed'}
-                    {usernameStatus === 'checking' && 'Checking...'}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">3–20 characters. Letters, numbers, underscores only.</p>
+                <FormFieldMessage id="username-error" message={fieldErrors.username} />
+                {/* Availability indicator — kept mounted for assistive tech */}
+                <LiveStatus
+                  id="username-status"
+                  politeness="polite"
+                  className={
+                    username.length >= 3 && usernameStatus !== 'idle'
+                      ? `text-xs mt-1 break-words ${
+                          usernameStatus === 'available'
+                            ? 'text-green-600 dark:text-green-400'
+                            : usernameStatus === 'taken' || usernameStatus === 'invalid'
+                              ? 'text-destructive'
+                              : 'text-muted-foreground'
+                        }`
+                      : undefined
+                  }
+                >
+                  {username.length >= 3 && usernameStatus === 'available' && `✓ @${username} is available`}
+                  {username.length >= 3 && usernameStatus === 'taken' && `✗ @${username} is already taken`}
+                  {username.length >= 3 && usernameStatus === 'invalid' && '✗ Only letters, numbers, and underscores allowed'}
+                  {username.length >= 3 && usernameStatus === 'checking' && 'Checking...'}
+                </LiveStatus>
+                <p id="username-hint" className="text-xs text-muted-foreground">
+                  3–20 characters. Letters, numbers, underscores only.
+                </p>
               </div>
             )}
 
@@ -310,11 +424,17 @@ const Auth = () => {
                   type="email"
                   placeholder="racer@wecpitwall.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearFieldError('email');
+                  }}
                   required
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                   className="pl-10 bg-muted/50 border-border focus:border-primary"
                 />
               </div>
+              <FormFieldMessage id="email-error" message={fieldErrors.email} />
             </div>
 
             <div className="space-y-2">
@@ -328,11 +448,17 @@ const Auth = () => {
                   type="password"
                   placeholder="••••••••"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    clearFieldError('password');
+                  }}
                   required
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'password-error' : undefined}
                   className="pl-10 bg-muted/50 border-border focus:border-primary"
                 />
               </div>
+              <FormFieldMessage id="password-error" message={fieldErrors.password} />
             </div>
 
             <div className="flex justify-between items-center mt-2 mb-4">
@@ -373,7 +499,11 @@ const Auth = () => {
           <div className="mt-6 text-center">
             <button
               type="button"
-              onClick={() => setIsLogin(!isLogin)}
+              onClick={() => {
+                setIsLogin(!isLogin);
+                setFieldErrors({});
+                setFormError(null);
+              }}
               className="text-sm text-muted-foreground hover:text-primary transition-colors"
             >
               {isLogin ? "Don't have an account? " : 'Already have an account? '}

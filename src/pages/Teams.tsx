@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTeamProfile } from '@/hooks/useTeamProfile';
+import { LiveStatus } from '@/components/LiveStatus';
 
 import { teams2025 } from '@/data/wecData';
 
@@ -192,12 +193,20 @@ const Teams = () => {
               {filteredHypercars.map((team, index) => (
                 <TeamCard key={`${team.id}-${index}`} team={team} index={index} />
               ))}
-              {filteredHypercars.length === 0 && (
-                <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
-                  No hypercar teams found{searchQuery ? ` for "${searchQuery}"` : ""}{manufacturerFilter ? ` from ${manufacturerFilter}` : ""}.
-                </div>
-              )}
             </div>
+            <LiveStatus
+              politeness="polite"
+              srOnly={filteredHypercars.length > 0}
+              className={
+                filteredHypercars.length === 0
+                  ? 'py-12 text-center text-muted-foreground text-sm break-words'
+                  : undefined
+              }
+            >
+              {filteredHypercars.length === 0
+                ? `No hypercar teams found${searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ''}${manufacturerFilter ? ` from ${manufacturerFilter}` : ''}.`
+                : `Showing ${filteredHypercars.length} hypercar ${filteredHypercars.length === 1 ? 'team' : 'teams'}${searchQuery.trim() ? ` for "${searchQuery.trim()}"` : ''}${manufacturerFilter ? ` from ${manufacturerFilter}` : ''}.`}
+            </LiveStatus>
           </TabsContent>
 
           <TabsContent value="LMP2">
@@ -205,12 +214,20 @@ const Teams = () => {
               {lmp2.map((team, index) => (
                 <TeamCard key={`${team.id}-${index}`} team={team} index={index} />
               ))}
-              {lmp2.length === 0 && (
-                <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
-                  No LMP2 teams found matching "{searchQuery}".
-                </div>
-              )}
             </div>
+            <LiveStatus
+              politeness="polite"
+              srOnly={lmp2.length > 0}
+              className={
+                lmp2.length === 0
+                  ? 'py-12 text-center text-muted-foreground text-sm break-words'
+                  : undefined
+              }
+            >
+              {lmp2.length === 0
+                ? `No LMP2 teams found${searchQuery.trim() ? ` matching "${searchQuery.trim()}"` : ''}.`
+                : `Showing ${lmp2.length} LMP2 ${lmp2.length === 1 ? 'team' : 'teams'}${searchQuery.trim() ? ` matching "${searchQuery.trim()}"` : ''}.`}
+            </LiveStatus>
           </TabsContent>
 
           <TabsContent value="LMGT3">
@@ -218,12 +235,20 @@ const Teams = () => {
               {lmgt3.map((team, index) => (
                 <TeamCard key={`${team.id}-${index}`} team={team} index={index} />
               ))}
-              {lmgt3.length === 0 && (
-                <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
-                  No LMGT3 teams found matching "{searchQuery}".
-                </div>
-              )}
             </div>
+            <LiveStatus
+              politeness="polite"
+              srOnly={lmgt3.length > 0}
+              className={
+                lmgt3.length === 0
+                  ? 'py-12 text-center text-muted-foreground text-sm break-words'
+                  : undefined
+              }
+            >
+              {lmgt3.length === 0
+                ? `No LMGT3 teams found${searchQuery.trim() ? ` matching "${searchQuery.trim()}"` : ''}.`
+                : `Showing ${lmgt3.length} LMGT3 ${lmgt3.length === 1 ? 'team' : 'teams'}${searchQuery.trim() ? ` matching "${searchQuery.trim()}"` : ''}.`}
+            </LiveStatus>
           </TabsContent>
         </Tabs>
       </main>

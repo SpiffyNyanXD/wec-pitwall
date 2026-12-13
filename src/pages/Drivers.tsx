@@ -9,6 +9,7 @@ import { drivers2024, drivers2026, getDriversByClass } from '@/data/wecData';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDriverProfile } from '@/hooks/useDriverProfile';
 import { getFlagEmoji } from '@/lib/flagUtils';
+import { LiveStatus } from '@/components/LiveStatus';
 
 
 const Drivers = () => {
@@ -173,18 +174,32 @@ const Drivers = () => {
                      normalize(d.nationality ?? '').includes(q);
             });
 
+            const trimmedQuery = searchQuery.trim();
+            const statusMessage =
+              filteredDrivers.length === 0
+                ? trimmedQuery
+                  ? `No drivers found for "${trimmedQuery}"`
+                  : 'No drivers found.'
+                : `Showing ${filteredDrivers.length} ${filteredDrivers.length === 1 ? 'driver' : 'drivers'}${trimmedQuery ? ` for "${trimmedQuery}"` : ''}.`;
+
             return (
               <TabsContent key={carClass} value={carClass}>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredDrivers.map((driver, index) => (
                     <DriverCard key={driver.id} driver={driver} index={index} />
                   ))}
-                  {filteredDrivers.length === 0 && (
-                    <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
-                      No drivers found for "{searchQuery}"
-                    </div>
-                  )}
                 </div>
+                <LiveStatus
+                  politeness="polite"
+                  srOnly={filteredDrivers.length > 0}
+                  className={
+                    filteredDrivers.length === 0
+                      ? 'py-12 text-center text-muted-foreground text-sm break-words'
+                      : undefined
+                  }
+                >
+                  {statusMessage}
+                </LiveStatus>
               </TabsContent>
             );
           })}
