@@ -65,21 +65,21 @@ const Drivers = () => {
               <div className="flex items-center justify-center gap-1 text-wec-gold mb-1">
                 <Trophy className="w-3 h-3" />
               </div>
-              <p className="text-lg font-racing font-bold">{driver.championships}</p>
+              <p className="text-lg font-racing font-bold">{driver.championships ?? '—'}</p>
               <p className="text-[10px] text-muted-foreground uppercase">Titles</p>
             </div>
             <div className="glass-card p-2 rounded-lg">
               <div className="flex items-center justify-center gap-1 text-secondary mb-1">
                 <Flag className="w-3 h-3" />
               </div>
-              <p className="text-lg font-racing font-bold">{driver.leMansWins}</p>
+              <p className="text-lg font-racing font-bold">{driver.leMansWins ?? '—'}</p>
               <p className="text-[10px] text-muted-foreground uppercase">Le Mans</p>
             </div>
             <div className="glass-card p-2 rounded-lg">
               <div className="flex items-center justify-center gap-1 text-primary mb-1">
                 <Medal className="w-3 h-3" />
               </div>
-              <p className="text-lg font-racing font-bold">{driver.wecWins}</p>
+              <p className="text-lg font-racing font-bold">{driver.wecWins ?? '—'}</p>
               <p className="text-[10px] text-muted-foreground uppercase">WEC Wins</p>
             </div>
           </div>
