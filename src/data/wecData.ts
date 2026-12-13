@@ -2344,7 +2344,7 @@ export const circuits = [
 export const drivers2026: Driver[] = [{
     id: 'sebastien-buemi-2026',
     name: 'Sébastien Buemi', firstName: 'Sébastien', lastName: 'Buemi',
-    nationality: 'Swiss', dateOfBirth: '1988-10-31', placeOfBirth: 'Aigle, Vaud, Switzerland', countryFlag: '🏁',
+    nationality: 'Swiss', dateOfBirth: '1988-10-31', placeOfBirth: 'Aigle, Vaud, Switzerland', countryFlag: '🇨🇭',
     team: 'Toyota Gazoo Racing', teamId: 'toyota-8', carNumber: '#8',
     class: 'HYPERCAR', points: 115, position: 1,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2353,7 +2353,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'brendon-hartley-2026',
     name: 'Brendon Hartley', firstName: 'Brendon', lastName: 'Hartley',
-    nationality: 'New Zealander', dateOfBirth: '1989-11-10', placeOfBirth: 'Palmerston North, Manawatū-Whanganui, New Zealand', countryFlag: '🏁',
+    nationality: 'New Zealander', dateOfBirth: '1989-11-10', placeOfBirth: 'Palmerston North, Manawatū-Whanganui, New Zealand', countryFlag: '🇳🇿',
     team: 'Toyota Gazoo Racing', teamId: 'toyota-8', carNumber: '#8',
     class: 'HYPERCAR', points: 115, position: 1,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2362,7 +2362,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'ryo-hirakawa-2026',
     name: 'Ryō Hirakawa', firstName: 'Ryō', lastName: 'Hirakawa',
-    nationality: 'Japanese', dateOfBirth: '1994-03-07', placeOfBirth: 'Kure, Hiroshima, Japan', countryFlag: '🏁',
+    nationality: 'Japanese', dateOfBirth: '1994-03-07', placeOfBirth: 'Kure, Hiroshima, Japan', countryFlag: '🇯🇵',
     team: 'Toyota Gazoo Racing', teamId: 'toyota-8', carNumber: '#8',
     class: 'HYPERCAR', points: 115, position: 1,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2371,7 +2371,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'mike-conway-2026',
     name: 'Mike Conway', firstName: 'Mike', lastName: 'Conway',
-    nationality: 'British', dateOfBirth: '1983-08-19', placeOfBirth: 'Bromley, London, England', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '1983-08-19', placeOfBirth: 'Bromley, London, England', countryFlag: '🇬🇧',
     team: 'Toyota Gazoo Racing', teamId: 'toyota-7', carNumber: '#7',
     class: 'HYPERCAR', points: 97, position: 2,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2380,7 +2380,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'kamui-kobayashi-2026',
     name: 'Kamui Kobayashi', firstName: 'Kamui', lastName: 'Kobayashi',
-    nationality: 'Japanese', dateOfBirth: '1986-09-13', placeOfBirth: 'Amagasaki, Hyōgo, Japan', countryFlag: '🏁',
+    nationality: 'Japanese', dateOfBirth: '1986-09-13', placeOfBirth: 'Amagasaki, Hyōgo, Japan', countryFlag: '🇯🇵',
     team: 'Toyota Gazoo Racing', teamId: 'toyota-7', carNumber: '#7',
     class: 'HYPERCAR', points: 97, position: 2,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2389,7 +2389,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'nyck-de-vries-2026',
     name: 'Nyck de Vries', firstName: 'Nyck', lastName: 'de Vries',
-    nationality: 'Dutch', dateOfBirth: '1995-02-06', placeOfBirth: 'Uitwellingerga, Friesland, Netherlands', countryFlag: '🏁',
+    nationality: 'Dutch', dateOfBirth: '1995-02-06', placeOfBirth: 'Uitwellingerga, Friesland, Netherlands', countryFlag: '🇳🇱',
     team: 'Toyota Gazoo Racing', teamId: 'toyota-7', carNumber: '#7',
     class: 'HYPERCAR', points: 97, position: 2,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2429,7 +2429,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'robin-frijns-2026',
     name: 'Robin Frijns', firstName: 'Robin', lastName: 'Frijns',
-    nationality: 'Dutch', dateOfBirth: '1991-08-07', placeOfBirth: 'Maastricht, Netherlands', countryFlag: '🏁',
+    nationality: 'Dutch', dateOfBirth: '1991-08-07', placeOfBirth: 'Maastricht, Netherlands', countryFlag: '🇳🇱',
     team: 'BMW M Team WRT', teamId: 'bmw-20', carNumber: '#20',
     class: 'HYPERCAR', points: 81, position: 4,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2438,7 +2438,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'rene-rast-2026',
     name: 'René Rast', firstName: 'René', lastName: 'Rast',
-    nationality: 'German', dateOfBirth: '1986-10-26', placeOfBirth: 'Minden, West Germany', countryFlag: '🏁',
+    nationality: 'German', dateOfBirth: '1986-10-26', placeOfBirth: 'Minden, West Germany', countryFlag: '🇩🇪',
     team: 'BMW M Team WRT', teamId: 'bmw-20', carNumber: '#20',
     class: 'HYPERCAR', points: 81, position: 4,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2447,7 +2447,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'sheldon-van-der-linde-2026',
     name: 'Sheldon van der Linde', firstName: 'Sheldon', lastName: 'van der Linde',
-    nationality: 'South African', dateOfBirth: '1999-05-13', placeOfBirth: 'Johannesburg, South Africa', countryFlag: '🏁',
+    nationality: 'South African', dateOfBirth: '1999-05-13', placeOfBirth: 'Johannesburg, South Africa', countryFlag: '🇿🇦',
     team: 'BMW M Team WRT', teamId: 'bmw-20', carNumber: '#20',
     class: 'HYPERCAR', points: 81, position: 4,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2465,7 +2465,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'sebastien-bourdais-2026',
     name: 'Sébastien Bourdais', firstName: 'Sébastien', lastName: 'Bourdais',
-    nationality: 'French', dateOfBirth: '1979-02-28', placeOfBirth: 'Le Mans, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '1979-02-28', placeOfBirth: 'Le Mans, France', countryFlag: '🇫🇷',
     team: 'Cadillac Hertz Team JOTA', teamId: 'cadillac-38', carNumber: '#38',
     class: 'HYPERCAR', points: 81, position: 5,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2474,7 +2474,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'jack-aitken-2026',
     name: 'Jack Aitken', firstName: 'Jack', lastName: 'Aitken',
-    nationality: 'British', dateOfBirth: '1995-09-23', placeOfBirth: 'London, England', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '1995-09-23', placeOfBirth: 'London, England', countryFlag: '🇬🇧',
     team: 'Cadillac Hertz Team JOTA', teamId: 'cadillac-38', carNumber: '#38',
     class: 'HYPERCAR', points: 81, position: 5,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2483,7 +2483,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'alessandro-pier-guidi-2026',
     name: 'Alessandro Pier Guidi', firstName: 'Alessandro', lastName: 'Pier Guidi',
-    nationality: 'Italian', dateOfBirth: '1983-12-18', placeOfBirth: 'Tortona (Italy)', countryFlag: '🏁',
+    nationality: 'Italian', dateOfBirth: '1983-12-18', placeOfBirth: 'Tortona (Italy)', countryFlag: '🇮🇹',
     team: 'Ferrari AF Corse', teamId: 'ferrari-51', carNumber: '#51',
     class: 'HYPERCAR', points: 74, position: 6,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2492,7 +2492,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'james-calado-2026',
     name: 'James Calado', firstName: 'James', lastName: 'Calado',
-    nationality: 'British', dateOfBirth: '1989-06-13', placeOfBirth: 'Cropthorne, Worcestershire, England', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '1989-06-13', placeOfBirth: 'Cropthorne, Worcestershire, England', countryFlag: '🇬🇧',
     team: 'Ferrari AF Corse', teamId: 'ferrari-51', carNumber: '#51',
     class: 'HYPERCAR', points: 74, position: 6,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2501,7 +2501,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'antonio-giovinazzi-2026',
     name: 'Antonio Giovinazzi', firstName: 'Antonio', lastName: 'Giovinazzi',
-    nationality: 'Italian', dateOfBirth: '1993-12-14', placeOfBirth: 'Martina Franca, Taranto, Italy', countryFlag: '🏁',
+    nationality: 'Italian', dateOfBirth: '1993-12-14', placeOfBirth: 'Martina Franca, Taranto, Italy', countryFlag: '🇮🇹',
     team: 'Ferrari AF Corse', teamId: 'ferrari-51', carNumber: '#51',
     class: 'HYPERCAR', points: 74, position: 6,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2510,7 +2510,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'antonio-fuoco-2026',
     name: 'Antonio Fuoco', firstName: 'Antonio', lastName: 'Fuoco',
-    nationality: 'Italian', dateOfBirth: '1996-05-20', placeOfBirth: 'Cariati, Cosenza, Italy', countryFlag: '🏁',
+    nationality: 'Italian', dateOfBirth: '1996-05-20', placeOfBirth: 'Cariati, Cosenza, Italy', countryFlag: '🇮🇹',
     team: 'Ferrari AF Corse', teamId: 'ferrari-50', carNumber: '#50',
     class: 'HYPERCAR', points: 72, position: 7,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2528,7 +2528,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'nicklas-nielsen-2026',
     name: 'Nicklas Nielsen', firstName: 'Nicklas', lastName: 'Nielsen',
-    nationality: 'Danish', dateOfBirth: '1997-02-06', placeOfBirth: 'Hørning, Denmark', countryFlag: '🏁',
+    nationality: 'Danish', dateOfBirth: '1997-02-06', placeOfBirth: 'Hørning, Denmark', countryFlag: '🇩🇰',
     team: 'Ferrari AF Corse', teamId: 'ferrari-50', carNumber: '#50',
     class: 'HYPERCAR', points: 72, position: 7,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2537,7 +2537,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'will-stevens-2026',
     name: 'Will Stevens', firstName: 'Will', lastName: 'Stevens',
-    nationality: 'British', dateOfBirth: '1991-06-28', placeOfBirth: 'Rochford, Essex, England', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '1991-06-28', placeOfBirth: 'Rochford, Essex, England', countryFlag: '🇬🇧',
     team: 'Cadillac Hertz Team JOTA', teamId: 'cadillac-12', carNumber: '#12',
     class: 'HYPERCAR', points: 58, position: 8,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2546,7 +2546,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'norman-nato-2026',
     name: 'Norman Nato', firstName: 'Norman', lastName: 'Nato',
-    nationality: 'French', dateOfBirth: '1992-07-08', placeOfBirth: 'Cannes, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '1992-07-08', placeOfBirth: 'Cannes, France', countryFlag: '🇫🇷',
     team: 'Cadillac Hertz Team JOTA', teamId: 'cadillac-12', carNumber: '#12',
     class: 'HYPERCAR', points: 58, position: 8,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2555,7 +2555,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'antonio-felix-da-costa-2026',
     name: 'António Félix da Costa', firstName: 'António', lastName: 'Félix da Costa',
-    nationality: 'Portuguese', dateOfBirth: '1991-08-31', placeOfBirth: 'Cascais, Lisbon, Portugal', countryFlag: '🏁',
+    nationality: 'Portuguese', dateOfBirth: '1991-08-31', placeOfBirth: 'Cascais, Lisbon, Portugal', countryFlag: '🇵🇹',
     team: 'Alpine Endurance Team', teamId: 'alpine-35', carNumber: '#35',
     class: 'HYPERCAR', points: 57, position: 9,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2564,7 +2564,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'charles-milesi-2026',
     name: 'Charles Milesi', firstName: 'Charles', lastName: 'Milesi',
-    nationality: 'French', dateOfBirth: '2001-03-04', placeOfBirth: 'Chaumont, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '2001-03-04', placeOfBirth: 'Chaumont, France', countryFlag: '🇫🇷',
     team: 'Alpine Endurance Team', teamId: 'alpine-35', carNumber: '#35',
     class: 'HYPERCAR', points: 57, position: 9,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2582,7 +2582,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'frederic-makowiecki-2026',
     name: 'Frédéric Makowiecki', firstName: 'Frédéric', lastName: 'Makowiecki',
-    nationality: 'French', dateOfBirth: '1980-11-22', placeOfBirth: 'Arras, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '1980-11-22', placeOfBirth: 'Arras, France', countryFlag: '🇫🇷',
     team: 'Alpine Endurance Team', teamId: 'alpine-36', carNumber: '#36',
     class: 'HYPERCAR', points: 54, position: 10,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2600,7 +2600,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'victor-martins-2026',
     name: 'Victor Martins', firstName: 'Victor', lastName: 'Martins',
-    nationality: 'French', dateOfBirth: '2001-06-16', placeOfBirth: 'Quincy-sous-Sénart, Essone, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '2001-06-16', placeOfBirth: 'Quincy-sous-Sénart, Essone, France', countryFlag: '🇫🇷',
     team: 'Alpine Endurance Team', teamId: 'alpine-36', carNumber: '#36',
     class: 'HYPERCAR', points: 54, position: 10,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2609,7 +2609,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'yifei-ye-2026',
     name: 'Yifei Ye', firstName: 'Yifei', lastName: 'Ye',
-    nationality: 'Chinese', dateOfBirth: '2000-06-16', placeOfBirth: 'Xi\'an, Shaanxi, China', countryFlag: '🏁',
+    nationality: 'Chinese', dateOfBirth: '2000-06-16', placeOfBirth: 'Xi\'an, Shaanxi, China', countryFlag: '🇨🇳',
     team: 'AF Corse', teamId: 'afcorse-83', carNumber: '#83',
     class: 'HYPERCAR', points: 49, position: 11,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2618,7 +2618,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'robert-kubica-2026',
     name: 'Robert Kubica', firstName: 'Robert', lastName: 'Kubica',
-    nationality: 'Polish', dateOfBirth: '1984-12-07', placeOfBirth: 'Kraków, Poland', countryFlag: '🏁',
+    nationality: 'Polish', dateOfBirth: '1984-12-07', placeOfBirth: 'Kraków, Poland', countryFlag: '🇵🇱',
     team: 'AF Corse', teamId: 'afcorse-83', carNumber: '#83',
     class: 'HYPERCAR', points: 49, position: 11,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2636,7 +2636,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'harry-tincknell-2026',
     name: 'Harry Tincknell', firstName: 'Harry', lastName: 'Tincknell',
-    nationality: 'British', dateOfBirth: '1991-10-29', placeOfBirth: 'Exeter, England', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '1991-10-29', placeOfBirth: 'Exeter, England', countryFlag: '🇬🇧',
     team: 'Aston Martin THOR Team', teamId: 'aston-007', carNumber: '#007',
     class: 'HYPERCAR', points: 42, position: 12,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2654,7 +2654,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'loic-duval-2026',
     name: 'Loïc Duval', firstName: 'Loïc', lastName: 'Duval',
-    nationality: 'French', dateOfBirth: '1982-06-12', placeOfBirth: 'Chartres, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '1982-06-12', placeOfBirth: 'Chartres, France', countryFlag: '🇫🇷',
     team: 'Peugeot TotalEnergies', teamId: 'peugeot-94', carNumber: '#94',
     class: 'HYPERCAR', points: 24, position: 13,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2663,7 +2663,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'malthe-jakobsen-2026',
     name: 'Malthe Jakobsen', firstName: 'Malthe', lastName: 'Jakobsen',
-    nationality: 'Danish', dateOfBirth: '2003-10-29', placeOfBirth: 'Sennels, Denmark', countryFlag: '🏁',
+    nationality: 'Danish', dateOfBirth: '2003-10-29', placeOfBirth: 'Sennels, Denmark', countryFlag: '🇩🇰',
     team: 'Peugeot TotalEnergies', teamId: 'peugeot-94', carNumber: '#94',
     class: 'HYPERCAR', points: 24, position: 13,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2672,7 +2672,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'theo-pourchaire-2026',
     name: 'Théo Pourchaire', firstName: 'Théo', lastName: 'Pourchaire',
-    nationality: 'French', dateOfBirth: '2003-08-20', placeOfBirth: 'Grasse, Alpes-Maritimes, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '2003-08-20', placeOfBirth: 'Grasse, Alpes-Maritimes, France', countryFlag: '🇫🇷',
     team: 'Peugeot TotalEnergies', teamId: 'peugeot-94', carNumber: '#94',
     class: 'HYPERCAR', points: 24, position: 13,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2681,7 +2681,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'andre-lotterer-2026',
     name: 'André Lotterer', firstName: 'André', lastName: 'Lotterer',
-    nationality: 'German', dateOfBirth: '1981-11-19', placeOfBirth: 'Duisburg, North Rhine-Westphalia, West Germany', countryFlag: '🏁',
+    nationality: 'German', dateOfBirth: '1981-11-19', placeOfBirth: 'Duisburg, North Rhine-Westphalia, West Germany', countryFlag: '🇩🇪',
     team: 'Genesis Magma Racing', teamId: 'genesis-17', carNumber: '#17',
     class: 'HYPERCAR', points: 11, position: 14,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2690,7 +2690,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'luis-felipe-derani-2026',
     name: 'Luis Felipe Derani', firstName: 'Luis', lastName: 'Felipe Derani',
-    nationality: 'Brazilian', dateOfBirth: '1993-10-12', placeOfBirth: 'São Paulo, Brazil', countryFlag: '🏁',
+    nationality: 'Brazilian', dateOfBirth: '1993-10-12', placeOfBirth: 'São Paulo, Brazil', countryFlag: '🇧🇷',
     team: 'Genesis Magma Racing', teamId: 'genesis-17', carNumber: '#17',
     class: 'HYPERCAR', points: 11, position: 14,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2699,7 +2699,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'mathys-jaubert-2026',
     name: 'Mathys Jaubert', firstName: 'Mathys', lastName: 'Jaubert',
-    nationality: 'French', dateOfBirth: '2005-03-03', placeOfBirth: 'Salon-de-Provence, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '2005-03-03', placeOfBirth: 'Salon-de-Provence, France', countryFlag: '🇫🇷',
     team: 'Genesis Magma Racing', teamId: 'genesis-17', carNumber: '#17',
     class: 'HYPERCAR', points: 11, position: 14,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2708,7 +2708,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'paul-di-resta-2026',
     name: 'Paul di Resta', firstName: 'Paul', lastName: 'di Resta',
-    nationality: 'British', dateOfBirth: '1986-04-16', placeOfBirth: 'Uphall, West Lothian, Scotland', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '1986-04-16', placeOfBirth: 'Uphall, West Lothian, Scotland', countryFlag: '🇬🇧',
     team: 'Peugeot TotalEnergies', teamId: 'peugeot-93', carNumber: '#93',
     class: 'HYPERCAR', points: 10, position: 15,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2717,7 +2717,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'stoffel-vandoorne-2026',
     name: 'Stoffel Vandoorne', firstName: 'Stoffel', lastName: 'Vandoorne',
-    nationality: 'Belgian', dateOfBirth: '1992-03-26', placeOfBirth: 'Roeselare, West Flanders, Belgium', countryFlag: '🏁',
+    nationality: 'Belgian', dateOfBirth: '1992-03-26', placeOfBirth: 'Roeselare, West Flanders, Belgium', countryFlag: '🇧🇪',
     team: 'Peugeot TotalEnergies', teamId: 'peugeot-93', carNumber: '#93',
     class: 'HYPERCAR', points: 10, position: 15,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2726,7 +2726,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'nick-cassidy-2026',
     name: 'Nick Cassidy', firstName: 'Nick', lastName: 'Cassidy',
-    nationality: 'New Zealander', dateOfBirth: '1994-08-19', placeOfBirth: 'Auckland, New Zealand', countryFlag: '🏁',
+    nationality: 'New Zealander', dateOfBirth: '1994-08-19', placeOfBirth: 'Auckland, New Zealand', countryFlag: '🇳🇿',
     team: 'Peugeot TotalEnergies', teamId: 'peugeot-93', carNumber: '#93',
     class: 'HYPERCAR', points: 10, position: 15,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2735,7 +2735,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'alex-riberas-2026',
     name: 'Alex Riberas', firstName: 'Alex', lastName: 'Riberas',
-    nationality: 'Spanish', dateOfBirth: '1994-01-27', placeOfBirth: 'Barcelona (Spain)', countryFlag: '🏁',
+    nationality: 'Spanish', dateOfBirth: '1994-01-27', placeOfBirth: 'Barcelona (Spain)', countryFlag: '🇪🇸',
     team: 'Aston Martin THOR Team', teamId: 'aston-009', carNumber: '#009',
     class: 'HYPERCAR', points: 6, position: 16,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2744,7 +2744,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'marco-srensen-2026',
     name: 'Marco Sørensen', firstName: 'Marco', lastName: 'Sørensen',
-    nationality: 'Danish', dateOfBirth: '1990-09-06', placeOfBirth: 'relatives = Lasse Sørensen (brother)', countryFlag: '🏁',
+    nationality: 'Danish', dateOfBirth: '1990-09-06', placeOfBirth: 'relatives = Lasse Sørensen (brother)', countryFlag: '🇩🇰',
     team: 'Aston Martin THOR Team', teamId: 'aston-009', carNumber: '#009',
     class: 'HYPERCAR', points: 6, position: 16,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2753,7 +2753,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'mathieu-jaminet-2026',
     name: 'Mathieu Jaminet', firstName: 'Mathieu', lastName: 'Jaminet',
-    nationality: 'French', dateOfBirth: '1994-10-24', placeOfBirth: 'Hayange, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '1994-10-24', placeOfBirth: 'Hayange, France', countryFlag: '🇫🇷',
     team: 'Genesis Magma Racing', teamId: 'genesis-19', carNumber: '#19',
     class: 'HYPERCAR', points: 0, position: 17,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2762,7 +2762,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'paul-loup-chatin-2026',
     name: 'Paul-Loup Chatin', firstName: 'Paul-Loup', lastName: 'Chatin',
-    nationality: 'French', dateOfBirth: '1991-10-19', placeOfBirth: 'Dourdan, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '1991-10-19', placeOfBirth: 'Dourdan, France', countryFlag: '🇫🇷',
     team: 'Genesis Magma Racing', teamId: 'genesis-19', carNumber: '#19',
     class: 'HYPERCAR', points: 0, position: 17,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2771,7 +2771,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'daniel-juncadella-2026',
     name: 'Daniel Juncadella', firstName: 'Daniel', lastName: 'Juncadella',
-    nationality: 'Spanish', dateOfBirth: '1991-05-07', placeOfBirth: 'Barcelona, Spain', countryFlag: '🏁',
+    nationality: 'Spanish', dateOfBirth: '1991-05-07', placeOfBirth: 'Barcelona, Spain', countryFlag: '🇪🇸',
     team: 'Genesis Magma Racing', teamId: 'genesis-19', carNumber: '#19',
     class: 'HYPERCAR', points: 0, position: 17,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2780,7 +2780,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'jonny-edgar-2026',
     name: 'Jonny Edgar', firstName: 'Jonny', lastName: 'Edgar',
-    nationality: 'British', dateOfBirth: '2004-02-13', placeOfBirth: 'Whitehaven, Cumbria, England', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '2004-02-13', placeOfBirth: 'Whitehaven, Cumbria, England', countryFlag: '🇬🇧',
     team: 'TF Sport', teamId: 'tf-sport-33', carNumber: '#33',
     class: 'LMGT3', points: 107, position: 1,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2789,7 +2789,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'nicky-catsburg-2026',
     name: 'Nicky Catsburg', firstName: 'Nicky', lastName: 'Catsburg',
-    nationality: 'Dutch', dateOfBirth: '1988-02-15', placeOfBirth: 'Amersfoort, Netherlands', countryFlag: '🏁',
+    nationality: 'Dutch', dateOfBirth: '1988-02-15', placeOfBirth: 'Amersfoort, Netherlands', countryFlag: '🇳🇱',
     team: 'TF Sport', teamId: 'tf-sport-33', carNumber: '#33',
     class: 'LMGT3', points: 107, position: 1,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2798,7 +2798,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'ben-keating-2026',
     name: 'Ben Keating', firstName: 'Ben', lastName: 'Keating',
-    nationality: 'American', dateOfBirth: '1971-08-18', placeOfBirth: 'Tomball, Texas, U.S.', countryFlag: '🏁',
+    nationality: 'American', dateOfBirth: '1971-08-18', placeOfBirth: 'Tomball, Texas, U.S.', countryFlag: '🇺🇸',
     team: 'TF Sport', teamId: 'tf-sport-33', carNumber: '#33',
     class: 'LMGT3', points: 107, position: 1,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2816,7 +2816,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'riccardo-pera-2026',
     name: 'Riccardo Pera', firstName: 'Riccardo', lastName: 'Pera',
-    nationality: 'Italian', dateOfBirth: '1999-07-04', placeOfBirth: 'Lucca, Italy', countryFlag: '🏁',
+    nationality: 'Italian', dateOfBirth: '1999-07-04', placeOfBirth: 'Lucca, Italy', countryFlag: '🇮🇹',
     team: 'The Bend Manthey', teamId: 'the-bend-manthey-92', carNumber: '#92',
     class: 'LMGT3', points: 99, position: 2,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2843,7 +2843,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'parker-thompson-2026',
     name: 'Parker Thompson', firstName: 'Parker', lastName: 'Thompson',
-    nationality: 'Canadian', dateOfBirth: '1998-03-02', placeOfBirth: 'Red Deer, Alberta, Canada', countryFlag: '🏁',
+    nationality: 'Canadian', dateOfBirth: '1998-03-02', placeOfBirth: 'Red Deer, Alberta, Canada', countryFlag: '🇨🇦',
     team: 'Team WRT', teamId: 'team-wrt-69', carNumber: '#69',
     class: 'LMGT3', points: 78, position: 3,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2861,7 +2861,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'peter-dempsey-2026',
     name: 'Peter Dempsey', firstName: 'Peter', lastName: 'Dempsey',
-    nationality: 'Irish', dateOfBirth: '1986-03-31', placeOfBirth: 'Ashbourne, County Meath, Ireland', countryFlag: '🏁',
+    nationality: 'Irish', dateOfBirth: '1986-03-31', placeOfBirth: 'Ashbourne, County Meath, Ireland', countryFlag: '🇮🇪',
     team: 'Racing Team Turkey by TF', teamId: 'racing-team-turkey-by-tf-34', carNumber: '#34',
     class: 'LMGT3', points: 70, position: 4,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2870,7 +2870,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'salih-yoluc-2026',
     name: 'Salih Yoluç', firstName: 'Salih', lastName: 'Yoluç',
-    nationality: 'Turkish', dateOfBirth: '1985-08-22', placeOfBirth: 'Istanbul, Turkey', countryFlag: '🏁',
+    nationality: 'Turkish', dateOfBirth: '1985-08-22', placeOfBirth: 'Istanbul, Turkey', countryFlag: '🇹🇷',
     team: 'Racing Team Turkey by TF', teamId: 'racing-team-turkey-by-tf-34', carNumber: '#34',
     class: 'LMGT3', points: 70, position: 4,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2888,7 +2888,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'gray-newell-2026',
     name: 'Gray Newell', firstName: 'Gray', lastName: 'Newell',
-    nationality: 'American', dateOfBirth: '1997-10-07', placeOfBirth: 'Seattle, Washington, United States', countryFlag: '🏁',
+    nationality: 'American', dateOfBirth: '1997-10-07', placeOfBirth: 'Seattle, Washington, United States', countryFlag: '🇺🇸',
     team: 'Heart of Racing Team', teamId: 'heart-of-racing-23', carNumber: '#23',
     class: 'LMGT3', points: 69, position: 5,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2897,7 +2897,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'jonny-adam-2026',
     name: 'Jonny Adam', firstName: 'Jonny', lastName: 'Adam',
-    nationality: 'British', dateOfBirth: '1984-09-04', placeOfBirth: 'Kirkcaldy, Scotland', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '1984-09-04', placeOfBirth: 'Kirkcaldy, Scotland', countryFlag: '🇬🇧',
     team: 'Heart of Racing Team', teamId: 'heart-of-racing-23', carNumber: '#23',
     class: 'LMGT3', points: 69, position: 5,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2906,7 +2906,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'eduardo-barrichello-2026',
     name: 'Eduardo Barrichello', firstName: 'Eduardo', lastName: 'Barrichello',
-    nationality: 'Brazilian', placeOfBirth: 'São Paulo, São Paulo State, Brazil', countryFlag: '🏁',
+    nationality: 'Brazilian', placeOfBirth: 'São Paulo, São Paulo State, Brazil', countryFlag: '🇧🇷',
     team: 'Heart of Racing Team', teamId: 'heart-of-racing-23', carNumber: '#23',
     class: 'LMGT3', points: 69, position: 5,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2915,7 +2915,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'francois-heriau-2026',
     name: 'François Hériau', firstName: 'François', lastName: 'Hériau',
-    nationality: 'French', dateOfBirth: '1983-10-25', placeOfBirth: 'Rennes, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '1983-10-25', placeOfBirth: 'Rennes, France', countryFlag: '🇫🇷',
     team: 'Vista AF Corse', teamId: 'vista-af-corse-21', carNumber: '#21',
     class: 'LMGT3', points: 68, position: 6,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2933,7 +2933,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'alessio-rovera-2026',
     name: 'Alessio Rovera', firstName: 'Alessio', lastName: 'Rovera',
-    nationality: 'Italian', dateOfBirth: '1995-06-22', placeOfBirth: 'Varese, Lombardy, Italy', countryFlag: '🏁',
+    nationality: 'Italian', dateOfBirth: '1995-06-22', placeOfBirth: 'Varese, Lombardy, Italy', countryFlag: '🇮🇹',
     team: 'Vista AF Corse', teamId: 'vista-af-corse-21', carNumber: '#21',
     class: 'LMGT3', points: 68, position: 6,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2951,7 +2951,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'zacharie-robichon-2026',
     name: 'Zacharie Robichon', firstName: 'Zacharie', lastName: 'Robichon',
-    nationality: 'Canadian', dateOfBirth: '1992-05-31', placeOfBirth: 'Ottawa, Ontario, Canada', countryFlag: '🏁',
+    nationality: 'Canadian', dateOfBirth: '1992-05-31', placeOfBirth: 'Ottawa, Ontario, Canada', countryFlag: '🇨🇦',
     team: 'Heart of Racing Team', teamId: 'heart-of-racing-27', carNumber: '#27',
     class: 'LMGT3', points: 64, position: 7,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2960,7 +2960,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'mattia-drudi-2026',
     name: 'Mattia Drudi', firstName: 'Mattia', lastName: 'Drudi',
-    nationality: 'Italian', dateOfBirth: '1998-07-16', placeOfBirth: 'Naples, Italy', countryFlag: '🏁',
+    nationality: 'Italian', dateOfBirth: '1998-07-16', placeOfBirth: 'Naples, Italy', countryFlag: '🇮🇹',
     team: 'Heart of Racing Team', teamId: 'heart-of-racing-27', carNumber: '#27',
     class: 'LMGT3', points: 64, position: 7,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2969,7 +2969,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'james-cottingham-2026',
     name: 'James Cottingham', firstName: 'James', lastName: 'Cottingham',
-    nationality: 'British', dateOfBirth: '1984-01-21', placeOfBirth: 'Hertfordshire, England', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '1984-01-21', placeOfBirth: 'Hertfordshire, England', countryFlag: '🇬🇧',
     team: 'Manthey DK Engineering', teamId: 'manthey-dk-engineering-91', carNumber: '#91',
     class: 'LMGT3', points: 64, position: 8,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2987,7 +2987,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'ayhancan-guven-2026',
     name: 'Ayhancan Güven', firstName: 'Ayhancan', lastName: 'Güven',
-    nationality: 'Turkish', dateOfBirth: '1998-01-02', placeOfBirth: 'Istanbul, Turkey', countryFlag: '🏁',
+    nationality: 'Turkish', dateOfBirth: '1998-01-02', placeOfBirth: 'Istanbul, Turkey', countryFlag: '🇹🇷',
     team: 'Manthey DK Engineering', teamId: 'manthey-dk-engineering-91', carNumber: '#91',
     class: 'LMGT3', points: 64, position: 8,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -2996,7 +2996,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'antares-au-2026',
     name: 'Antares Au', firstName: 'Antares', lastName: 'Au',
-    nationality: 'Hong Kong', dateOfBirth: '1979-03-24', placeOfBirth: 'British Hong Kong', countryFlag: '🏁',
+    nationality: 'Hong Kong', dateOfBirth: '1979-03-24', placeOfBirth: 'British Hong Kong', countryFlag: '🇭🇰',
     team: 'Garage 59', teamId: 'garage-59-10', carNumber: '#10',
     class: 'LMGT3', points: 57, position: 9,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3014,7 +3014,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'marvin-kirchhofer-2026',
     name: 'Marvin Kirchhöfer', firstName: 'Marvin', lastName: 'Kirchhöfer',
-    nationality: 'German', dateOfBirth: '1994-03-19', placeOfBirth: 'Leipzig, Germany', countryFlag: '🏁',
+    nationality: 'German', dateOfBirth: '1994-03-19', placeOfBirth: 'Leipzig, Germany', countryFlag: '🇩🇪',
     team: 'Garage 59', teamId: 'garage-59-10', carNumber: '#10',
     class: 'LMGT3', points: 57, position: 9,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3023,7 +3023,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'darren-leung-2026',
     name: 'Darren Leung', firstName: 'Darren', lastName: 'Leung',
-    nationality: 'British', dateOfBirth: '1987-09-25', placeOfBirth: 'Harrogate, England', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '1987-09-25', placeOfBirth: 'Harrogate, England', countryFlag: '🇬🇧',
     team: 'Team WRT', teamId: 'team-wrt-32', carNumber: '#32',
     class: 'LMGT3', points: 48, position: 10,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3032,7 +3032,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'sean-gelael-2026',
     name: 'Sean Gelael', firstName: 'Sean', lastName: 'Gelael',
-    nationality: 'Indonesian', dateOfBirth: '1996-11-01', placeOfBirth: 'Jakarta, Indonesia', countryFlag: '🏁',
+    nationality: 'Indonesian', dateOfBirth: '1996-11-01', placeOfBirth: 'Jakarta, Indonesia', countryFlag: '🇮🇩',
     team: 'Team WRT', teamId: 'team-wrt-32', carNumber: '#32',
     class: 'LMGT3', points: 48, position: 10,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3041,7 +3041,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'augusto-farfus-2026',
     name: 'Augusto Farfus', firstName: 'Augusto', lastName: 'Farfus',
-    nationality: 'Brazilian', dateOfBirth: '1983-09-03', placeOfBirth: 'Curitiba, Paraná, Brazil', countryFlag: '🏁',
+    nationality: 'Brazilian', dateOfBirth: '1983-09-03', placeOfBirth: 'Curitiba, Paraná, Brazil', countryFlag: '🇧🇷',
     team: 'Team WRT', teamId: 'team-wrt-32', carNumber: '#32',
     class: 'LMGT3', points: 48, position: 10,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3050,7 +3050,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'tom-van-rompuy-2026',
     name: 'Tom van Rompuy', firstName: 'Tom', lastName: 'van Rompuy',
-    nationality: 'Belgian', dateOfBirth: '1987-09-08', placeOfBirth: 'Antwerp, Belgium', countryFlag: '🏁',
+    nationality: 'Belgian', dateOfBirth: '1987-09-08', placeOfBirth: 'Antwerp, Belgium', countryFlag: '🇧🇪',
     team: 'Akkodis ASP Team', teamId: 'akkodis-asp-team-78', carNumber: '#78',
     class: 'LMGT3', points: 41, position: 11,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3059,7 +3059,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'hadrien-david-2026',
     name: 'Hadrien David', firstName: 'Hadrien', lastName: 'David',
-    nationality: 'French', dateOfBirth: '2004-02-26', placeOfBirth: 'Royan, France', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '2004-02-26', placeOfBirth: 'Royan, France', countryFlag: '🇫🇷',
     team: 'Akkodis ASP Team', teamId: 'akkodis-asp-team-78', carNumber: '#78',
     class: 'LMGT3', points: 41, position: 11,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3068,7 +3068,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'esteban-masson-2026',
     name: 'Esteban Masson', firstName: 'Esteban', lastName: 'Masson',
-    nationality: 'French', dateOfBirth: '2004-09-18', placeOfBirth: 'Montreal, Quebec, Canada', countryFlag: '🏁',
+    nationality: 'French', dateOfBirth: '2004-09-18', placeOfBirth: 'Montreal, Quebec, Canada', countryFlag: '🇫🇷',
     team: 'Akkodis ASP Team', teamId: 'akkodis-asp-team-78', carNumber: '#78',
     class: 'LMGT3', points: 41, position: 11,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3077,7 +3077,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'petru-umbrarescu-2026',
     name: 'Petru Umbrărescu', firstName: 'Petru', lastName: 'Umbrărescu',
-    nationality: 'Romanian', dateOfBirth: '1993-06-30', placeOfBirth: 'Bacău, Romania', countryFlag: '🏁',
+    nationality: 'Romanian', dateOfBirth: '1993-06-30', placeOfBirth: 'Bacău, Romania', countryFlag: '🇷🇴',
     team: 'Akkodis ASP Team', teamId: 'akkodis-asp-team-87', carNumber: '#87',
     class: 'LMGT3', points: 38, position: 12,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3086,7 +3086,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'clemens-schmid-2026',
     name: 'Clemens Schmid', firstName: 'Clemens', lastName: 'Schmid',
-    nationality: 'Austrian', dateOfBirth: '1990-08-18', placeOfBirth: 'Rum, Austria', countryFlag: '🏁',
+    nationality: 'Austrian', dateOfBirth: '1990-08-18', placeOfBirth: 'Rum, Austria', countryFlag: '🇦🇹',
     team: 'Akkodis ASP Team', teamId: 'akkodis-asp-team-87', carNumber: '#87',
     class: 'LMGT3', points: 38, position: 12,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3095,7 +3095,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'jose-maria-lopez-2026',
     name: 'José María López', firstName: 'José', lastName: 'María López',
-    nationality: 'Argentine', dateOfBirth: '1983-04-26', placeOfBirth: 'Río Tercero, Argentina', countryFlag: '🏁',
+    nationality: 'Argentine', dateOfBirth: '1983-04-26', placeOfBirth: 'Río Tercero, Argentina', countryFlag: '🇦🇷',
     team: 'Akkodis ASP Team', teamId: 'akkodis-asp-team-87', carNumber: '#87',
     class: 'LMGT3', points: 38, position: 12,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3104,7 +3104,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'martin-berry-2026',
     name: 'Martin Berry', firstName: 'Martin', lastName: 'Berry',
-    nationality: 'Australian', dateOfBirth: '1977-06-09', placeOfBirth: 'Melbourne, Australia', countryFlag: '🏁',
+    nationality: 'Australian', dateOfBirth: '1977-06-09', placeOfBirth: 'Melbourne, Australia', countryFlag: '🇦🇺',
     team: 'Iron Lynx', teamId: 'iron-lynx-61', carNumber: '#61',
     class: 'LMGT3', points: 31, position: 13,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3122,7 +3122,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'maxime-martin-2026',
     name: 'Maxime Martin', firstName: 'Maxime', lastName: 'Martin',
-    nationality: 'Belgian', dateOfBirth: '1986-03-20', placeOfBirth: 'Uccle, Belgium', countryFlag: '🏁',
+    nationality: 'Belgian', dateOfBirth: '1986-03-20', placeOfBirth: 'Uccle, Belgium', countryFlag: '🇧🇪',
     team: 'Iron Lynx', teamId: 'iron-lynx-61', carNumber: '#61',
     class: 'LMGT3', points: 31, position: 13,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3131,7 +3131,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'alexander-west-2026',
     name: 'Alexander West', firstName: 'Alexander', lastName: 'West',
-    nationality: 'Swedish', dateOfBirth: '1965-11-07', placeOfBirth: 'Helsinki, Finland', countryFlag: '🏁',
+    nationality: 'Swedish', dateOfBirth: '1965-11-07', placeOfBirth: 'Helsinki, Finland', countryFlag: '🇸🇪',
     team: 'Garage 59', teamId: 'garage-59-58', carNumber: '#58',
     class: 'LMGT3', points: 22, position: 14,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3140,7 +3140,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'finn-gehrsitz-2026',
     name: 'Finn Gehrsitz', firstName: 'Finn', lastName: 'Gehrsitz',
-    nationality: 'German', dateOfBirth: '2004-09-25', placeOfBirth: 'Stuttgart, Germany', countryFlag: '🏁',
+    nationality: 'German', dateOfBirth: '2004-09-25', placeOfBirth: 'Stuttgart, Germany', countryFlag: '🇩🇪',
     team: 'Garage 59', teamId: 'garage-59-58', carNumber: '#58',
     class: 'LMGT3', points: 22, position: 14,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3167,7 +3167,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'matteo-cressoni-2026',
     name: 'Matteo Cressoni', firstName: 'Matteo', lastName: 'Cressoni',
-    nationality: 'Italian', dateOfBirth: '1984-10-28', placeOfBirth: 'Mantua, Italy', countryFlag: '🏁',
+    nationality: 'Italian', dateOfBirth: '1984-10-28', placeOfBirth: 'Mantua, Italy', countryFlag: '🇮🇹',
     team: 'Iron Lynx', teamId: 'iron-lynx-79', carNumber: '#79',
     class: 'LMGT3', points: 18, position: 15,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3176,7 +3176,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'lin-hodenius-2026',
     name: 'Lin Hodenius', firstName: 'Lin', lastName: 'Hodenius',
-    nationality: 'Dutch', dateOfBirth: '2006-08-01', placeOfBirth: 'Amsterdam, Netherlands', countryFlag: '🏁',
+    nationality: 'Dutch', dateOfBirth: '2006-08-01', placeOfBirth: 'Amsterdam, Netherlands', countryFlag: '🇳🇱',
     team: 'Iron Lynx', teamId: 'iron-lynx-79', carNumber: '#79',
     class: 'LMGT3', points: 18, position: 15,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3185,7 +3185,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'stefano-gattuso-2026',
     name: 'Stefano Gattuso', firstName: 'Stefano', lastName: 'Gattuso',
-    nationality: 'Italian', dateOfBirth: '1984-05-03', placeOfBirth: 'Sarnico, Italy', countryFlag: '🏁',
+    nationality: 'Italian', dateOfBirth: '1984-05-03', placeOfBirth: 'Sarnico, Italy', countryFlag: '🇮🇹',
     team: 'Proton Competition', teamId: 'proton-competition-88', carNumber: '#88',
     class: 'LMGT3', points: 16, position: 16,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3194,7 +3194,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'giammarco-levorato-2026',
     name: 'Giammarco Levorato', firstName: 'Giammarco', lastName: 'Levorato',
-    nationality: 'Italian', dateOfBirth: '2003-07-24', placeOfBirth: 'Padova, Italy', countryFlag: '🏁',
+    nationality: 'Italian', dateOfBirth: '2003-07-24', placeOfBirth: 'Padova, Italy', countryFlag: '🇮🇹',
     team: 'Proton Competition', teamId: 'proton-competition-88', carNumber: '#88',
     class: 'LMGT3', points: 16, position: 16,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3203,7 +3203,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'logan-sargeant-2026',
     name: 'Logan Sargeant', firstName: 'Logan', lastName: 'Sargeant',
-    nationality: 'American', dateOfBirth: '2000-12-31', placeOfBirth: 'Fort Lauderdale, Florida, U.S.', countryFlag: '🏁',
+    nationality: 'American', dateOfBirth: '2000-12-31', placeOfBirth: 'Fort Lauderdale, Florida, U.S.', countryFlag: '🇺🇸',
     team: 'Proton Competition', teamId: 'proton-competition-88', carNumber: '#88',
     class: 'LMGT3', points: 16, position: 16,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3230,7 +3230,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'davide-rigon-2026',
     name: 'Davide Rigon', firstName: 'Davide', lastName: 'Rigon',
-    nationality: 'Italian', dateOfBirth: '1986-08-26', placeOfBirth: 'Thiene, Vicenza, Italy', countryFlag: '🏁',
+    nationality: 'Italian', dateOfBirth: '1986-08-26', placeOfBirth: 'Thiene, Vicenza, Italy', countryFlag: '🇮🇹',
     team: 'Vista AF Corse', teamId: 'vista-af-corse-54', carNumber: '#54',
     class: 'LMGT3', points: 13, position: 17,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3248,7 +3248,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'ben-tuck-2026',
     name: 'Ben Tuck', firstName: 'Ben', lastName: 'Tuck',
-    nationality: 'British', dateOfBirth: '1997-03-03', placeOfBirth: 'Sandy, Bedfordshire, England', countryFlag: '🏁',
+    nationality: 'British', dateOfBirth: '1997-03-03', placeOfBirth: 'Sandy, Bedfordshire, England', countryFlag: '🇬🇧',
     team: 'Proton Competition', teamId: 'proton-competition-77', carNumber: '#77',
     class: 'LMGT3', points: 13, position: 18,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
@@ -3263,8 +3263,7 @@ export const drivers2026: Driver[] = [{
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
     biography: '', careerHighlights: [], facts: [],
     championships: null, leMansWins: null, wecWins: null,
-  },
-  {
+  }, {
     id: 'alex-lynn-2026',
     name: 'Alex Lynn', firstName: 'Alex', lastName: 'Lynn',
     nationality: 'British', dateOfBirth: '1993-09-17', placeOfBirth: 'Great Dunmow, England', countryFlag: '🇬🇧',
@@ -3273,7 +3272,7 @@ export const drivers2026: Driver[] = [{
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,
     biography: '', careerHighlights: [], facts: [],
     championships: null, leMansWins: null, wecWins: null,
-  },  {
+  }, {
     id: 'ross-gunn-2026',
     name: 'Ross Gunn', firstName: 'Ross', lastName: 'Gunn',
     nationality: 'British', countryFlag: '🇬🇧',
