@@ -2,40 +2,55 @@
 --
 -- Additive and idempotent. Safe to run twice. No data touched.
 --
--- Security Advisor findings this addresses:
+-- Addresses two Security Advisor groups:
 --   Function Search Path Mutable - five functions without a pinned search_path.
 --   Public / Signed-In Users Can Execute SECURITY DEFINER Function - three
 --   functions callable through the API that should only be called internally.
 --
+-- Written with a catalogue lookup rather than hard-coded signatures, so it
+-- cannot fail on an argument type or an overload it did not expect.
+--
 -- Out of scope here, deliberately: the Security Definer Views and the RLS
 -- init-plan warnings. Separate decisions.
 
--- 1. Pin search_path. An unpinned search_path lets a caller who can create
---    objects in a schema earlier on the path shadow a function or table the
---    function body relies on. Pinning it to the schemas the bodies actually use
---    removes that.
-ALTER FUNCTION public.lowercase_username(text)          SET search_path = public, pg_temp;
-ALTER FUNCTION public.is_username_available(text)       SET search_path = public, pg_temp;
-ALTER FUNCTION public.handle_updated_at()               SET search_path = public, pg_temp;
-ALTER FUNCTION public.handle_new_user()                 SET search_path = public, pg_temp;
-ALTER FUNCTION public.mark_completed_races()            SET search_path = public, pg_temp;
+DO $$
+DECLARE
+  target TEXT;
+  sig    REGPROCEDURE;
+BEGIN
+  -- 1. Pin search_path on the named functions, whatever their signatures are.
+  FOREACH target IN ARRAY ARRAY[
+    'lowercase_username','is_username_available','handle_updated_at',
+    'handle_new_user','mark_completed_races'
+  ] LOOP
+    FOR sig IN
+      SELECT p.oid::regprocedure
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public' AND p.proname = target
+    LOOP
+      EXECUTE format('ALTER FUNCTION %s SET search_path = public, pg_temp', sig);
+    END LOOP;
+  END LOOP;
 
--- 2. Close API execution on the SECURITY DEFINER functions that are internal.
---    handle_new_user is a trigger on auth.users; is_username_available is called
---    from the app's own flow; rls_auto_enable is maintenance. None needs to be
---    invocable by an anonymous or signed-in API caller.
-REVOKE EXECUTE ON FUNCTION public.handle_new_user()               FROM anon, authenticated, PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.is_username_available(text)     FROM anon, authenticated, PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.rls_auto_enable()               FROM anon, authenticated, PUBLIC;
+  -- 2. Close API execution on the SECURITY DEFINER functions that are internal.
+  --    handle_new_user is a trigger on auth.users, is_username_available is
+  --    called from the app's own flow, rls_auto_enable is maintenance. None of
+  --    them needs to be invocable by an anonymous or signed-in API caller.
+  FOREACH target IN ARRAY ARRAY['handle_new_user','is_username_available','rls_auto_enable'] LOOP
+    FOR sig IN
+      SELECT p.oid::regprocedure
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public' AND p.proname = target
+    LOOP
+      EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM anon, authenticated, PUBLIC', sig);
+    END LOOP;
+  END LOOP;
+END $$;
 
 -- ─────────────────────────────────────────────────────────────
--- ROLLBACK
+-- ROLLBACK (by hand; signatures resolved by name as above)
 -- ─────────────────────────────────────────────────────────────
--- ALTER FUNCTION public.lowercase_username(text)      RESET search_path;
--- ALTER FUNCTION public.is_username_available(text)   RESET search_path;
--- ALTER FUNCTION public.handle_updated_at()           RESET search_path;
--- ALTER FUNCTION public.handle_new_user()             RESET search_path;
--- ALTER FUNCTION public.mark_completed_races()        RESET search_path;
--- GRANT EXECUTE ON FUNCTION public.handle_new_user()           TO authenticated;
--- GRANT EXECUTE ON FUNCTION public.is_username_available(text) TO anon, authenticated;
--- GRANT EXECUTE ON FUNCTION public.rls_auto_enable()           TO authenticated;
+-- ALTER FUNCTION public.<name> RESET search_path;   -- for the five names
+-- GRANT EXECUTE ON FUNCTION public.<name> TO authenticated;  -- for the three
