@@ -29,7 +29,9 @@ const SEOHead = ({
     <Helmet>
       <title>{title}</title>
       <meta name="description" content={metaDescription} />
-      <link rel="canonical" href={canonical} />
+      {/* A 404 has no canonical of its own; pointing one at the home page would
+          claim the junk URL is the home page. */}
+      {!noIndex && <link rel="canonical" href={canonical} />}
       {noIndex && <meta name="robots" content="noindex, nofollow" />}
       <meta property="og:title" content={ogTitle || title} />
       <meta property="og:description" content={ogDescription || metaDescription} />

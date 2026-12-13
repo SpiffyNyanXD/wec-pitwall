@@ -1,0 +1,11 @@
+# Security contact for WEC Pitwall.
+#
+# Contact is a PLACEHOLDER on purpose. The old privacy@wecpitwall.com address is
+# unreachable (the domain does not resolve), so no address is published here yet.
+# Replace the mailbox below only once it actually receives mail, and use the same
+# address in the Organization contactPoint in index.html and in the footer.
+
+Contact: mailto:REPLACE_WITH_WORKING_EMAIL
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: en
+Canonical: https://wec-pitwall.vercel.app/.well-known/security.txt
