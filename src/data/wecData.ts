@@ -1149,7 +1149,7 @@ export const drivers2025: Driver[] = [
     position: 2,
     dateOfBirth: '1986-09-13',
     placeOfBirth: 'Amagasaki, Japan',
-    biography: 'Kamui Kobayashi won Le Mans 2025 but narrowly missed the championship.',
+    biography: 'Kamui Kobayashi won the 2026 24 Hours of Le Mans with Toyota #7.',
     careerHighlights: ['2025 Le Mans Winner', 'Team Principal of Toyota WEC'],
     facts: ['Both drives and manages Toyota WEC operations'],
     championships: 2,
@@ -1175,7 +1175,7 @@ export const drivers2025: Driver[] = [
     position: 2,
     dateOfBirth: '1983-08-19',
     placeOfBirth: 'Bromley, England',
-    biography: 'Mike Conway won Le Mans 2025 with Toyota #7.',
+    biography: 'Mike Conway won the 2026 24 Hours of Le Mans with Toyota #7.',
     careerHighlights: ['2025 Le Mans Winner', '2-time Le Mans winner'],
     facts: ['Veteran endurance racer'],
     championships: 1,
@@ -2035,7 +2035,7 @@ export const teams2025: Team[] = [
     fullName: 'Toyota Gazoo Racing', chassis: 'Toyota GR010 Hybrid', engine: 'Toyota 3.5L Twin-Turbo V6 Hybrid',
     teamPrincipal: 'Kamui Kobayashi', base: 'Cologne, Germany', founded: '1999', wecDebut: '2012',
     championships: 6, leMansWins: 6, wecWins: 38, poles: 30, fastestLaps: 34,
-    about: 'Le Mans 2025 winners but narrowly missed the championship. Toyota #7 won the biggest race but lost the title.',
+    about: 'Runners-up in 2025 with 89 points. Toyota #7 won the 2026 24 Hours of Le Mans; the 2025 race went to AF Corse #83.',
     facts: ['2025 Le Mans Winners', 'Nyck de Vries joined the team', 'Kamui Kobayashi serves as driver and team principal']
   },
   { 
