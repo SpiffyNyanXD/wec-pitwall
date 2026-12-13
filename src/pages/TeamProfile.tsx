@@ -13,14 +13,32 @@ import NotFound from './NotFound';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getTeamById, getDriverById, type Team } from '@/data/wecData';
+import { getTeamById, getDriverById, type Driver, type Team } from '@/data/wecData';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { getFlagEmoji } from '@/lib/flagUtils';
 
 
-const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading, teamData, profile }: { teamDrivers: Record<string, unknown>[]; dbDrivers: Record<string, unknown>[] | undefined; dbDriversError: Error | null; isDriversLoading: boolean; teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined }) => (
+type TeamData = Pick<Team, 'chassis' | 'engine' | 'teamPrincipal' | 'base' | 'wecDebut'
+  | 'championships' | 'leMansWins' | 'wecWins' | 'poles' | 'fastestLaps'>;
+
+interface TeamProfileRow {
+  principal: string | null;
+  founded_year: number | null;
+  headquarters: string | null;
+  total_le_mans_wins: number | null;
+  total_wec_wins: number | null;
+  bio: string | null;
+}
+
+interface TeamDriverRow {
+  full_name: string;
+  nationality: string | null;
+  nationality_code: string | null;
+}
+
+const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading, teamData, profile }: { teamDrivers: Driver[]; dbDrivers: TeamDriverRow[] | undefined; dbDriversError: Error | null; isDriversLoading: boolean; teamData: TeamData; profile: TeamProfileRow | null | undefined }) => (
   <div className="glass-card p-6">
     <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
       <Wrench className="w-5 h-5 text-primary" />
@@ -36,12 +54,12 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
         <div className="p-3 rounded-lg bg-muted/30">
           <p className="text-xs text-muted-foreground mb-2">2026 Drivers</p>
           <div className="space-y-1">
-            {dbDrivers.map((d: Record<string, unknown>, i: number) => (
+            {dbDrivers.map((d, i) => (
               <p key={i} className="font-medium text-foreground text-sm">{d.full_name}</p>
             ))}
           </div>
         </div>
-      ) : teamDrivers.map((driver: Record<string, unknown>) => (
+      ) : teamDrivers.map((driver) => (
         <Link
           key={driver?.id}
           to={`/drivers/${driver?.id}`}
@@ -98,7 +116,7 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
   </div>
 );
 
-const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined; teamClass: string; teamPosition: number | string }) => (
+const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { teamData: TeamData; profile: TeamProfileRow | null | undefined; teamClass: string; teamPosition: number | string }) => (
   <div className="glass-card p-6">
     <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
       <Trophy className="w-5 h-5 text-wec-gold" />
@@ -128,7 +146,7 @@ const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { team
 );
 
 
-const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClassBadge }: { team: Record<string, unknown>; teamData: Record<string, unknown>; profile: Record<string, unknown> | null | undefined; isFavorite: boolean; toggleFavorite: () => void; getClassBadge: (c: string) => string }) => (
+const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClassBadge }: { team: Team; teamData: TeamData; profile: TeamProfileRow | null | undefined; isFavorite: boolean; toggleFavorite: () => void; getClassBadge: (c: string) => string }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -137,7 +155,7 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
     {/* Team Color Gradient */}
     <div
       className="absolute top-0 right-0 w-1/2 h-full"
-      style={{ background: `linear-gradient(135deg, ${team.color as string}26 0%, transparent 70%)` }}
+      style={{ background: `linear-gradient(135deg, ${team.color}26 0%, transparent 70%)` }}
     />
 
     <div className="relative">
@@ -145,31 +163,31 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
         {/* Team Logo/Number */}
         <div
           className="w-32 h-32 md:w-40 md:h-40 rounded-2xl flex items-center justify-center shrink-0"
-          style={{ background: `${team.color as string}30`, border: `2px solid ${team.color as string}` }}
+          style={{ background: `${team.color}30`, border: `2px solid ${team.color}` }}
         >
           <span
             className="font-bold"
             style={{
-              color: team.color as string,
-              fontSize: (team.carNumber as string).length > 3 ? '2.5rem' : '3.75rem'
+              color: team.color,
+              fontSize: team.carNumber.length > 3 ? '2.5rem' : '3.75rem'
             }}
           >
-            {team.carNumber as string}
+            {team.carNumber}
           </span>
         </div>
 
         <div className="flex-1">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="outline" className={getClassBadge(team.class as string)}>
-                {team.class as string}
+              <Badge variant="outline" className={getClassBadge(team.class)}>
+                {team.class}
               </Badge>
               {team.class === 'LMP2' && (
                 <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/30 text-xs">
                   Le Mans 24h Only
                 </Badge>
               )}
-              <span className="text-2xl">{team.countryFlag as string}</span>
+              <span className="text-2xl">{team.countryFlag}</span>
             </div>
 
             <Button
@@ -184,31 +202,31 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
           </div>
 
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-2">
-            {team.name as string}
+            {team.name}
           </h1>
-          <p className="text-lg text-muted-foreground mb-1">{teamData.chassis as string}</p>
-          <p className="text-sm text-muted-foreground">Since {teamData.wecDebut as string}</p>
+          <p className="text-lg text-muted-foreground mb-1">{teamData.chassis}</p>
+          <p className="text-sm text-muted-foreground">Since {teamData.wecDebut}</p>
 
           {/* Quick Stats Row */}
           <div className="flex flex-wrap gap-6 mt-6">
             <div className="text-center">
-              <p className="font-racing text-3xl font-bold text-foreground">{team.points as string | number}</p>
+              <p className="font-racing text-3xl font-bold text-foreground">{team.points}</p>
               <p className="text-xs text-muted-foreground uppercase">Points</p>
             </div>
             <div className="text-center">
-              <p className="font-racing text-3xl font-bold text-wec-gold">{(profile?.total_wec_wins as string | number | undefined) ?? (teamData.wecWins as string | number)}</p>
+              <p className="font-racing text-3xl font-bold text-wec-gold">{profile?.total_wec_wins ?? teamData.wecWins}</p>
               <p className="text-xs text-muted-foreground uppercase">Wins</p>
             </div>
             <div className="text-center">
-              <p className="font-racing text-3xl font-bold text-secondary">{(profile?.total_le_mans_wins as string | number | undefined) ?? (teamData.leMansWins as string | number)}</p>
+              <p className="font-racing text-3xl font-bold text-secondary">{profile?.total_le_mans_wins ?? teamData.leMansWins}</p>
               <p className="text-xs text-muted-foreground uppercase">Le Mans</p>
             </div>
             <div className="text-center">
-              <p className="font-racing text-3xl font-bold text-primary">{teamData.poles as string | number}</p>
+              <p className="font-racing text-3xl font-bold text-primary">{teamData.poles}</p>
               <p className="text-xs text-muted-foreground uppercase">Poles</p>
             </div>
             <div className="text-center">
-              <p className="font-racing text-3xl font-bold text-foreground">{teamData.fastestLaps as string | number}</p>
+              <p className="font-racing text-3xl font-bold text-foreground">{teamData.fastestLaps}</p>
               <p className="text-xs text-muted-foreground uppercase">Fastest Laps</p>
             </div>
           </div>
@@ -285,7 +303,9 @@ const TeamProfile = () => {
   );
   const { user } = useAuth();
 
-  const { data: profile } = useTeamProfile(team?.name || '');
+  // The generated Supabase types omit the team profile and driver tables.
+  const { data: profileData } = useTeamProfile(team?.name || '');
+  const profile = profileData as unknown as TeamProfileRow | null | undefined;
 
   // Use DB drivers instead of static data for current drivers list
   const { data: dbDrivers, error: dbDriversError, isLoading: isDriversLoading } = useQuery({
@@ -293,14 +313,15 @@ const TeamProfile = () => {
     queryFn: async () => {
       if (!supabase || !team?.name) return [];
       const { data, error } = await supabase
-        .from('drivers')
+        .from('drivers' as never)
         .select(`
           full_name,
           nationality,
           nationality_code,
           cars!inner(team_name, car_number)
         `)
-        .eq('cars.team_name', team.name);
+        .eq('cars.team_name', team.name)
+        .overrideTypes<TeamDriverRow[], { merge: false }>();
 
       if (error) {
         if (error.code === 'PGRST116') {
@@ -319,7 +340,7 @@ const TeamProfile = () => {
   const mappedDbDrivers = useMemo(() => {
     if (!dbDrivers || dbDrivers.length === 0) return [];
 
-    return dbDrivers.map((d: Record<string, unknown>, index: number) => ({
+    return dbDrivers.map((d, index) => ({
       id: `db-driver-${index}`,
       name: d.full_name,
       nationality: d.nationality || 'Unknown',
@@ -439,7 +460,7 @@ const TeamProfile = () => {
           <BackButton to="/teams" label="Back to Teams" />
         </motion.div>
 
-        <TeamHero team={team} teamData={teamData as unknown as Record<string, unknown>} profile={profile as unknown as Record<string, unknown>} isFavorite={isFavorite} toggleFavorite={toggleFavorite} getClassBadge={getClassBadge} />
+        <TeamHero team={team} teamData={teamData} profile={profile} isFavorite={isFavorite} toggleFavorite={toggleFavorite} getClassBadge={getClassBadge} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column - Team Info */}
