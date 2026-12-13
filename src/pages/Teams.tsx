@@ -165,10 +165,10 @@ const Teams = () => {
         </div>
 
         <Tabs defaultValue="HYPERCAR" className="w-full">
-          <TabsList className="grid w-full max-w-lg grid-cols-3 mb-8 h-12">
-            <TabsTrigger value="HYPERCAR" className="h-10 px-4">Hypercar</TabsTrigger>
-            <TabsTrigger value="LMP2" className="h-10 px-4">LMP2</TabsTrigger>
-            <TabsTrigger value="LMGT3" className="h-10 px-4">LMGT3</TabsTrigger>
+          <TabsList className="grid w-full max-w-lg grid-cols-3 mb-8">
+            <TabsTrigger value="HYPERCAR" className="px-4">Hypercar</TabsTrigger>
+            <TabsTrigger value="LMP2" className="px-4">LMP2</TabsTrigger>
+            <TabsTrigger value="LMGT3" className="px-4">LMGT3</TabsTrigger>
           </TabsList>
 
           <TabsContent value="HYPERCAR">
