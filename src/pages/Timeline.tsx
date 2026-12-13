@@ -160,9 +160,17 @@ const Timeline = () => {
             <div className="flex gap-4 min-w-max md:grid md:grid-cols-4 md:min-w-0 md:gap-6 items-start">
               {seasonRaces.map((race, index) => {
                 const result = getRaceResult(race.id);
+                // The verified race-level winner is authoritative; a stored classification is only
+                // shown when the round has one.
                 const winner = result?.results[0];
-                const isUpcoming = !result;
-                const winnerColor = winner ? (MANUFACTURER_COLORS[winner.manufacturer] || winner.color) : 'transparent';
+                const winnerLabel = race.winner ?? (winner ? `${winner.manufacturer} ${winner.carNumber}` : null);
+                const winnerTeam = race.winningTeam ?? winner?.team;
+                const isUpcoming = !result && !race.winner;
+                const winnerColor = winner
+                  ? (MANUFACTURER_COLORS[winner.manufacturer] || winner.color)
+                  : race.winner
+                    ? (MANUFACTURER_COLORS[race.winner.split(' ')[0]] || 'transparent')
+                    : 'transparent';
 
                 return (
                   <motion.div
@@ -202,8 +210,8 @@ const Timeline = () => {
                           ) : (
                             <div className="flex items-center gap-2">
                               <div className="w-3 h-3 rounded-full" style={{ backgroundColor: winnerColor }} />
-                              <span className="text-sm font-medium truncate">
-                                Winner: {winner?.carNumber}
+                              <span className="text-sm font-medium truncate" title={winnerTeam ?? undefined}>
+                                Winner: {winnerLabel}
                               </span>
                             </div>
                           )}
