@@ -318,7 +318,7 @@ const Standings = () => {
         country: '',
         countryFlag: '🏁',
         wins: 0,
-        entries: 0
+        entries: (dbHypercarDrivers || []).filter(d => d.manufacturer === m.manufacturer).length
       }));
     }
     return getManufacturersStandings();
