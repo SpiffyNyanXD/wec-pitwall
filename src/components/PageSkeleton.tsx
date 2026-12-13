@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion';
+import { LoadingRegion } from '@/components/LiveStatus';
 
 export const SkeletonBox = ({ className = '' }: { className?: string }) => (
   <motion.div
+    aria-hidden="true"
     className={`rounded-lg bg-muted/50 ${className}`}
     animate={{ opacity: [0.5, 0.8, 0.5] }}
     transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
@@ -41,13 +43,16 @@ export const TeamCardSkeleton = () => (
 
 const PageSkeleton = ({ type = 'cards', count = 6 }: { type?: 'cards' | 'races' | 'teams'; count?: number }) => {
   const Skeleton = type === 'races' ? RaceCardSkeleton : type === 'teams' ? TeamCardSkeleton : CardSkeleton;
+  const loadingLabel = type === 'races' ? 'Loading races...' : type === 'teams' ? 'Loading teams...' : 'Loading content...';
 
   return (
-    <div className={`grid gap-3 ${type === 'teams' ? 'md:grid-cols-2 lg:grid-cols-3' : ''}`}>
-      {Array.from({ length: count }).map((_, i) => (
-        <Skeleton key={i} />
-      ))}
-    </div>
+    <LoadingRegion label={loadingLabel}>
+      <div className={`grid gap-3 ${type === 'teams' ? 'md:grid-cols-2 lg:grid-cols-3' : ''}`}>
+        {Array.from({ length: count }).map((_, i) => (
+          <Skeleton key={i} />
+        ))}
+      </div>
+    </LoadingRegion>
   );
 };
 

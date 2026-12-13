@@ -10,6 +10,7 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { SeasonProvider } from "@/contexts/SeasonContext";
 import { SkeletonBox } from "@/components/PageSkeleton";
+import { LoadingRegion } from "@/components/LiveStatus";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { CookieConsentListener } from "@/components/CookieConsentListener";
 
@@ -60,7 +61,7 @@ const RequireAuth = ({ children }: { children: React.ReactNode }) => {
 };
 
 const PageLoader = () => (
-  <div className="min-h-screen bg-background flex items-center justify-center">
+  <LoadingRegion label="Loading page..." className="min-h-screen bg-background flex items-center justify-center">
     <div className="space-y-3 w-full max-w-md px-4">
       <SkeletonBox className="h-8 w-1/2 mx-auto" />
       <SkeletonBox className="h-4 w-3/4 mx-auto" />
@@ -68,7 +69,7 @@ const PageLoader = () => (
         {[1,2,3].map(i => <SkeletonBox key={i} className="h-16 w-full rounded-xl" />)}
       </div>
     </div>
-  </div>
+  </LoadingRegion>
 );
 
 

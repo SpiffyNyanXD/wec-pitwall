@@ -10,6 +10,7 @@ import { getDriverById, getTeamById } from '@/data/wecData';
 import { useDriverProfile } from '@/hooks/useDriverProfile';
 import NotFound from './NotFound';
 import { getFlagEmoji } from '@/lib/flagUtils';
+import { formatDriverProfileStatus } from '@/lib/statusAnnouncements';
 
 
 const DriverHero = ({ driver, profile, age, team, }: { driver: Record<string, unknown>; profile: Record<string, unknown> | null | undefined; age: number | null; team: Record<string, unknown> | null | undefined }) => (
@@ -92,9 +93,11 @@ const DriverStats = ({ profile }: { profile: Record<string, unknown> | null | un
 
 
 const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: Record<string, unknown> | null | undefined; isProfileLoading: boolean; driver: Record<string, unknown> }) => {
+  const driverName = typeof driver.name === 'string' ? driver.name : 'driver';
+
   if (!profile && !isProfileLoading) {
     return (
-      <div className="glass-card p-12 text-center">
+      <div role="status" className="glass-card p-12 text-center">
         <h2 className="text-2xl font-bold mb-2">Extended profile coming soon.</h2>
         <p className="text-muted-foreground">Check back later for detailed career statistics, biography, and more.</p>
       </div>
@@ -102,7 +105,12 @@ const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: Record<
   }
 
   return (
-    <>
+    <div className="space-y-6" aria-busy={isProfileLoading ? 'true' : undefined}>
+      {isProfileLoading && (
+        <span role="status" className="sr-only">
+          {formatDriverProfileStatus(driverName, 'loading')}
+        </span>
+      )}
       <DriverStats profile={profile} />
 
       {/* Biography */}
@@ -158,7 +166,7 @@ const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: Record<
           </ul>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

@@ -12,6 +12,8 @@ import { Badge } from '@/components/ui/badge';
 
 
 import { circuits } from '@/data/wecData';
+import { LiveStatus } from '@/components/LiveStatus';
+import { formatCircuitRaceStatus } from '@/lib/statusAnnouncements';
 
 
 const circuitSlugToDbName: Record<string, string> = {
@@ -47,7 +49,7 @@ const CircuitDetail = () => {
     }
   }, [circuit]);
 
-  const { data: race } = useQuery({
+  const { data: race, isLoading: isRaceLoading, isError: isRaceError } = useQuery({
     queryKey: ['circuit-race', circuit?.id],
     queryFn: async () => {
       if (!supabase || !circuit?.id) return null;
@@ -59,7 +61,10 @@ const CircuitDetail = () => {
         .select('name, scheduled_date, duration_hours, status, start_time_utc')
         .ilike('circuit', `%${dbCircuitName}%`)
         .maybeSingle();
-      if (error) return null;
+      if (error) {
+        if (error.code === 'PGRST116') return null;
+        throw error;
+      }
       return data;
     },
     staleTime: 1000 * 60 * 5,
@@ -227,20 +232,35 @@ const CircuitDetail = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {race ? (
-                  <div className="space-y-4">
-                    <p className="font-bold text-lg text-foreground">{race.name}</p>
-                    <div className="flex flex-col space-y-2 text-muted-foreground">
-                      <p>Date: {formatDateTime(race.scheduled_date)}</p>
-                      <p>Duration: {race.duration_hours} hours</p>
-                      <div className="flex items-center gap-2 mt-2">
-                        Status: {getStatusBadge(race.status)}
+                <LiveStatus srOnly={false} politeness="polite" busy={isRaceLoading}>
+                  {isRaceLoading ? (
+                    <p className="text-muted-foreground">
+                      {formatCircuitRaceStatus(circuit.name, 'loading')}
+                    </p>
+                  ) : isRaceError ? (
+                    <p className="text-muted-foreground">
+                      {formatCircuitRaceStatus(circuit.name, 'error')}
+                    </p>
+                  ) : race ? (
+                    <div className="space-y-4">
+                      <span className="sr-only">
+                        {formatCircuitRaceStatus(circuit.name, 'loaded', race.name)}
+                      </span>
+                      <p className="font-bold text-lg text-foreground">{race.name}</p>
+                      <div className="flex flex-col space-y-2 text-muted-foreground">
+                        <p>Date: {formatDateTime(race.scheduled_date)}</p>
+                        <p>Duration: {race.duration_hours} hours</p>
+                        <div className="flex items-center gap-2 mt-2">
+                          Status: {getStatusBadge(race.status)}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ) : (
-                  <p className="text-muted-foreground">Race information not available yet.</p>
-                )}
+                  ) : (
+                    <p className="text-muted-foreground">
+                      {formatCircuitRaceStatus(circuit.name, 'unavailable')}
+                    </p>
+                  )}
+                </LiveStatus>
               </CardContent>
             </Card>
           </motion.div>

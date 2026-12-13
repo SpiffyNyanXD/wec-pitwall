@@ -4,6 +4,8 @@ import { AuthGate } from "@/components/AuthGate";
 import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
 import { drivers2025 } from '@/data/wecData';
+import { LiveStatus } from '@/components/LiveStatus';
+import { formatDriverComparisonAnnouncement } from '@/lib/statusAnnouncements';
 
 const DriverComparison = () => {
   const [driver1Id, setDriver1Id] = useState<string>('');
@@ -89,6 +91,10 @@ const DriverComparison = () => {
         </div>
 
         {/* Comparison table */}
+        <LiveStatus
+          politeness="polite"
+          message={formatDriverComparisonAnnouncement(driver1?.name, driver2?.name)}
+        />
         {driver1 && driver2 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}

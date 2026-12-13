@@ -12,6 +12,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { AuthGate } from "@/components/AuthGate";
 import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
 import { RaceCardSkeleton } from '@/components/PageSkeleton';
+import { LoadingRegion } from '@/components/LiveStatus';
+import { formatScheduleStatus } from '@/lib/statusAnnouncements';
 
 /**
  * Displays season schedules with computed race statuses, combining the active
@@ -206,14 +208,20 @@ const Schedule = () => {
 
           <TabsContent value="2026">
             {isRacesLoading ? (
-              <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
-                {[...Array(6)].map((_, i) => (
-                  <RaceCardSkeleton key={i} />
-                ))}
+              <LoadingRegion label={formatScheduleStatus('loading')}>
+                <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
+                  {[...Array(6)].map((_, i) => (
+                    <RaceCardSkeleton key={i} />
+                  ))}
+                </div>
+              </LoadingRegion>
+            ) : racesError ? (
+              <div role="alert" className="glass-card p-8 text-center text-muted-foreground border-dashed border-2 border-border/50">
+                {formatScheduleStatus('error', racesError)}
               </div>
-            ) : racesError || mappedRaces2026.length === 0 ? (
-              <div className="glass-card p-8 text-center text-muted-foreground border-dashed border-2 border-border/50">
-                {racesError ? `Error loading races: ${racesError}` : 'No 2026 races available at this time.'}
+            ) : mappedRaces2026.length === 0 ? (
+              <div role="status" className="glass-card p-8 text-center text-muted-foreground border-dashed border-2 border-border/50">
+                {formatScheduleStatus('empty')}
               </div>
             ) : (
               <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">

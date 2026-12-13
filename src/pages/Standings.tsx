@@ -13,6 +13,8 @@ import { AuthGate } from '@/components/AuthGate';
 import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { SeasonYear } from '@/contexts/SeasonContext';
+import { LiveStatus } from '@/components/LiveStatus';
+import { formatSeasonAnnouncement } from '@/lib/statusAnnouncements';
 
 type SeasonStatus = 'completed' | 'in-progress' | 'upcoming';
 
@@ -25,8 +27,8 @@ const SEASON_DATA: Record<SeasonYear, { drivers: typeof drivers2024; teams: type
 
 // Empty state component
 const StandingsEmptyState = ({ message }: { message: string }) => (
-  <div className="glass-card p-8 text-center border-dashed border-2 border-border/50">
-    <Info className="w-8 h-8 text-muted-foreground mx-auto mb-3 opacity-50" />
+  <div role="status" className="glass-card p-8 text-center border-dashed border-2 border-border/50">
+    <Info aria-hidden="true" className="w-8 h-8 text-muted-foreground mx-auto mb-3 opacity-50" />
     <p className="text-muted-foreground">{message}</p>
   </div>
 );
@@ -736,6 +738,10 @@ const Standings = () => {
             </Badge>
             {getSeasonStatusBadge()}
           </div>
+          <LiveStatus
+            politeness="polite"
+            message={formatSeasonAnnouncement(selectedSeason, completedRounds, totalRounds, status)}
+          />
         </motion.div>
 
         {isHistoric ? (
