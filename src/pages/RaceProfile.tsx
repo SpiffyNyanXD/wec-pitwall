@@ -14,6 +14,7 @@ import { races2024, races2025, races2026, raceResults, hypercars2026, lmgt3Teams
 import { useSeasonByYear, useRaces, useRaceResults, useRaceLineups } from '@/hooks/useWecData';
 import { CIRCUIT_TIMEZONES, useTimezone } from '@/hooks/useTimezone';
 import { parseMarginToSeconds } from '@/lib/raceUtils';
+import { buildRaceResultSet } from '@/lib/raceResultSet';
 
 interface CircuitFacts {
   lapLength: string;
@@ -70,53 +71,25 @@ const RaceProfile = () => {
 
   const dbResultSet = useMemo(() => {
     if (!dbRace || !dbResults || dbResults.length === 0) return null;
-    const crews = new Map<string, string[]>();
-    for (const l of dbLineups ?? []) {
-      const list = crews.get(l.car_id) ?? [];
-      list.push(l.drivers.full_name);
-      crews.set(l.car_id, list);
-    }
-    const ordered = [...dbResults].sort(
-      (a, b) => (a.finish_position ?? 999) - (b.finish_position ?? 999)
-    );
-    const fastestRow = ordered.find(r => r.fastest_lap_car_id === r.car_id);
-    const poleRow = ordered.find(r => !!r.pole_time && r.category === 'Hypercar') ?? ordered.find(r => !!r.pole_time);
-    const colorFor = (teamName: string) => {
-      const staticTeam = [...teams2026Static].find(t => t.name === teamName);
-      return staticTeam?.color ?? '#9ca3af';
-    };
-    return {
-      raceId: id ?? '',
-      winner: (() => {
-        // finish_position is the position within class, so the overall winner
-        // is the Hypercar in P1, not simply the first row.
-        const w = ordered.find(r => r.finish_position === 1 && r.category === 'Hypercar') ?? ordered[0];
-        return w ? `${w.manufacturer} #${w.car_number}` : '';
-      })(),
-      winningTeam: (() => {
-        const w = ordered.find(r => r.finish_position === 1 && r.category === 'Hypercar') ?? ordered[0];
-        return w?.team_name ?? '';
-      })(),
-      polePosition: poleRow ? `#${poleRow.car_number} ${poleRow.team_name}` : '',
-      poleTime: poleRow?.pole_time ?? '',
-      fastestLap: fastestRow ? `#${fastestRow.car_number} ${fastestRow.team_name}` : '',
-      fastestLapTime: fastestRow?.fastest_lap_time ?? '',
-      fastestLapDriver: fastestRow ? (crews.get(fastestRow.car_id) ?? []).join(' / ') : '',
-      results: ordered.map((r, i) => ({
-        position: r.finish_position ?? i + 1,
-        carNumber: `#${r.car_number}`,
-        team: r.team_name,
+    return buildRaceResultSet(
+      id ?? '',
+      dbResults.map(r => ({
+        car_id: r.car_id,
+        finish_position: r.finish_position,
+        status: r.status,
+        laps_completed: r.laps_completed,
+        gap: r.gap,
+        pole_time: r.pole_time,
+        fastest_lap_time: r.fastest_lap_time,
+        fastest_lap_car_id: r.fastest_lap_car_id,
+        car_number: r.car_number,
+        team_name: r.team_name,
+        category: r.category,
         manufacturer: r.manufacturer,
-        drivers: crews.get(r.car_id) ?? [],
-        class: r.category === 'Hypercar' ? ('HYPERCAR' as const) : ('LMGT3' as const),
-        laps: r.laps_completed ?? 0,
-        gap: r.gap ?? 'Leader',
-        status: (r.status === 'finished' ? 'Finished' : r.status.toUpperCase()) as 'Finished' | 'DNF' | 'DSQ',
-        color: colorFor(r.team_name),
-        flag: '',
-        isFastestLap: r.car_id === fastestRow?.car_id,
       })),
-    };
+      dbLineups ?? [],
+      (teamName: string) => [...teams2026Static].find(t => t.name === teamName)?.color
+    );
   }, [dbRace, dbResults, dbLineups, id]);
 
   const staticResultSet = raceResults.find(r => r.raceId === id);
