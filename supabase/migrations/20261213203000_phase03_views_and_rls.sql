@@ -16,7 +16,16 @@ ALTER VIEW public.v_hypercar_drivers_standings       SET (security_invoker = on)
 ALTER VIEW public.v_hypercar_manufacturers_standings SET (security_invoker = on);
 ALTER VIEW public.v_lmgt3_teams_standings            SET (security_invoker = on);
 ALTER VIEW public.v_lmgt3_drivers_standings          SET (security_invoker = on);
-ALTER VIEW public.v_car_season_stats                 SET (security_invoker = on);
+-- v_car_season_stats exists in the production database but no tracked migration
+-- creates it, so a clean replay would fail here. Guarded rather than assumed:
+-- where the view exists it is altered exactly as before, where it does not the
+-- migration continues instead of stopping the rebuild.
+DO $$
+BEGIN
+  IF to_regclass('public.v_car_season_stats') IS NOT NULL THEN
+    ALTER VIEW public.v_car_season_stats SET (security_invoker = on);
+  END IF;
+END $$;
 
 -- 2. A security_invoker view runs with the caller's rights, so the caller needs
 --    SELECT on everything the view reads. These are already public-read tables;
@@ -32,7 +41,12 @@ GRANT SELECT ON public.v_hypercar_drivers_standings        TO anon, authenticate
 GRANT SELECT ON public.v_hypercar_manufacturers_standings  TO anon, authenticated;
 GRANT SELECT ON public.v_lmgt3_teams_standings             TO anon, authenticated;
 GRANT SELECT ON public.v_lmgt3_drivers_standings           TO anon, authenticated;
-GRANT SELECT ON public.v_car_season_stats                  TO anon, authenticated;
+DO $$
+BEGIN
+  IF to_regclass('public.v_car_season_stats') IS NOT NULL THEN
+    GRANT SELECT ON public.v_car_season_stats TO anon, authenticated;
+  END IF;
+END $$;
 
 -- 3. Policies: auth.uid() once per query instead of once per row.
 DROP POLICY IF EXISTS "Users can view own profile"   ON public.profiles;
