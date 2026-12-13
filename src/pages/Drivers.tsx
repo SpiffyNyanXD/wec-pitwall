@@ -154,10 +154,12 @@ const Drivers = () => {
           </TabsList>
 
           {(['HYPERCAR', 'LMP2', 'LMGT3'] as const).map((carClass) => {
-            // Use 2026 drivers for hypercar to show new entries
+            // drivers2026 carries the current-season entries for both classes
             const allClassDrivers = carClass === 'HYPERCAR'
-              ? [...getDriversByClass('HYPERCAR'), ...drivers2026]
-              : getDriversByClass(carClass);
+              ? [...getDriversByClass('HYPERCAR'), ...drivers2026.filter(d => d.class === 'HYPERCAR')]
+              : carClass === 'LMGT3'
+                ? [...getDriversByClass('LMGT3'), ...drivers2026.filter(d => d.class === 'LMGT3')]
+                : getDriversByClass(carClass);
 
             const normalize = (str: string) => str
               .normalize('NFD')
