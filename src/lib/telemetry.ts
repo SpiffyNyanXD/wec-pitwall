@@ -23,6 +23,7 @@ export const APP_ROUTE_PATTERNS = [
   "/notifications",
   "/privacy",
   "/cookie-policy",
+  "/cookie-preferences",
   "/compare",
   "/reset-password",
   "/data-request",

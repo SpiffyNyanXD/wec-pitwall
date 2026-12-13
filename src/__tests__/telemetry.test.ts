@@ -44,6 +44,7 @@ describe("Telemetry helpers", () => {
       expect(resolveRoutePattern("/standings")).toBe("/standings");
       expect(resolveRoutePattern("/schedule")).toBe("/schedule");
       expect(resolveRoutePattern("/le-mans")).toBe("/le-mans");
+      expect(resolveRoutePattern("/cookie-preferences")).toBe("/cookie-preferences");
       expect(resolveRoutePattern("/compare")).toBe("/compare");
     });
 

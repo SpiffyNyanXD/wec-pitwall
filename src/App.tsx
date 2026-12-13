@@ -45,6 +45,7 @@ const Notifications = lazy(() => import("./pages/Notifications"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const CookiePolicy = lazy(() => import("./pages/CookiePolicy"));
+const CookiePreferencesPage = lazy(() => import("./pages/CookiePreferencesPage"));
 const DriverComparison = lazy(() => import('./pages/DriverComparison'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Dsar = lazy(() => import('./pages/Dsar'));
@@ -83,6 +84,7 @@ const INNER_SUSPENSE_ROUTES = new Set([
   "/notifications",
   "/privacy",
   "/cookie-policy",
+  "/cookie-preferences",
   "/compare",
   "/reset-password",
   "/data-request",
@@ -120,8 +122,14 @@ const PageTracker = () => {
 const RouteWrapper = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
   const hasInnerSuspense = INNER_SUSPENSE_ROUTES.has(location.pathname);
+  // Pages render <Header />, whose desktop sidebar is fixed and 80px / 256px / 288px wide.
+  // Auth is the only route that renders no Header, so it keeps the full width.
+  const hasSidebar = location.pathname !== '/auth';
   return (
-    <div key={location.pathname}>
+    <div
+      key={location.pathname}
+      className={hasSidebar ? 'md:pl-20 lg:pl-64 3xl:pl-72' : undefined}
+    >
       {children}
       {!hasInnerSuspense && <RouteReadyReporter />}
     </div>
@@ -182,6 +190,12 @@ const App = () => (
               <Route path="/cookie-policy" element={
                 <Suspense fallback={<><Header /></>}>
                   <CookiePolicy />
+                  <RouteReadyReporter />
+                </Suspense>
+              } />
+              <Route path="/cookie-preferences" element={
+                <Suspense fallback={<><Header /></>}>
+                  <CookiePreferencesPage />
                   <RouteReadyReporter />
                 </Suspense>
               } />
