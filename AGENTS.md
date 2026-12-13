@@ -52,7 +52,7 @@ npm install          # install dependencies
 npm run dev          # start dev server (requires PC — see Constraints)
 npm run build        # production build
 npm run lint         # ESLint check
-npm run typecheck    # TypeScript check (if available)
+npm test             # jest
 ```
 
 ---
@@ -77,7 +77,8 @@ public/
   robots.txt         # configured — do not modify
   sitemap.xml        # update when adding new routes
   BingSiteAuth.xml   # Bing Webmaster verification — do not touch
-  og-image.svg       # placeholder — PNG to be added manually
+  og-image.png       # 1200x630 social card, used by og:image and twitter:image
+  og-image.svg       # vector source for that card
 supabase/
   migrations/        # DB schema migrations — do not touch without explicit instruction
 ```
@@ -106,8 +107,10 @@ Tables: `seasons`, `races`, `cars`, `drivers`, `manufacturers`, `race_results`, 
 
 Rules:
 - Current season: 2026 (8 rounds)
-- 2 completed rounds: Imola (Round 2) + Spa (Round 3)
-- Qatar (Round 1) rescheduled to Oct 17, 2026 — `scheduled_date = '2026-10-17'`
+- Round state lives in Supabase, not in this repo. Do not read it out of `wecData.ts`: that static fallback currently
+  marks only Imola completed (round 1), Qatar postponed with `round: null`, and the other seven upcoming, with Spa
+  and Le Mans both carrying round 3.
+- Qatar's static date is `2026-10-17` with status `postponed`
 - Race status values: `completed` | `scheduled` | `postponed` | `cancelled`
 - Calendar display: ORDER BY `scheduled_date`, NOT `round_number`
 - Points scale (Hypercar + LMGT3 6h): P1=25, P2=18, P3=15, P4=12, P5=10, P6=8, P7=6, P8=4, P9=2, P10=1
@@ -122,9 +125,10 @@ Rules:
 | Token | Value |
 |---|---|
 | Background | `#080C16` — `--background: 222 47% 6%` on `:root` and `.dark` |
-| Primary accent | `#E8002D` (WEC Red) |
-| Text primary | `#ffffff` |
-| Text secondary | `#999999` |
+| Primary (links, focus, active states) | `#3C83F6` — `--primary: 217 91% 60%` |
+| WEC red | `#EF4343` — `--wec-red: 0 84% 60%` |
+| Text primary | `#F8FAFC` — `--foreground: 210 40% 98%` |
+| Text secondary | `#94A3B8` — `--muted-foreground: 215 20% 65%` |
 | Card background | `#0B111E` — `--card: 222 47% 8%` |
 
 **Light theme (opt-in, supported):**
@@ -151,8 +155,9 @@ Rules for the light palette:
 - Never use `#000000` for text in light mode.
 
 **Font rules (strict):**
-- `Orbitron` — numbers, times, lap data, race positions ONLY
-- Body sans-serif (app default) — all other text: headings, labels, descriptions
+- Faces come from the tokens in `src/index.css`: `--font-racing: 'Orbitron', sans-serif` and `--font-body: 'Inter', sans-serif`.
+- `Orbitron` (`--font-racing`) — numbers, times, lap data, race positions ONLY
+- `Inter` (`--font-body`, the app default) — all other text: headings, labels, descriptions
 - Do NOT use Orbitron for team names, driver names, or paragraph text
 - Every page must use the same font conventions — no page-specific overrides
 
@@ -269,16 +274,19 @@ Every PR must:
 
 ## Current Season Reference (2026)
 
-| Round | Race | Date | Status |
+Dates and round numbers below are what the static fallback in `src/data/wecData.ts` carries. Live round status comes
+from Supabase; do not treat this table as the season state.
+
+| Round | Race | Date | Round no. (static) |
 |---|---|---|---|
-| 1 | 1812 km of Qatar | Oct 17, 2026 | Rescheduled |
-| 2 | 6 Hours of Imola | Apr 19, 2026 | ✅ Completed |
-| 3 | 6 Hours of Spa | May 9, 2026 | ✅ Completed |
-| 4 | 24 Hours of Le Mans | Jun 13, 2026 | Upcoming |
-| 5 | 6 Hours of São Paulo | Jul 12, 2026 | Upcoming |
-| 6 | Lone Star Le Mans | Sep 6, 2026 | Upcoming |
-| 7 | 6 Hours of Fuji | Sep 13, 2026 | Upcoming |
-| 8 | 8 Hours of Bahrain | Nov 7, 2026 | Upcoming |
+| — | 1812 km of Qatar | Oct 17, 2026 | `null` (postponed) |
+| 1 | 6 Hours of Imola | Apr 19, 2026 | 1 (completed) |
+| 2 | 6 Hours of Spa | May 9, 2026 | 3 |
+| 3 | 24 Hours of Le Mans | Jun 13, 2026 | 3 |
+| 4 | 6 Hours of São Paulo | Jul 12, 2026 | 4 |
+| 5 | Lone Star Le Mans | Sep 6, 2026 | 5 |
+| 6 | 6 Hours of Fuji | Sep 27, 2026 | 6 |
+| 7 | 8 Hours of Bahrain | Nov 7, 2026 | 7 |
 
 2026 Hypercar manufacturers (8): Toyota, Ferrari, BMW, Alpine, Aston Martin, Cadillac, Peugeot, Genesis
 
