@@ -14,7 +14,9 @@ UPDATE races SET round_number=6, status='completed' WHERE id='20000001-0000-0000
 
 -- 2. Entries: drop the ten cars that are not on the 2026 entry list
 DELETE FROM race_results WHERE car_id IN (SELECT id FROM cars WHERE car_number IN ('46','85','101','2','13','59','74','57','150','62') AND season_id='a1b2c3d4-0001-0001-0001-000000000001');
-DELETE FROM driver_profiles WHERE car_id IN (SELECT id FROM cars WHERE car_number IN ('46','85','101','2','13','59','74','57','150','62') AND season_id='a1b2c3d4-0001-0001-0001-000000000001');
+-- driver_profiles is keyed by full_name, not car_id (see src/hooks/useDriverProfile.ts),
+-- so there is no relationship to delete through here. Leaving it out: the drivers rows
+-- below go with the cars through the ON DELETE CASCADE on drivers.car_id.
 DELETE FROM drivers WHERE car_id IN (SELECT id FROM cars WHERE car_number IN ('46','85','101','2','13','59','74','57','150','62') AND season_id='a1b2c3d4-0001-0001-0001-000000000001');
 DELETE FROM cars WHERE id IN ('30000002-0000-0000-0000-000000000019','30000002-0000-0000-0000-000000000020','e9d5a8e4-a6e4-4c7f-aaa4-cd5fa858409a','9a1aa5ef-358b-41f8-bc80-20758b172fb0','9aba6ddf-f92a-493b-b0aa-34c206e86652','41a23b9e-97ce-4699-afe6-b5a704810c76','efc857df-5d37-4e1f-9c04-d34e9b67bb23','588a8025-7ba8-43c8-bba3-8efe234554f1','8c8b2b35-f62b-4f61-be75-b6ea53e3b86e','fbac93c7-e408-4d96-a02d-c0d859efa574');
 
