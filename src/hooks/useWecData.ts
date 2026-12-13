@@ -291,6 +291,25 @@ export function useRaceResults(raceId: string | null) {
   return { data, loading: isLoading, error: error?.message ?? null };
 }
 
+// Race lineups: which drivers were in each car at a given race
+export function useRaceLineups(raceId: string | null) {
+  const { data = [] } = useQuery({
+    queryKey: ['race-lineups', raceId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('driver_lineups')
+        .select('car_id, lineup_order, drivers!inner(full_name)')
+        .eq('race_id', raceId!)
+        .order('lineup_order', { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as unknown as { car_id: string; lineup_order: number | null; drivers: { full_name: string } }[];
+    },
+    enabled: !!raceId,
+    staleTime: 1000 * 60 * 10,
+  });
+  return data;
+}
+
 // Season stats hook
 export function useSeasonStats(seasonId: string | null) {
   const { data = null, isLoading } = useQuery({

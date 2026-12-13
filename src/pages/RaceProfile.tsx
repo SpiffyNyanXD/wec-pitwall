@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 import NotFound from './NotFound';
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toDate } from 'date-fns-tz';
 import { MapPin, Calendar, Clock, Trophy, Flag, Route, Timer, History } from 'lucide-react';
 import Header from '@/components/Header';
@@ -10,7 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { RaceBadge } from '@/components/RaceBadge';
 import { computeAllRaceStatuses } from '@/utils/raceStatus';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { races2024, races2025, races2026, raceResults } from '@/data/wecData';
+import { races2024, races2025, races2026, raceResults, hypercars2026, lmgt3Teams2026 } from '@/data/wecData';
+import { useSeasonByYear, useRaces, useRaceResults, useRaceLineups } from '@/hooks/useWecData';
 import { CIRCUIT_TIMEZONES, useTimezone } from '@/hooks/useTimezone';
 import { parseMarginToSeconds } from '@/lib/raceUtils';
 
@@ -31,6 +32,8 @@ interface CircuitFacts {
 }
 
 const allRaces = [...races2026, ...races2025, ...races2024];
+// Static team list, used only for the team colour on the results table.
+const teams2026Static = [...hypercars2026, ...lmgt3Teams2026];
 const racesForStatus = allRaces.map(race => {
   const session = race.sessions?.find(session => session.type === 'Race');
   const start = session && toDate(`${session.date}T${session.startTime}`, {
@@ -53,7 +56,60 @@ const RaceProfile = () => {
   const { convertTime } = useTimezone();
   
   const race = allRaces.find(r => r.id === id);
-  const raceResult = raceResults.find(r => r.raceId === id);
+
+  // 2026 results come from the database; 2024 and 2025 still come from the
+  // static file until those seasons are migrated.
+  const routeMatch = /^(\d{4})-(\d+)$/.exec(id ?? '');
+  const routeYear = routeMatch ? Number(routeMatch[1]) : null;
+  const routeRound = routeMatch ? Number(routeMatch[2]) : null;
+  const { seasonId: dbSeasonId } = useSeasonByYear(routeYear === 2026 ? 2026 : null);
+  const { data: dbRaces } = useRaces(dbSeasonId);
+  const dbRace = dbRaces.find(r => r.round === routeRound);
+  const { data: dbResults } = useRaceResults(dbRace?.id ?? null);
+  const dbLineups = useRaceLineups(dbRace?.id ?? null);
+
+  const dbResultSet = useMemo(() => {
+    if (!dbRace || !dbResults || dbResults.length === 0) return null;
+    const crews = new Map<string, string[]>();
+    for (const l of dbLineups ?? []) {
+      const list = crews.get(l.car_id) ?? [];
+      list.push(l.drivers.full_name);
+      crews.set(l.car_id, list);
+    }
+    const ordered = [...dbResults].sort(
+      (a, b) => (a.finish_position ?? 999) - (b.finish_position ?? 999)
+    );
+    const fastestRow = ordered.find(r => r.fastest_lap_car_id === r.car_id);
+    const poleRow = ordered.find(r => !!r.pole_time);
+    const colorFor = (teamName: string) => {
+      const staticTeam = [...teams2026Static].find(t => t.name === teamName);
+      return staticTeam?.color ?? '#9ca3af';
+    };
+    return {
+      raceId: id ?? '',
+      polePosition: poleRow ? `#${poleRow.car_number} ${poleRow.team_name}` : '',
+      poleTime: poleRow?.pole_time ?? '',
+      fastestLap: fastestRow ? `#${fastestRow.car_number} ${fastestRow.team_name}` : '',
+      fastestLapTime: fastestRow?.fastest_lap_time ?? '',
+      fastestLapDriver: fastestRow ? (crews.get(fastestRow.car_id) ?? []).join(' / ') : '',
+      results: ordered.map((r, i) => ({
+        position: r.finish_position ?? i + 1,
+        carNumber: `#${r.car_number}`,
+        team: r.team_name,
+        manufacturer: r.manufacturer,
+        drivers: crews.get(r.car_id) ?? [],
+        class: r.category === 'Hypercar' ? ('HYPERCAR' as const) : ('LMGT3' as const),
+        laps: r.laps_completed ?? 0,
+        gap: r.gap ?? 'Leader',
+        status: (r.status === 'finished' ? 'Finished' : r.status.toUpperCase()) as 'Finished' | 'DNF' | 'DSQ',
+        color: colorFor(r.team_name),
+        flag: '',
+        isFastestLap: r.car_id === fastestRow?.car_id,
+      })),
+    };
+  }, [dbRace, dbResults, dbLineups, id]);
+
+  const raceResult = dbResultSet ?? raceResults.find(r => r.raceId === id);
 
   useEffect(() => {
     if (race) {
