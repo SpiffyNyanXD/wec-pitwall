@@ -111,6 +111,7 @@ export function useRaces(seasonId: string | null) {
 
       const normalize = (race: typeof races[number]) => ({
         ...race,
+        round: race.round_number ?? null,
         flag: race.country_code ? getFlagEmoji(race.country_code) : '🏁',
         date: race.scheduled_date,
         duration: race.duration_hours ? `${race.duration_hours} Hours` : undefined,
