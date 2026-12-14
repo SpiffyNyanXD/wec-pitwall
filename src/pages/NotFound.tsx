@@ -1,8 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Home, Calendar, Trophy, ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
+import SEOHead from '@/components/SEOHead';
 
 const quickLinks = [
   { to: '/', label: 'Dashboard', icon: Home },
@@ -12,14 +12,15 @@ const quickLinks = [
 ];
 
 const NotFound = () => {
-  useEffect(() => {
-    document.title = "Page Not Found | WEC Pitwall";
-  }, []);
-
   const location = useLocation();
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="404 — Page not found | WEC Pitwall"
+        description="This page does not exist on WEC Pitwall."
+        noIndex
+      />
       {/* Background effects */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
