@@ -15,8 +15,8 @@ When starting a new session, Jules must run the setup script to ensure dependenc
 ## Design & UI Rules
 
 **CRITICAL: Before making any UI, CSS, or layout changes, you MUST read `DESIGN.md`.**
-- Dark is the default theme. A light palette also exists as a supported option and applies only when a user
-  selects it or their system resolves to it; see Design System below.
+- The theme is `defaultTheme="system"`: dark is the designed look, and a light system resolves to the light
+  palette. Both are supported; see Design System below.
 - Never deviate from the defined color palette or typography rules.
 
 ## Project Overview
@@ -131,26 +131,25 @@ Rules:
 | Text secondary | `#94A3B8` — `--muted-foreground: 215 20% 65%` |
 | Card background | `#0B111E` — `--card: 222 47% 8%` |
 
-**Light theme (opt-in, supported):**
+**Light theme (supported):**
 
-The `.light` block in `src/index.css` is a complete palette, not an exception. It applies only when a user
-picks Light in Settings or their system theme resolves to light. `:root` and `.dark` are untouched by it, so
-the default appearance of every page is unchanged.
+The `.light` block in `src/index.css` is an override layer, not a second palette: it replaces 31 of the 42
+tokens in `:root` and the rest are inherited unchanged. It applies only when a user picks Light in Settings or
+their system theme resolves to light; `:root` and `.dark` are untouched by it.
 
 | Light token | Value |
 |---|---|
 | Page background | `#FAFAFA` |
 | Card | `#FFFFFF` |
-| Secondary surface (`--muted`) | `#F1F3F5` |
-| Heading (`--foreground`) | `#111111` |
-| Body (`--body`) | `#333333` |
-| Muted text (`--muted-foreground`) | `#5F6572` |
-| Border (`--border`) | `#E5E7EB` |
-| Primary button (`--primary`) | `#2563EB` |
+| Muted surface (`--muted: 210 40% 93%`) | `#E6EDF4` |
+| Heading and body text (`--foreground: 222 47% 6%`) | `#080C16` |
+| Muted text (`--muted-foreground: 215 20% 40%`) | `#52637A` |
+| Border (`--border: 214 32% 88%`) | `#D7DFEA` |
+| Primary button (`--primary: 217 91% 50%`) | `#0B64F4` |
 
 Rules for the light palette:
 - Both themes are driven by the same tokens. Never hardcode a hex in a component to make one theme work.
-- `--muted-foreground` on `--muted` must clear 4.5:1. `#5F6572` on `#F1F3F5` is 5.26:1; the earlier
+- `--muted-foreground` on `--muted` must clear 4.5:1. `#52637A` on `#E6EDF4` is 5.19:1; an earlier
   `#6B7280` was 4.35:1 and failed.
 - Never use `#000000` for text in light mode.
 

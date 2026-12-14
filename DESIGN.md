@@ -1,7 +1,7 @@
 # WEC Pitwall Design System
 
 ## Philosophy
-- **Dark by default**: The app ships dark and that is the default appearance. A light palette exists as a supported opt-in (`.light` in `src/index.css`) and applies only when a user selects it or their system resolves to light.
+- **Dark is the designed look, light follows the OS**: the theme is `defaultTheme="system"` (`src/App.tsx`), so a visitor on a light system sees the light palette and a visitor on a dark system sees the dark one. Neither is forced, and dark is what the design is built around.
 - **Data-dense but scannable**: Complex information should be presented clearly without overwhelming the user. Use tabular layouts for numbers.
 - **Professional**: Not a fan blog. The tone and visual style should be objective, sharp, and analytics-focused.
 - **Performance-first**: Minimize heavy animations, rely on CSS transitions, and ensure fast initial loads.
@@ -24,7 +24,7 @@ Every colour comes from a token in `src/index.css`. The hex values below are wha
 
 There is no `--success` token; anything that needs a success colour should use a Tailwind palette value and say so in the component.
 
-Light mode is a full palette, not an override: page `#FAFAFA`, card `#FFFFFF`, secondary surface `#F1F3F5`, heading `#111111`, body `#333333`, muted text `#5F6572`, border `#E5E7EB`, primary `#2563EB`. Muted text on the muted surface must clear 4.5:1; `#5F6572` on `#F1F3F5` is 5.26:1.
+Light mode is an override block, not a second palette: `.light` in `src/index.css` replaces 31 of the 42 tokens in `:root`, and the rest are inherited unchanged, so a component that reads a token `.light` does not set keeps the dark value. The tokens it does set resolve to page `#FAFAFA`, card `#FFFFFF`, muted surface `#E6EDF4`, heading and body text `#080C16`, muted text `#52637A`, border `#D7DFEA`, primary `#0B64F4`. Headings and body text both come from `--foreground`; there is no separate body colour token. Muted text on the muted surface must clear 4.5:1, and `#52637A` on `#E6EDF4` is 5.19:1.
 
 ## Typography
 
@@ -41,7 +41,7 @@ Faces come from tokens: `--font-body: 'Inter', sans-serif` and `--font-racing: '
 
 ## Components
 - **Library**: `shadcn/ui` components exclusively.
-- **Loading States**: `PageSkeleton` for a page-level placeholder and `components/ui/skeleton` for inline ones. Spinners are used only inside the auth flows (`Auth`, `AuthCallback`) where a button is waiting on a request.
+- **Loading States**: `PageSkeleton` for a page-level placeholder and `components/ui/skeleton` for inline ones. Spinners are confined to the auth flows: a full-page centred `Loader2` while the session resolves on `Auth` and `AuthCallback`, and an inline one inside the submit button while a request is in flight.
 
 ## Motion & Animation
 - **Animations**: CSS-only, subtle transitions.
