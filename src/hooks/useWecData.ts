@@ -372,7 +372,7 @@ export function useLastRace() {
         .from('race_results')
         .select(`
           finish_position,
-          cars!inner (
+          cars!race_results_car_id_fkey!inner (
             car_number,
             team_name,
             category,
