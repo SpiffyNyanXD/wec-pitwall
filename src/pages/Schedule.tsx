@@ -199,9 +199,9 @@ const Schedule = () => {
 
         <Tabs defaultValue="2026" className="w-full">
           <TabsList className="grid w-full max-w-xs md:max-w-md grid-cols-3 mb-6 md:mb-8">
-            <TabsTrigger value="2026" className="text-sm md:text-base min-h-[44px] md:min-h-0">2026</TabsTrigger>
-            <TabsTrigger value="2025" className="text-sm md:text-base min-h-[44px] md:min-h-0">2025</TabsTrigger>
-            <TabsTrigger value="2024" className="text-sm md:text-base min-h-[44px] md:min-h-0">2024</TabsTrigger>
+            <TabsTrigger value="2026" className="text-sm md:text-base">2026</TabsTrigger>
+            <TabsTrigger value="2025" className="text-sm md:text-base">2025</TabsTrigger>
+            <TabsTrigger value="2024" className="text-sm md:text-base">2024</TabsTrigger>
           </TabsList>
 
           <TabsContent value="2026">

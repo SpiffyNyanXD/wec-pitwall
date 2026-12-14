@@ -402,7 +402,7 @@ const Standings = () => {
 
         <Tabs defaultValue="drivers" className="w-full">
           <TabsList className="grid w-full max-w-md grid-cols-3 mb-6">
-            <TabsTrigger value="drivers" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
+            <TabsTrigger value="drivers" className="gap-2 text-xs font-bold">
               <User className="w-3 h-3" />
               Drivers
             </TabsTrigger>
@@ -523,11 +523,11 @@ const Standings = () => {
 
         <Tabs defaultValue="drivers" className="w-full">
           <TabsList className="grid w-full max-w-xs grid-cols-2 mb-6">
-            <TabsTrigger value="drivers" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
+            <TabsTrigger value="drivers" className="gap-2 text-xs font-bold">
               <User className="w-3 h-3" />
               Drivers
             </TabsTrigger>
-            <TabsTrigger value="teams" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
+            <TabsTrigger value="teams" className="gap-2 text-xs font-bold">
               <Users className="w-3 h-3" />
               Teams
             </TabsTrigger>
@@ -619,11 +619,11 @@ const Standings = () => {
           {hasLmp2Teams || hasLmp2Drivers ? (
             <Tabs defaultValue="teams" className="w-full">
               <TabsList className="grid w-full max-w-xs grid-cols-2 mb-4">
-                <TabsTrigger value="teams" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
+                <TabsTrigger value="teams" className="gap-2 text-xs font-bold">
                   <Users className="w-3 h-3" />
                   Teams
                 </TabsTrigger>
-                <TabsTrigger value="drivers" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
+                <TabsTrigger value="drivers" className="gap-2 text-xs font-bold">
                   <User className="w-3 h-3" />
                   Drivers
                 </TabsTrigger>
@@ -717,7 +717,7 @@ const Standings = () => {
               value={selectedSeason.toString()} 
               onValueChange={(val) => setSelectedSeason(parseInt(val) as SeasonYear)}
             >
-              <SelectTrigger className="w-[140px] bg-card border-border min-h-[44px] md:min-h-0">
+              <SelectTrigger className="w-[140px] bg-card border-border">
                 <Calendar className="w-4 h-4 mr-2" />
                 <SelectValue />
               </SelectTrigger>
