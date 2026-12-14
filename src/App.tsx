@@ -88,19 +88,21 @@ const ScrollToTop = () => {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    if (hash) {
-      let target: Element | null = null;
+    const scrollToHashTarget = () => {
+      if (!hash) return false;
       try {
-        target = document.querySelector(hash);
+        const target = document.querySelector(hash);
+        if (target) {
+          target.scrollIntoView();
+          return true;
+        }
       } catch {
-        target = null;
+        // A malformed hash is not a valid selector; fall through to the top.
       }
-      if (target) {
-        target.scrollIntoView();
-        return;
-      }
-    }
-    window.scrollTo(0, 0);
+      return false;
+    };
+
+    if (!scrollToHashTarget()) window.scrollTo(0, 0);
   }, [pathname, hash]);
 
   return null;
