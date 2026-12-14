@@ -2251,6 +2251,24 @@ const getTeamMap = (): Map<string, Team> => {
 
 export const getDriverById = (id: string): Driver | undefined => getDriverMap().get(id);
 
+// Which season an id belongs to. The maps above let a later array win, so an id
+// that exists in more than one season resolves to the newest one; these helpers
+// report the same season the profile page is actually rendering, which is what
+// keeps two pages with the same name from sharing one title.
+export const getDriverSeason = (id: string): number | null => {
+  if (drivers2026.some(d => d.id === id)) return 2026;
+  if (drivers2025.some(d => d.id === id)) return 2025;
+  if (drivers2024.some(d => d.id === id)) return 2024;
+  return null;
+};
+
+export const getTeamSeason = (id: string): number | null => {
+  if (hypercars2026.some(t => t.id === id) || lmgt3Teams2026.some(t => t.id === id)) return 2026;
+  if (teams2025.some(t => t.id === id)) return 2025;
+  if (teams2024.some(t => t.id === id)) return 2024;
+  return null;
+};
+
 export const getTeamById = (id: string): Team | undefined => getTeamMap().get(id);
 
 export const getDriversByClass = (carClass: 'HYPERCAR' | 'LMP2' | 'LMGT3'): Driver[] => {

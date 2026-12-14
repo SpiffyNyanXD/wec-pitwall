@@ -1,7 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import NotFound from './NotFound';
 import { motion } from 'framer-motion';
-import { useEffect } from 'react';
 import { MapPin, Route, Timer, Calendar, Info, History } from 'lucide-react';
 import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
@@ -41,12 +40,6 @@ const formatDateTime = (dateString: string) => {
 const CircuitDetail = () => {
   const { id } = useParams<{ id: string }>();
   const circuit = circuits.find(c => c.id === id);
-
-  useEffect(() => {
-    if (circuit) {
-      document.title = `${circuit.name} | Circuits | WEC Pitwall`;
-    }
-  }, [circuit]);
 
   const { data: race } = useQuery({
     queryKey: ['circuit-race', circuit?.id],

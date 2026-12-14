@@ -56,12 +56,6 @@ const RaceProfile = () => {
   const race = allRaces.find(r => r.id === id);
   const raceResult = raceResults.find(r => r.raceId === id);
 
-  useEffect(() => {
-    if (race) {
-      document.title = `${race.name} | Races | WEC Pitwall`;
-    }
-  }, [race]);
-
   const [raceStatuses, setRaceStatuses] = useState(() => computeAllRaceStatuses(racesForStatus));
 
   useEffect(() => {
@@ -287,7 +281,7 @@ const RaceProfile = () => {
       <Header />
 
       <SEOHead
-        title={`${race.name} — WEC Pitwall`}
+        title={`${race.name} (${race.season}) — WEC Pitwall`}
         description={`${race.name} at ${race.circuit}: race results, classification and session times from the ${race.season} FIA WEC season.`}
         url={`/race/${race.id}`}
       />
