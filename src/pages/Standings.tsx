@@ -42,7 +42,7 @@ const Standings = () => {
   const { seasonId: activeSeasonId } = useActiveSeasonId();
   const { data: dbRaces, loading: dbRacesLoading } = useRaces(is2026 ? activeSeasonId : null);
   const { data: dbHypercarDrivers } = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: dbDriverStandings } = useHypercarDriverStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: dbDriverStandings, error: dbDriverStandingsError } = useHypercarDriverStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbHypercarMfg } = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Drivers } = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Teams } = useLmgt3TeamsStandings(is2026 ? SEASON_2026_ID : null);
@@ -491,7 +491,17 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
+                <StandingsEmptyState
+                  message={
+                    isHistoric
+                      ? EMPTY_STATES.NO_STANDINGS
+                      : dbDriverStandingsError
+                        ? 'Driver standings are not available yet. The per-round points table has not been published.'
+                        : seasonStatus === 'completed'
+                          ? 'No driver points have been published for this season.'
+                          : 'Season in progress \u2014 standings will update after each round.'
+                  }
+                />
               )}
             </div>
           </TabsContent>
