@@ -51,7 +51,16 @@ INSERT INTO public.drivers (id, car_id, full_name, source_document) VALUES
   ('d9f3e4a5-6c7d-4e8f-a091-b2c3d4e5f663'::uuid,'30000001-0000-0000-0000-000000000011'::uuid,'Ricky Taylor','FIA WEC 2026 Hypercar final classification - substitute driver, car taken from that round''s official race classification')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.driver_round_points (race_id, driver_id, car_id, points, source_document) VALUES
+-- The transcribed tuples carry four values each; the provenance column is supplied by the
+-- SELECT rather than repeated on 383 rows, which also keeps the column list honest.
+INSERT INTO public.driver_round_points (race_id, driver_id, car_id, points, source_document)
+SELECT
+  v.race_id,
+  v.driver_id,
+  v.car_id,
+  v.points,
+  'FIA WEC 2026 Hypercar final classification - per-round points, pole plus race'
+FROM (VALUES
   ('20000001-0000-0000-0000-000000000002'::uuid,'1f1f5305-ea42-47fc-b5fc-c8c9ea9bba9c'::uuid,'30000001-0000-0000-0000-000000000001'::uuid,25),
   ('20000001-0000-0000-0000-000000000003'::uuid,'1f1f5305-ea42-47fc-b5fc-c8c9ea9bba9c'::uuid,'30000001-0000-0000-0000-000000000001'::uuid,1),
   ('20000001-0000-0000-0000-000000000004'::uuid,'1f1f5305-ea42-47fc-b5fc-c8c9ea9bba9c'::uuid,'30000001-0000-0000-0000-000000000001'::uuid,30),
@@ -435,6 +444,7 @@ INSERT INTO public.driver_round_points (race_id, driver_id, car_id, points, sour
   ('20000001-0000-0000-0000-000000000001'::uuid,'1b0936b4-ba15-4123-9492-98345ab84d59'::uuid,'30000001-0000-0000-0000-000000000017'::uuid,0),
   ('20000001-0000-0000-0000-000000000007'::uuid,'1b0936b4-ba15-4123-9492-98345ab84d59'::uuid,'30000001-0000-0000-0000-000000000017'::uuid,0),
   ('20000001-0000-0000-0000-000000000004'::uuid,'e2a3c58f-4000-4daa-a8b3-a06edce2cb82'::uuid,'30000001-0000-0000-0000-000000000013'::uuid,0)
+) AS v(race_id, driver_id, car_id, points)
 ON CONFLICT (race_id, driver_id) DO UPDATE SET points = EXCLUDED.points, car_id = EXCLUDED.car_id;
 
 CREATE OR REPLACE VIEW public.v_hypercar_driver_standings AS
