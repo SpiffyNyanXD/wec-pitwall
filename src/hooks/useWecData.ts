@@ -183,6 +183,26 @@ export function useHypercarDriversStandings(seasonId: string | null) {
   return { data, loading: isLoading, error: error?.message ?? null };
 }
 
+// Hypercar driver-level standings (one row per driver, from v_hypercar_driver_standings)
+export function useHypercarDriverStandings(seasonId: string | null) {
+  const { data = [], isLoading, error } = useQuery({
+    queryKey: ['hypercar-driver-standings', seasonId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('v_hypercar_driver_standings')
+        .select('*')
+        .eq('season_id', seasonId!)
+        .order('position');
+      if (error) throw error;
+      return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
+    },
+    enabled: !!seasonId,
+    staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
+    gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
+  });
+  return { data, loading: isLoading, error: error?.message ?? null };
+}
+
 // Hypercar Manufacturers standings hook
 export function useHypercarManufacturersStandings(seasonId: string | null) {
   const { data = [], isLoading, error } = useQuery({

@@ -43,6 +43,7 @@ const Standings = () => {
   const { seasonId: activeSeasonId } = useActiveSeasonId();
   const { data: dbRaces, loading: dbRacesLoading } = useRaces(is2026 ? activeSeasonId : null);
   const { data: dbHypercarDrivers } = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: dbDriverStandings } = useHypercarDriverStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbHypercarMfg } = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Drivers } = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Teams } = useLmgt3TeamsStandings(is2026 ? SEASON_2026_ID : null);
@@ -295,10 +296,10 @@ const Standings = () => {
 
   const hypercarDrivers = useMemo(() => {
     if (is2026) {
-      return (dbHypercarDrivers || []).map(d => ({
-        id: d.car_number,
-        name: d.team_name,
-        displayName: d.team_name,
+      return (dbDriverStandings || []).map(d => ({
+        id: d.driver_id ?? d.driver_name,
+        name: d.driver_name,
+        displayName: d.driver_name,
         points: d.total_points,
         position: d.position,
         teamId: d.car_number,
@@ -309,7 +310,7 @@ const Standings = () => {
     }
     return getDriversStandings('HYPERCAR');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drivers, is2026, dbHypercarDrivers, getDriversStandings]);
+  }, [drivers, is2026, dbDriverStandings, getDriversStandings]);
 
   const manufacturersStandings = useMemo(() => {
     if (is2026) {
