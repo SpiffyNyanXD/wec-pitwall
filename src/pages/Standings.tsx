@@ -443,7 +443,11 @@ const Standings = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                   {!isHistoric
                     ? hypercarDrivers.map((driver, index) => (
-                        <DriverRow key={`${driver.id}-${index}`} driver={driver} position={index + 1} />
+                        <DriverRow
+                          key={`${driver.id}-${index}`}
+                          driver={driver}
+                          position={Number(driver.position) || index + 1}
+                        />
                       ))
                     : historicData!.hypercars.drivers.map((driver: Record<string, unknown>, index: number) => (
                         <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
