@@ -12,6 +12,7 @@ import { computeAllRaceStatuses } from '@/utils/raceStatus';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { races2024, races2025, races2026, raceResults } from '@/data/wecData';
 import { CIRCUIT_TIMEZONES, useTimezone } from '@/hooks/useTimezone';
+import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
 import { parseMarginToSeconds } from '@/lib/raceUtils';
 
 interface CircuitFacts {
@@ -52,8 +53,20 @@ const RaceProfile = () => {
   const { id } = useParams();
   const { convertTime } = useTimezone();
   
-  const race = allRaces.find(r => r.id === id);
-  const raceResult = raceResults.find(r => r.raceId === id);
+  // Race links arrive two ways: the static ids ('2026-2') from Schedule, Timeline and the
+  // calendar, and Supabase uuids from the DB-backed widgets (last race, countdown). A uuid
+  // has no static twin, so resolve it to the matching round rather than 404 a real race.
+  const staticRace = allRaces.find(r => r.id === id);
+  const { seasonId: activeSeasonId, loading: activeSeasonLoading } = useActiveSeasonId();
+  const { data: dbRaces, loading: dbRacesLoading } = useRaces(staticRace ? null : (activeSeasonId ?? null));
+  const dbRace = staticRace ? undefined : dbRaces.find(r => r.id === id);
+  const race =
+    staticRace ??
+    (dbRace
+      ? allRaces.find(r => r.date === dbRace.scheduled_date) ??
+        allRaces.find(r => r.round === dbRace.round_number)
+      : undefined);
+  const raceResult = raceResults.find(r => r.raceId === race?.id);
 
   useEffect(() => {
     if (race) {
@@ -74,6 +87,14 @@ const RaceProfile = () => {
   }, [race]);
 
   if (!race) {
+    // A uuid link is still being resolved against the season, so wait rather than 404.
+    if (!staticRace && (activeSeasonLoading || dbRacesLoading)) {
+      return (
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <div className="h-8 w-40 rounded bg-muted animate-pulse" />
+        </div>
+      );
+    }
     return <NotFound />;
   }
 
