@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Trophy, Calendar, ChevronRight } from 'lucide-react';
 import { useLastRace } from '@/hooks/useWecData';
@@ -24,11 +23,9 @@ const LastRaceWidget = () => {
   if (!lastRace) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.6 }}
-      className="glass-card p-5 group h-full flex flex-col"
+    <div
+      className="glass-card p-5 group h-full flex flex-col animate-fade-in"
+      style={{ animationDelay: '0.6s' }}
     >
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold flex items-center gap-2">
@@ -73,7 +70,7 @@ const LastRaceWidget = () => {
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 };
 

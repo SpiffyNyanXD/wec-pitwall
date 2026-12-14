@@ -1,6 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
 import NotFound from './NotFound';
-import { motion } from 'framer-motion';
 import { useEffect } from 'react';
 import { MapPin, Route, Timer, Calendar, Info, History } from 'lucide-react';
 import Header from '@/components/Header';
@@ -89,22 +88,18 @@ const CircuitDetail = () => {
       <Header />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="mb-6"
+        <div
+          className="mb-6 animate-fade-in-left"
         >
           <nav className="text-sm text-zinc-400 mb-2">
             <Link to="/circuits" className="hover:text-primary transition-colors">Circuits</Link>
             {' › '}
             <span className="text-white">{circuit.shortName || circuit.name}</span>
           </nav>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass-card p-6 md:p-8 mb-8"
+        <div
+          className="glass-card p-6 md:p-8 mb-8 animate-fade-in"
         >
           <div className="flex flex-col md:flex-row gap-6 items-start">
             <div className="w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-muted/50 flex items-center justify-center text-6xl md:text-7xl shrink-0">
@@ -128,13 +123,12 @@ const CircuitDetail = () => {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+          <div
+            className="animate-fade-in"
+            style={{ animationDelay: '0.1s' }}
           >
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
@@ -212,12 +206,11 @@ const CircuitDetail = () => {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
+          <div
+            className="animate-fade-in"
+            style={{ animationDelay: '0.2s' }}
           >
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
@@ -243,7 +236,7 @@ const CircuitDetail = () => {
                 )}
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
         </div>
       </main>
     </div>
