@@ -431,8 +431,8 @@ const TeamProfile = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title={`${team.name}${teamSeason ? ` (${teamSeason})` : ''} — WEC Pitwall`}
-        description={`${team.name} — FIA WEC team profile, car entries and driver lineup.`}
+        title={`${team.name}${team.carNumber ? ` ${team.carNumber}` : ''}${teamSeason ? ` (${teamSeason})` : ''} — WEC Pitwall`}
+        description={`${team.name}${team.carNumber ? ` ${team.carNumber}` : ''} — FIA WEC team profile, car entries and driver lineup.`}
         url={`/teams/${team.id}`}
       />
       {/* Background effects */}
