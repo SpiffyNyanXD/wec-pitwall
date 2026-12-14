@@ -12,7 +12,7 @@ import { computeAllRaceStatuses } from '@/utils/raceStatus';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { races2024, races2025, races2026, raceResults } from '@/data/wecData';
 import { CIRCUIT_TIMEZONES, useTimezone } from '@/hooks/useTimezone';
-import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
+import { useActiveSeasonId, useRaceResults, useRaces } from '@/hooks/useWecData';
 import { parseMarginToSeconds } from '@/lib/raceUtils';
 
 interface CircuitFacts {
@@ -91,6 +91,11 @@ const RaceProfile = () => {
     : undefined;
   const race = staticRace ?? staticTwin ?? dbOnlyRace;
   const raceResult = raceResults.find(r => r.raceId === race?.id);
+
+  // A DB-only race has no entry in the static raceResults table, so its classified field comes
+  // straight from race_results. Without this the page prints a Race Results header with nothing
+  // under it, which reads as a race nobody finished.
+  const { data: dbResults } = useRaceResults(dbRace?.id ?? null);
 
   useEffect(() => {
     if (race) {
@@ -461,6 +466,14 @@ const RaceProfile = () => {
                     <span className="font-medium text-wec-gold">{race.winner}</span>
                   </div>
                 )}
+                {!race.winner && dbResults[0] && (
+                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                    <span className="text-muted-foreground">Winner</span>
+                    <span className="font-medium text-wec-gold">
+                      #{dbResults[0].car_number} {dbResults[0].team_name}
+                    </span>
+                  </div>
+                )}
                 {race.winningTeam && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Winning Team</span>
@@ -496,6 +509,40 @@ const RaceProfile = () => {
                 )}
               </CardContent>
             </Card>
+
+            {!raceResult && dbResults.length > 0 && (
+              <Card className="glass-card mt-4">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Flag className="w-5 h-5 text-wec-gold" />
+                    Classification
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-1">
+                  {dbResults.map((row, index) => (
+                    <div
+                      key={row.id}
+                      className="flex items-center gap-3 py-2 border-b border-glass-border last:border-0"
+                    >
+                      <span className="font-racing text-sm w-6 text-center text-muted-foreground">
+                        {row.finish_position ?? index + 1}
+                      </span>
+                      <span className="font-racing text-sm w-8 text-foreground">
+                        #{row.car_number}
+                      </span>
+                      <span className="flex-1 text-sm truncate">
+                        {row.team_name}
+                        <span className="ml-2 text-xs text-muted-foreground">{row.category}</span>
+                      </span>
+                      <span className="font-racing text-sm">
+                        {row.points_drivers}
+                        <span className="text-xs text-muted-foreground ml-1">pts</span>
+                      </span>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
           </motion.div>
 
           {/* Full Results Table */}
