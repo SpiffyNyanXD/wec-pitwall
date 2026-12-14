@@ -1,14 +1,9 @@
 import SEOHead from "@/components/SEOHead";
-import { useEffect } from 'react';
 import { Bell, BellOff } from 'lucide-react';
 import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
 
 const Notifications = () => {
-  useEffect(() => {
-    document.title = 'Notifications | WEC Pitwall';
-  }, []);
-
   return (
     <div className="min-h-screen bg-background">
       <SEOHead title="Notifications" url="/notifications" noIndex={true} />
