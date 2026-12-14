@@ -9,7 +9,7 @@
     <title>WEC Pitwall — FIA WEC Standings, Results, Drivers & Teams</title>
     <meta name="application-name" content="WEC Pitwall" />
     <meta name="apple-mobile-web-app-title" content="WEC Pitwall" />
-    <meta name="description" content="Independent analytics companion for the FIA World Endurance Championship: 2024–2026 standings, results, driver and team profiles, circuits and Le Mans history." />
+    <meta name="description" data-shell content="Independent analytics companion for the FIA World Endurance Championship: 2024–2026 standings, results, driver and team profiles, circuits and Le Mans history." />
     <meta name="theme-color" content="#E8002D" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
@@ -21,9 +21,9 @@
     <link rel="preconnect" href="https://eu.i.posthog.com" />
 
     <!-- Open Graph (WhatsApp, Facebook, Discord previews) -->
-    <meta property="og:title" content="WEC Pitwall — FIA WEC Standings, Results, Drivers & Teams" />
-    <meta property="og:description" content="Independent analytics companion for the FIA World Endurance Championship: 2024–2026 standings, results, driver and team profiles, circuits and Le Mans history." />
-    <meta property="og:url" content="https://wec-pitwall.vercel.app" />
+    <meta property="og:title" data-shell content="WEC Pitwall — FIA WEC Standings, Results, Drivers & Teams" />
+    <meta property="og:description" data-shell content="Independent analytics companion for the FIA World Endurance Championship: 2024–2026 standings, results, driver and team profiles, circuits and Le Mans history." />
+    <meta property="og:url" data-shell content="https://wec-pitwall.vercel.app" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="WEC Pitwall" />
     <meta property="og:locale" content="en_GB" />
@@ -44,8 +44,9 @@
     <meta name="twitter:site" content="@WECPitwall" />
     <meta name="twitter:creator" content="@WECPitwall" />
 
-    <!-- Canonical + apple touch icon -->
-    <link rel="canonical" href="https://wec-pitwall.vercel.app" />
+    <!-- Canonical + apple touch icon. data-shell marks the copies SEOHead
+         replaces at runtime; see src/components/SEOHead.tsx. -->
+    <link rel="canonical" data-shell href="https://wec-pitwall.vercel.app" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <script type="application/ld+json">

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useEffect } from 'react';
 import { MapPin, Route, Timer, Calendar, Info, History } from 'lucide-react';
 import Header from '@/components/Header';
+import SEOHead from '@/components/SEOHead';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { useQuery } from '@tanstack/react-query';
@@ -87,6 +88,12 @@ const CircuitDetail = () => {
       </div>
 
       <Header />
+
+      <SEOHead
+        title={`${circuit.name} — WEC Pitwall`}
+        description={`${circuit.name} in ${circuit.location}, ${circuit.country}: ${circuit.length} lap, ${circuit.turns} turns, lap record ${circuit.lapRecord}, and WEC races held there since ${circuit.firstWEC}.`}
+        url={`/circuit/${circuit.id}`}
+      />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
         <motion.div
