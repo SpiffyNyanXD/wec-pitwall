@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Trophy, Users, User, Crown, Medal, Award, Lock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { AuthModal } from '@/components/AuthModal';
-import { teams2024, drivers2024, teams2025, standings2025, standings2026, hypercars2026 } from '@/data/wecData';
+import { teams2024, drivers2024, teams2025, standings2025, standings2026, hypercars2026, races2026 } from '@/data/wecData';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +16,9 @@ const StandingsWidget = () => {
   const navigate = useNavigate();
 
   const teams = selectedSeason === 2026 ? hypercars2026 : (selectedSeason === 2025 ? teams2025 : teams2024);
+  // Round count comes from the calendar rather than a hardcoded string.
+  const completedRounds2026 = races2026.filter(r => r.status === 'completed').length;
+  const totalRounds2026 = races2026.length;
   const drivers = selectedSeason === 2026 ? standings2026.hypercars.drivers : (selectedSeason === 2025 ? standings2025.hypercars.drivers : drivers2024);
 
   const getMedalIcon = (position: number) => {
@@ -185,7 +188,7 @@ const StandingsWidget = () => {
 
         <div className="flex items-center justify-between mb-3">
           <Badge variant="outline" className={`text-xs ${selectedSeason === 2026 ? 'bg-primary/20 text-primary border-primary/30' : 'bg-green-500/10 text-green-400 border-green-500/30'}`}>
-            {selectedSeason === 2026 ? 'Round 2 / 8' : `${selectedSeason} Season Complete`}
+            {selectedSeason === 2026 ? `${completedRounds2026} / ${totalRounds2026} Rounds` : `${selectedSeason} Season Complete`}
           </Badge>
           <Link to="/standings" className="text-xs text-primary hover:underline">All Championships</Link>
         </div>

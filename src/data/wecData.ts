@@ -199,7 +199,7 @@ export const drivers2024: Driver[] = [
   },
   {
     id: 'hirakawa',
-    name: 'Ryo Hirakawa',
+    name: 'Ryō Hirakawa',
     firstName: 'Ryo',
     lastName: 'Hirakawa',
     nationality: 'Japanese',
@@ -491,7 +491,7 @@ export const drivers2024: Driver[] = [
     lastName: 'Sørensen',
     nationality: 'Danish',
     countryFlag: '🇩🇰',
-    team: 'Heart of Racing',
+    team: 'Heart of Racing Team',
     teamId: 'hor-27',
     carNumber: '#27',
     class: 'LMGT3',
@@ -516,33 +516,29 @@ export const drivers2024: Driver[] = [
   },
   {
     id: 'gunn',
-    name: 'Ian James',
-    firstName: 'Ian',
-    lastName: 'James',
-    nationality: 'American',
-    countryFlag: '🇺🇸',
-    team: 'Heart of Racing',
-    teamId: 'hor-27',
-    carNumber: '#27',
-    class: 'LMGT3',
-    points: 82,
-    position: 1,
-    dateOfBirth: '1969-08-22',
-    placeOfBirth: 'Ohio, USA',
-    biography: 'Ian James is an American racing driver and team owner of Heart of Racing Team. A passionate racer who combines driving with team management.',
+    name: 'Ross Gunn',
+    firstName: 'Ross',
+    lastName: 'Gunn',
+    nationality: 'British',
+    countryFlag: '🇬🇧',
+    team: 'Aston Martin THOR Team',
+    teamId: 'aston-007',
+    carNumber: '#007',
+    class: 'HYPERCAR',
+    points: 42,
+    position: 12,
+    biography: 'Ross Gunn is a British racing driver who races the #007 Aston Martin Valkyrie for Aston Martin THOR Team in the 2026 FIA WEC Hypercar class.',
     careerHighlights: [
-      'IMSA GTD class wins',
-      'Heart of Racing Team founder',
-      'Rolex 24 competitor',
+      '2026 FIA WEC Hypercar driver, Aston Martin THOR Team',
+      'Aston Martin factory GT driver',
     ],
     facts: [
-      'Combines team ownership with driving',
-      'Strong advocate for American motorsport',
-      'Experienced in both GT3 and GT4 machinery',
+      'Born 1997 in the United Kingdom',
+      'Raced the Aston Martin Valkyrie LMH in 2026',
     ],
     championships: 0,
     leMansWins: 0,
-    wecWins: 2,
+    wecWins: 0,
   },
 ];
 
@@ -1086,7 +1082,7 @@ export const drivers2025: Driver[] = [
   },
   {
     id: 'hirakawa-2025',
-    name: 'Ryo Hirakawa',
+    name: 'Ryō Hirakawa',
     firstName: 'Ryo',
     lastName: 'Hirakawa',
     nationality: 'Japanese',
@@ -2112,19 +2108,7 @@ export const teams = teams2024;
 
 export const races2026: Race[] = [
   {
-    id: '2026-1', name: 'Qatar 1812 km', circuit: 'Lusail International Circuit', country: 'Qatar',
-    date: '2026-10-17', duration: '1812 km', duration_hours: 10, status: 'postponed', flag: '🇶🇦', season: 2026, round: null, roundNote: 'Postponed — rescheduled date TBC',
-    trackLength: '5.419 km',
-    sessions: [
-      { type: 'FP1', date: '2026-10-15', startTime: '11:00', endTime: '12:30', duration: '1h 30m' },
-      { type: 'FP2', date: '2026-10-15', startTime: '16:00', endTime: '17:30', duration: '1h 30m' },
-      { type: 'Qualifying', date: '2026-10-16', startTime: '17:30', endTime: '18:30', duration: '1h' },
-      { type: 'Hyperpole', date: '2026-10-16', startTime: '18:40', endTime: '18:55', duration: '15m' },
-      { type: 'Race', date: '2026-10-17', startTime: '12:00', endTime: '22:00', duration: '~10h' },
-    ]
-  },
-  {
-    id: '2026-2', name: '6 Hours of Imola', circuit: 'Autodromo Enzo e Dino Ferrari', country: 'Italy',
+    id: '2026-1', name: '6 Hours of Imola', circuit: 'Autodromo Enzo e Dino Ferrari', country: 'Italy',
     date: '2026-04-19', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇮🇹', season: 2026, round: 1,
     winner: 'Toyota #8', winningTeam: 'Toyota Gazoo Racing',
     trackLength: '4.909 km',
@@ -2137,8 +2121,9 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-3', name: '6 Hours of Spa', circuit: 'Circuit de Spa-Francorchamps', country: 'Belgium',
-    date: '2026-05-09', duration: '6 Hours', duration_hours: 6, status: 'upcoming', flag: '🇧🇪', season: 2026, round: 3,
+    id: '2026-2', name: '6 Hours of Spa-Francorchamps', circuit: 'Circuit de Spa-Francorchamps', country: 'Belgium',
+    date: '2026-05-09', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇧🇪', season: 2026, round: 2,
+    winner: 'BMW #20', winningTeam: 'BMW M Team WRT',
     trackLength: '7.004 km',
     sessions: [
       { type: 'FP1', date: '2026-05-07', startTime: '14:00', endTime: '15:30', duration: '1h 30m' },
@@ -2149,22 +2134,23 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-4', name: '24 Hours of Le Mans', circuit: 'Circuit de la Sarthe', country: 'France',
-    date: '2026-06-13', endDate: '2026-06-14', duration: '24 Hours', duration_hours: 24, status: 'upcoming', flag: '🇫🇷', season: 2026, round: 3,
+    id: '2026-3', name: '24 Hours of Le Mans', circuit: 'Circuit de la Sarthe', country: 'France',
+    date: '2026-06-13', endDate: '2026-06-14', duration: '24 Hours', duration_hours: 24, status: 'completed', flag: '🇫🇷', season: 2026, round: 3,
+    winner: 'Toyota #7', winningTeam: 'Toyota Gazoo Racing',
     trackLength: '13.626 km',
     sessions: [
-            { type: 'FP1', date: '2026-06-08', startTime: '14:00', endTime: '19:00', duration: '5h' },
+      { type: 'FP1', date: '2026-06-08', startTime: '14:00', endTime: '19:00', duration: '5h' },
       { type: 'FP2', date: '2026-06-10', startTime: '14:00', endTime: '19:00', duration: '5h' },
       { type: 'Qualifying', date: '2026-06-09', startTime: '20:00', endTime: '23:00', duration: '3h' },
       { type: 'Hyperpole', date: '2026-06-11', startTime: '20:00', endTime: '21:00', duration: '1h' },
       { type: 'Warm Up', date: '2026-06-13', startTime: '10:00', endTime: '10:30', duration: '30min' },
       { type: 'Race', date: '2026-06-13', startTime: '16:00', endTime: '16:00', duration: '24h' }
-
     ]
   },
   {
-    id: '2026-5', name: '6 Hours of São Paulo', circuit: 'Interlagos', country: 'Brazil',
-    date: '2026-07-12', duration: '6 Hours', duration_hours: 6, status: 'upcoming', flag: '🇧🇷', season: 2026, round: 4,
+    id: '2026-4', name: 'Rolex 6 Hours of São Paulo', circuit: 'Interlagos', country: 'Brazil',
+    date: '2026-07-12', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇧🇷', season: 2026, round: 4,
+    winner: 'BMW #15', winningTeam: 'BMW M Team WRT',
     trackLength: '4.309 km',
     sessions: [
       { type: 'FP1', date: '2026-07-10', startTime: '10:00', endTime: '11:30', duration: '1h 30m' },
@@ -2175,8 +2161,9 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-6', name: 'Lone Star Le Mans', circuit: 'Circuit of the Americas', country: 'USA',
-    date: '2026-09-06', duration: '6 Hours', duration_hours: 6, status: 'upcoming', flag: '🇺🇸', season: 2026, round: 5,
+    id: '2026-5', name: 'Lone Star Le Mans', circuit: 'Circuit of the Americas', country: 'USA',
+    date: '2026-09-06', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇺🇸', season: 2026, round: 5,
+    winner: 'Ferrari #50', winningTeam: 'Ferrari AF Corse',
     trackLength: '5.513 km',
     sessions: [
       { type: 'FP1', date: '2026-09-04', startTime: '12:40', endTime: '14:10', duration: '1h 30m' },
@@ -2187,8 +2174,9 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-7', name: '6 Hours of Fuji', circuit: 'Fuji Speedway', country: 'Japan',
-    date: '2026-09-27', duration: '6 Hours', duration_hours: 6, status: 'upcoming', flag: '🇯🇵', season: 2026, round: 6,
+    id: '2026-6', name: '6 Hours of Fuji', circuit: 'Fuji Speedway', country: 'Japan',
+    date: '2026-09-27', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇯🇵', season: 2026, round: 6,
+    winner: 'Toyota #8', winningTeam: 'Toyota Gazoo Racing',
     trackLength: '4.563 km',
     sessions: [
       { type: 'FP1', date: '2026-09-25', startTime: '11:00', endTime: '12:30', duration: '1h 30m' },
@@ -2199,16 +2187,18 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-8', name: '8 Hours of Bahrain', circuit: 'Bahrain International Circuit', country: 'Bahrain',
-    date: '2026-11-07', duration: '8 Hours', duration_hours: 8, status: 'upcoming', flag: '🇧🇭', season: 2026, round: 7,
-    trackLength: '5.412 km',
-    sessions: [
-      { type: 'FP1', date: '2026-11-05', startTime: '12:15', endTime: '13:45', duration: '1h 30m' },
-      { type: 'FP2', date: '2026-11-05', startTime: '17:30', endTime: '19:00', duration: '1h 30m' },
-      { type: 'Qualifying', date: '2026-11-06', startTime: '16:15', endTime: '17:15', duration: '1h' },
-      { type: 'Hyperpole', date: '2026-11-06', startTime: '17:25', endTime: '17:40', duration: '15m' },
-      { type: 'Race', date: '2026-11-07', startTime: '14:00', endTime: '22:00', duration: '8h' },
-    ]
+    id: '2026-7', name: '6 Hours of Barcelona', circuit: 'Circuit de Barcelona-Catalunya', country: 'Spain',
+    date: '2026-10-18', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇪🇸', season: 2026, round: 7,
+    winner: 'Toyota #8', winningTeam: 'Toyota Gazoo Racing',
+    trackLength: '4.657 km',
+    sessions: []
+  },
+  {
+    id: '2026-8', name: '6 Hours of Monza', circuit: 'Autodromo Nazionale Monza', country: 'Italy',
+    date: '2026-11-08', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇮🇹', season: 2026, round: 8,
+    winner: 'Cadillac #38', winningTeam: 'Cadillac Hertz Team JOTA',
+    trackLength: '5.793 km',
+    sessions: []
   }
 ];
 
@@ -2295,23 +2285,22 @@ export const getTeamsBySeason = (season: number): Team[] => {
   return season === 2025 ? teams2025 : teams2024;
 };
 export const hypercars2026: Team[] = [
-  { id: 'ferrari-50', name: 'Ferrari AF Corse', manufacturer: 'Ferrari', carNumber: '#50', class: 'HYPERCAR', points: 24, position: 0, color: '#DC0000', country: 'Italy', countryFlag: '🇮🇹', drivers: [] },
-  { id: 'ferrari-51', name: 'Ferrari AF Corse', manufacturer: 'Ferrari', carNumber: '#51', class: 'HYPERCAR', points: 0, position: 0, color: '#DC0000', country: 'Italy', countryFlag: '🇮🇹', drivers: [] },
-  { id: 'toyota-7', name: 'Toyota Gazoo Racing', manufacturer: 'Toyota', carNumber: '#7', class: 'HYPERCAR', points: 25, position: 0, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵', drivers: [] },
-  { id: 'toyota-8', name: 'Toyota Gazoo Racing', manufacturer: 'Toyota', carNumber: '#8', class: 'HYPERCAR', points: 26, position: 0, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵', drivers: [] },
-  { id: 'porsche-5', name: 'Porsche Penske Motorsport', manufacturer: 'Porsche', carNumber: '#5', class: 'HYPERCAR', points: 0, position: 0, color: '#C4A747', country: 'Germany', countryFlag: '🇩🇪', drivers: [] },
-  { id: 'porsche-6', name: 'Porsche Penske Motorsport', manufacturer: 'Porsche', carNumber: '#6', class: 'HYPERCAR', points: 0, position: 0, color: '#C4A747', country: 'Germany', countryFlag: '🇩🇪', drivers: [] },
-  { id: 'cadillac-12', name: 'Hertz Team JOTA', manufacturer: 'Cadillac', carNumber: '#12', class: 'HYPERCAR', points: 0, position: 0, color: '#6B9FD4', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
-  { id: 'cadillac-38', name: 'Hertz Team JOTA', manufacturer: 'Cadillac', carNumber: '#38', class: 'HYPERCAR', points: 0, position: 0, color: '#6B9FD4', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
-  { id: 'peugeot-93', name: 'Peugeot TotalEnergies', manufacturer: 'Peugeot', carNumber: '#93', class: 'HYPERCAR', points: 0, position: 0, color: '#E8C840', country: 'France', countryFlag: '🇫🇷', drivers: [] },
-  { id: 'peugeot-94', name: 'Peugeot TotalEnergies', manufacturer: 'Peugeot', carNumber: '#94', class: 'HYPERCAR', points: 0, position: 0, color: '#E8C840', country: 'France', countryFlag: '🇫🇷', drivers: [] },
-  { id: 'alpine-35', name: 'Alpine Endurance Team', manufacturer: 'Alpine', carNumber: '#35', class: 'HYPERCAR', points: 0, position: 0, color: '#0039A6', country: 'France', countryFlag: '🇫🇷', drivers: [] },
-  { id: 'alpine-36', name: 'Alpine Endurance Team', manufacturer: 'Alpine', carNumber: '#36', class: 'HYPERCAR', points: 0, position: 0, color: '#0039A6', country: 'France', countryFlag: '🇫🇷', drivers: [] },
-  { id: 'bmw-15', name: 'BMW M Team WRT', manufacturer: 'BMW', carNumber: '#15', class: 'HYPERCAR', points: 24, position: 0, color: '#1C69D4', country: 'Germany', countryFlag: '🇩🇪', drivers: [] },
-  { id: 'bmw-20', name: 'BMW M Team WRT', manufacturer: 'BMW', carNumber: '#20', class: 'HYPERCAR', points: 35, position: 0, color: '#1C69D4', country: 'Germany', countryFlag: '🇩🇪', drivers: [] },
-  { id: 'aston-007', name: 'Aston Martin Thor Team', manufacturer: 'Aston Martin', carNumber: '#007', class: 'HYPERCAR', points: 0, position: 0, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
-  { id: 'aston-009', name: 'Aston Martin Thor Team', manufacturer: 'Aston Martin', carNumber: '#009', class: 'HYPERCAR', points: 0, position: 0, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
-  { id: 'genesis-17', name: 'Genesis Magma Racing', manufacturer: 'Genesis', carNumber: '#17', class: 'HYPERCAR', points: 0, position: 0, color: '#FF4500', country: 'South Korea', countryFlag: '🇰🇷', drivers: [] },
+  { id: 'toyota-8', name: 'Toyota Gazoo Racing', manufacturer: 'Toyota', carNumber: '#8', class: 'HYPERCAR', points: 115, position: 0, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵', drivers: [] },
+  { id: 'toyota-7', name: 'Toyota Gazoo Racing', manufacturer: 'Toyota', carNumber: '#7', class: 'HYPERCAR', points: 97, position: 0, color: '#E60012', country: 'Japan', countryFlag: '🇯🇵', drivers: [] },
+  { id: 'bmw-15', name: 'BMW M Team WRT', manufacturer: 'BMW', carNumber: '#15', class: 'HYPERCAR', points: 85, position: 0, color: '#1C69D4', country: 'Germany', countryFlag: '🇩🇪', drivers: [] },
+  { id: 'bmw-20', name: 'BMW M Team WRT', manufacturer: 'BMW', carNumber: '#20', class: 'HYPERCAR', points: 81, position: 0, color: '#1C69D4', country: 'Germany', countryFlag: '🇩🇪', drivers: [] },
+  { id: 'cadillac-38', name: 'Cadillac Hertz Team JOTA', manufacturer: 'Cadillac', carNumber: '#38', class: 'HYPERCAR', points: 81, position: 0, color: '#6B9FD4', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
+  { id: 'ferrari-51', name: 'Ferrari AF Corse', manufacturer: 'Ferrari', carNumber: '#51', class: 'HYPERCAR', points: 74, position: 0, color: '#DC0000', country: 'Italy', countryFlag: '🇮🇹', drivers: [] },
+  { id: 'ferrari-50', name: 'Ferrari AF Corse', manufacturer: 'Ferrari', carNumber: '#50', class: 'HYPERCAR', points: 72, position: 0, color: '#DC0000', country: 'Italy', countryFlag: '🇮🇹', drivers: [] },
+  { id: 'cadillac-12', name: 'Cadillac Hertz Team JOTA', manufacturer: 'Cadillac', carNumber: '#12', class: 'HYPERCAR', points: 58, position: 0, color: '#6B9FD4', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
+  { id: 'alpine-35', name: 'Alpine Endurance Team', manufacturer: 'Alpine', carNumber: '#35', class: 'HYPERCAR', points: 57, position: 0, color: '#0039A6', country: 'France', countryFlag: '🇫🇷', drivers: [] },
+  { id: 'alpine-36', name: 'Alpine Endurance Team', manufacturer: 'Alpine', carNumber: '#36', class: 'HYPERCAR', points: 54, position: 0, color: '#0039A6', country: 'France', countryFlag: '🇫🇷', drivers: [] },
+  { id: 'af-corse-83', name: 'AF Corse', manufacturer: 'Ferrari', carNumber: '#83', class: 'HYPERCAR', points: 49, position: 0, color: '#DC0000', country: 'Italy', countryFlag: '🇮🇹', drivers: [] },
+  { id: 'aston-007', name: 'Aston Martin THOR Team', manufacturer: 'Aston Martin', carNumber: '#007', class: 'HYPERCAR', points: 42, position: 0, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
+  { id: 'peugeot-94', name: 'Peugeot TotalEnergies', manufacturer: 'Peugeot', carNumber: '#94', class: 'HYPERCAR', points: 24, position: 0, color: '#E8C840', country: 'France', countryFlag: '🇫🇷', drivers: [] },
+  { id: 'genesis-17', name: 'Genesis Magma Racing', manufacturer: 'Genesis', carNumber: '#17', class: 'HYPERCAR', points: 11, position: 0, color: '#FF4500', country: 'South Korea', countryFlag: '🇰🇷', drivers: [] },
+  { id: 'peugeot-93', name: 'Peugeot TotalEnergies', manufacturer: 'Peugeot', carNumber: '#93', class: 'HYPERCAR', points: 10, position: 0, color: '#E8C840', country: 'France', countryFlag: '🇫🇷', drivers: [] },
+  { id: 'aston-009', name: 'Aston Martin THOR Team', manufacturer: 'Aston Martin', carNumber: '#009', class: 'HYPERCAR', points: 6, position: 0, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
   { id: 'genesis-19', name: 'Genesis Magma Racing', manufacturer: 'Genesis', carNumber: '#19', class: 'HYPERCAR', points: 0, position: 0, color: '#FF4500', country: 'South Korea', countryFlag: '🇰🇷', drivers: [] },
 ];
 
@@ -2538,7 +2527,7 @@ export const raceResults: RaceResultSet[] = [
     poleTime: '1:25.789',
     fastestLap: 'Toyota #8',
     fastestLapTime: '1:26.012',
-    fastestLapDriver: 'Ryo Hirakawa',
+    fastestLapDriver: 'Ryō Hirakawa',
     results: [
       { position: 1, carNumber: '#8', team: 'Toyota Gazoo Racing', manufacturer: 'Toyota', drivers: ['S. Buemi', 'B. Hartley', 'R. Hirakawa'], class: 'HYPERCAR', laps: 227, gap: 'Leader', fastestLap: '1:26.012', isFastestLap: true, status: 'Finished', color: '#E60012', flag: '🇯🇵' },
       { position: 2, carNumber: '#6', team: 'Porsche Penske Motorsport', manufacturer: 'Porsche', drivers: ['K. Estre', 'A. Lotterer', 'L. Vanthoor'], class: 'HYPERCAR', laps: 227, gap: '+0:22.567', status: 'Finished', color: '#C4A747', flag: '🇩🇪' },
@@ -2669,7 +2658,7 @@ export const raceResults: RaceResultSet[] = [
   },
 
   {
-    raceId: '2026-2',
+    raceId: '2026-1',
     polePosition: 'Ferrari #51',
     poleTime: '1:30.127',
     fastestLap: 'Toyota #8',
@@ -2785,7 +2774,7 @@ export const raceResults: RaceResultSet[] = [
       {
         position: 9,
         carNumber: '#007',
-        team: 'Aston Martin Thor Team',
+        team: 'Aston Martin THOR Team',
         manufacturer: 'Aston Martin',
         drivers: ['A. Turner', 'M. Martin', 'D. Pittard'],
         class: 'HYPERCAR',
@@ -2850,7 +2839,7 @@ export const raceResults: RaceResultSet[] = [
       {
         position: 14,
         carNumber: '#009',
-        team: 'Aston Martin Thor Team',
+        team: 'Aston Martin THOR Team',
         manufacturer: 'Aston Martin',
         drivers: ['T. Gamble', 'R. Westbrook', 'J. Adam'],
         class: 'HYPERCAR',

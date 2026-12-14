@@ -10,7 +10,7 @@ import { drivers2024, drivers2025, teams2024, races2024, teams2025, races2025, r
 import { Link } from 'react-router-dom';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AuthGate } from '@/components/AuthGate';
-import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings } from '@/hooks/useWecData';
+import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { SeasonYear } from '@/contexts/SeasonContext';
 
@@ -36,10 +36,20 @@ const SEASON_2026_ID = 'a1b2c3d4-0001-0001-0001-000000000001';
 const Standings = () => {
   const [selectedSeason, setSelectedSeason] = useState<SeasonYear>(2026);
 
-  const { drivers, teams, races, status } = SEASON_DATA[selectedSeason];
-  
+  const { drivers, teams, races: staticRaces, status: staticStatus } = SEASON_DATA[selectedSeason];
+
   // Use DB hooks for 2026
   const is2026 = selectedSeason === 2026;
+  const { data: dbRaces2026 } = useRaces(is2026 ? SEASON_2026_ID : null);
+
+  // 2026 rounds come from the database. The static calendar is only a fallback
+  // for when the request fails, so the round count cannot disagree with the
+  // Championship page, which reads the same table.
+  const races = (is2026 && dbRaces2026.length > 0 ? dbRaces2026 : staticRaces) as typeof staticRaces;
+  const status: SeasonStatus =
+    is2026 && races.length > 0 && races.every(r => r.status === 'completed')
+      ? 'completed'
+      : staticStatus;
   const { data: dbHypercarDrivers } = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbHypercarMfg } = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Drivers } = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
@@ -231,7 +241,9 @@ const Standings = () => {
               {team.name}
             </p>
           </div>
-          <p className="text-xs text-muted-foreground truncate">{team.manufacturer} • {team.chassis || team.manufacturer}</p>
+          <p className="text-xs text-muted-foreground truncate">
+            {team.chassis ? `${team.manufacturer} • ${team.chassis}` : team.manufacturer}
+          </p>
         </div>
 
         <div className="text-right">
@@ -299,6 +311,13 @@ const Standings = () => {
 
   const manufacturersStandings = useMemo(() => {
     if (is2026) {
+      // Count the cars each manufacturer actually entered, from the same
+      // standings rows the Entries tab uses, instead of hardcoding zero.
+      const entriesByManufacturer = new Map<string, number>();
+      (dbHypercarDrivers || []).forEach((d: Record<string, unknown>) => {
+        const key = String(d.manufacturer ?? '');
+        entriesByManufacturer.set(key, (entriesByManufacturer.get(key) ?? 0) + 1);
+      });
       return (dbHypercarMfg || []).map(m => ({
         name: m.manufacturer,
         points: m.total_points,
@@ -307,12 +326,12 @@ const Standings = () => {
         country: '',
         countryFlag: '🏁',
         wins: 0,
-        entries: 0
+        entries: entriesByManufacturer.get(String(m.manufacturer ?? '')) ?? 0
       }));
     }
     return getManufacturersStandings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teams, is2026, dbHypercarMfg, getManufacturersStandings]);
+  }, [teams, is2026, dbHypercarMfg, dbHypercarDrivers, getManufacturersStandings]);
 
   const hypercarEntries = useMemo(() => {
     if (is2026) {
