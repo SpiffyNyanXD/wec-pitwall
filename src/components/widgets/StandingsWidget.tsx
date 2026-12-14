@@ -255,12 +255,11 @@ const StandingsWidget = () => {
             <>
               {(dbDriverStandings ?? []).slice(0, 6).map((row, index) => (
                 <div key={row.driver_id ?? row.driver_name} className="flex items-center gap-3 p-2.5 rounded-lg">
-                  <div className="flex items-center w-6">
-                    {getMedalIcon(Number(row.position) || index + 1) || (
-                      <span className={`font-racing text-sm ${getMedalColor(Number(row.position) || index + 1)}`}>
-                        {Number(row.position) || index + 1}
-                      </span>
-                    )}
+                  <div className="flex items-center gap-1 w-10">
+                    {getMedalIcon(Number(row.position) || index + 1)}
+                    <span className={`font-racing text-sm ${getMedalColor(Number(row.position) || index + 1)}`}>
+                      {Number(row.position) || index + 1}
+                    </span>
                   </div>
                   <span className="flex-1 text-foreground text-sm truncate">{row.driver_name}</span>
                   <span className="text-xs text-muted-foreground">#{row.car_number}</span>
