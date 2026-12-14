@@ -244,8 +244,8 @@ Every PR must:
 
 - All pages must have unique `<title>` and `<meta name="description">`
 - Use `SEOHead` component — never raw `<Helmet>` in page files
-- `BASE_URL = 'https://wec-pitwall.vercel.app'` — import from `src/utils/seo.ts`
-- `buildTitle(pageTitle)` returns `"${pageTitle} | WEC Pitwall"`
+- `BASE_URL = 'https://wec-pitwall.vercel.app'` — exported from `src/components/SEOHead.tsx`
+- Titles are passed whole and each page supplies its own suffix: `title="Standings — WEC Pitwall"`. There is no `buildTitle` helper
 - JSON-LD: `JsonLd` component always escapes `<` characters
 - Sitemap: only include confirmed routes from React Router config
 - Canonical URL: every page must have one via `SEOHead`
@@ -254,9 +254,10 @@ Every PR must:
 
 ## Canonical / Prerender Rule
 
-- `index.html` ships a static `<link rel="canonical">` as the floor for crawlers that do not run JavaScript
-- Any prerender or SSR step must remove that static canonical before it injects the route-specific one. Left in place, the prerender waits on the first canonical tag and the build hangs
-- `SEOHead` omits the canonical whenever `noIndex` is true
+- `index.html` ships a static `<link rel="canonical">`, description and Open Graph values, marked `data-shell`, as the floor for crawlers that do not run JavaScript
+- `SEOHead` owns those tags instead of adding a second copy: it writes the route's description and OG values into them and sets the canonical. React Helmet only removes tags it created itself, so a second copy would leave every route with two canonicals, two descriptions and two OG sets
+- Under `noIndex`, `SEOHead` removes the canonical and `og:url` outright, so a 404 ends up with no canonical rather than one claiming the home page
+- Any prerender or SSR step must remove the static canonical before it injects the route-specific one. Left in place, the prerender waits on the first canonical tag and the build hangs
 
 ---
 
