@@ -13,8 +13,9 @@ src/integrations/supabase/client.ts   # createClient, exports `supabase` or null
 src/integrations/supabase/types.ts    # generated Database types
 ```
 
-`supabase` is `SupabaseClient | null`. It is null when auth is disabled by the feature flag or when the environment
-variables are missing, so every call site has to handle null. Note that `tsconfig` sets `strictNullChecks: false`,
+`supabase` is `SupabaseClient | null`. It is null when either `VITE_SUPABASE_URL` or
+`VITE_SUPABASE_PUBLISHABLE_KEY` is empty; the auth feature flag does not affect it. Every call site has to handle
+null. Note that `tsconfig` sets `strictNullChecks: false`,
 which means the compiler will not catch a missing guard for you.
 
 ```typescript
@@ -37,6 +38,10 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your_anon_key_here
 `VITE_SUPABASE_PROJECT_ID` is present in `.env.example` for reference; the client itself only reads
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
+A `.env` file on its own does not reach the client under `npm run dev`: `vite.config.ts` defines both
+`import.meta.env` values from `process.env`, not from the values `loadEnv` reads, so the client stays null until the
+variables are exported in the shell that starts Vite. Export them first, for example `set -a; . ./.env; set +a`.
+
 Never put a service-role key in a `VITE_` variable: those are compiled into the client bundle.
 
 ## Database
@@ -47,6 +52,9 @@ Never put a service-role key in a `VITE_` variable: those are compiled into the 
 - The `handle_new_user` trigger creates a `profiles` row on signup.
 - `is_username_available` is called from the browser (`Auth.tsx`, `Settings.tsx`), so `anon` and `authenticated` must
   keep `EXECUTE` on it.
+- No tracked migration defines or grants `is_username_available`; it exists in the live project only. A database
+  built from `supabase/migrations/` alone fails those calls until the function is created there with `EXECUTE`
+  granted to `anon` and `authenticated`.
 
 ## If server-side access is ever added
 

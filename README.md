@@ -99,7 +99,7 @@ Tables the app reads or writes:
 | `notification_subscriptions` | Race alert preferences |
 | `seasons`, `races`, `cars`, `drivers`, `race_results`, `points_scales` | 2026 season data |
 
-Plus the standings views `v_hypercar_drivers_standings`, `v_hypercar_manufacturers_standings`, `v_lmgt3_drivers_standings`, `v_lmgt3_teams_standings` and `v_car_season_stats`, which are read but created outside the tracked migrations.
+Plus the standings views `v_hypercar_drivers_standings`, `v_hypercar_manufacturers_standings`, `v_lmgt3_drivers_standings` and `v_lmgt3_teams_standings`, which are defined and granted in `supabase/migrations/20260503000003_standings_views.sql`. The app also reads `v_car_season_stats`, which no tracked migration defines.
 
 RLS is enabled on all tables. Migrations are tracked in `supabase/migrations/`. The `handle_new_user` trigger auto-creates a profile row on every new signup.
 
