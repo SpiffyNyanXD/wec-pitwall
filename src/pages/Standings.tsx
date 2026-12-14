@@ -182,11 +182,10 @@ const Standings = () => {
         className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
       >
         <div className="flex items-center gap-2 w-12">
-          {getMedalIcon(position) || (
-            <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
-              {position}
-            </span>
-          )}
+          {getMedalIcon(position)}
+          <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
+            {position}
+          </span>
         </div>
         
         <div className="w-8 h-8 rounded-full bg-muted/50 flex items-center justify-center text-sm">
@@ -218,11 +217,10 @@ const Standings = () => {
         className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
       >
         <div className="flex items-center gap-2 w-12">
-          {getMedalIcon(position) || (
-            <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
-              {position}
-            </span>
-          )}
+          {getMedalIcon(position)}
+          <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
+            {position}
+          </span>
         </div>
         
         <TooltipProvider>
@@ -273,11 +271,10 @@ const Standings = () => {
       style={{ animationDelay: `${position * 0.03}s` }}
     >
       <div className="flex items-center gap-2 w-12">
-        {getMedalIcon(position) || (
-          <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
-            {position}
-          </span>
-        )}
+        {getMedalIcon(position)}
+        <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
+          {position}
+        </span>
       </div>
       
       <div 
