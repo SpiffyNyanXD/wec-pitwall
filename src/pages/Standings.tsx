@@ -242,7 +242,9 @@ const Standings = () => {
               {team.name}
             </p>
           </div>
-          <p className="text-xs text-muted-foreground truncate">{team.manufacturer} • {team.chassis || team.manufacturer}</p>
+          <p className="text-xs text-muted-foreground truncate">
+            {team.chassis ? `${team.manufacturer} • ${team.chassis}` : team.manufacturer}
+          </p>
         </div>
 
         <div className="text-right">
@@ -323,7 +325,7 @@ const Standings = () => {
     }
     return getManufacturersStandings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teams, is2026, dbHypercarMfg, getManufacturersStandings]);
+  }, [teams, is2026, dbHypercarMfg, dbHypercarDrivers, getManufacturersStandings]);
 
   const hypercarEntries = useMemo(() => {
     if (is2026) {
