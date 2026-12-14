@@ -6,7 +6,7 @@ import { AuthModal } from '@/components/AuthModal';
 import { teams2024, drivers2024, teams2025, standings2025, standings2026, hypercars2026 } from '@/data/wecData';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link, useNavigate } from 'react-router-dom';
-import { useActiveSeasonId, useHypercarDriversStandings, useRaces } from '@/hooks/useWecData';
+import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useRaces } from '@/hooks/useWecData';
 import { Badge } from '@/components/ui/badge';
 
 const StandingsWidget = () => {
@@ -20,6 +20,7 @@ const StandingsWidget = () => {
   const is2026 = selectedSeason === 2026;
   const { seasonId: activeSeasonId } = useActiveSeasonId();
   const { data: dbCarStandings, loading: carStandingsLoading } = useHypercarDriversStandings(is2026 ? activeSeasonId : null);
+  const { data: dbDriverStandings, loading: driverStandingsLoading } = useHypercarDriverStandings(is2026 ? activeSeasonId : null);
   const { data: dbRaces } = useRaces(is2026 ? activeSeasonId : null);
   const completedRounds = (dbRaces ?? []).filter(r => r.status === 'completed').length;
   const totalRounds = (dbRaces ?? []).length;
@@ -254,10 +255,27 @@ const StandingsWidget = () => {
 
         <TabsContent value="drivers" className="mt-0 space-y-1">
           {is2026 ? (
-            <p className="text-sm text-muted-foreground py-4 text-center">
-              Driver-level rows for 2026 need a driver column in the standings view. Until then
-              this card shows car entries only.
-            </p>
+            <>
+              {(dbDriverStandings ?? []).slice(0, 6).map((row, index) => (
+                <div key={row.driver_id ?? row.driver_name} className="flex items-center gap-3 p-2.5 rounded-lg">
+                  <div className="flex items-center w-6">
+                    {getMedalIcon(index + 1) || (
+                      <span className={`font-racing text-sm ${getMedalColor(index + 1)}`}>{index + 1}</span>
+                    )}
+                  </div>
+                  <span className="flex-1 text-foreground text-sm truncate">{row.driver_name}</span>
+                  <span className="text-xs text-muted-foreground">#{row.car_number}</span>
+                  <span className="font-racing text-sm font-bold">
+                    {row.total_points} <span className="text-xs text-muted-foreground">pts</span>
+                  </span>
+                </div>
+              ))}
+              {!driverStandingsLoading && (dbDriverStandings ?? []).length === 0 && (
+                <p className="text-sm text-muted-foreground py-4 text-center">
+                  Driver-level standings are not available for this season yet.
+                </p>
+              )}
+            </>
           ) : (
             driversStandings.slice(0, 6).map((driver, index) => (
               <DriverRow key={driver.id} driver={driver} index={index} />
