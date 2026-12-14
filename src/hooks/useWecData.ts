@@ -123,7 +123,6 @@ export function useRaces(seasonId: string | null) {
 
       const normalize = (race: typeof races[number]) => ({
         ...race,
-        round: race.round_number ?? null,
         flag: race.country_code ? getFlagEmoji(race.country_code) : '🏁',
         date: race.scheduled_date || race.date,
         duration: race.duration || (race.duration_hours ? `${race.duration_hours} Hours` : undefined),
@@ -364,25 +363,6 @@ export function useSeasonDrivers(seasonId: string | null) {
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
   });
 
-  return { data, loading: isLoading, error: error?.message ?? null };
-}
-
-// Car season stats hook - fetches from v_car_season_stats
-export function useCarSeasonStats(seasonId: string | null) {
-  const { data = [], isLoading, error } = useQuery({
-    queryKey: ['car-season-stats', seasonId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('v_car_season_stats')
-        .select('*')
-        .eq('season_id', seasonId!);
-      if (error) throw error;
-      return data ?? [];
-    },
-    enabled: !!seasonId,
-    staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
-    gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
-  });
   return { data, loading: isLoading, error: error?.message ?? null };
 }
 
