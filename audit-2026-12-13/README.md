@@ -3,11 +3,23 @@
 Captured 2026-12-13 16:54 IST, before any write, from the `wec-pitwall` project
 (`anwseucontumcwncsqnf`) through the REST API.
 
-- `cars.json`, `drivers.json`, `races.json`, `race_results.json`, `manufacturers.json`,
-  `points_scales.json`, `seasons.json`, and the five standings/stats views — the exact
-  contents of every table that the correction touched.
-- `supabase_restore.sql` — puts those rows back (race_results, drivers, cars, races).
-- `supabase_fix.sql` — the correction that was applied.
+<!-- coderabbit-ai-generated:v1 -->
 
-`profiles`, `favorite_teams`, `notification_subscriptions` and `driver_profiles` are
-user-owned tables and were not modified; they are not in the snapshot.
+<!-- coderabbit-ai-generated-section:v1:d57b9482083fd159cd39fc1dc60ce5f1176bf08096d8e731e37aca08ae51f297 -->
+
+The JSON files for cars, drivers, races, race results, manufacturers, points scales,
+seasons and five standings/stats views here are from commit `249fefd` (before correction).
+`supabase_restore.sql` restores the 2026 cars, drivers, race results and changed race fields
+from that capture. `supabase_fix.sql` applies the revised correction to this baseline.
+
+`post-correction/` contains the later verification exports from `c61c544`, before this
+revision restored eight Le Mans guest entries. Its 280 results cover season entrants only.
+The revised correction keeps all 43 Hypercar and LMGT3 entries at Le Mans, with zero
+championship points for guests. LMP2 is covered in the app; the database schema only
+accepts Hypercar and LMGT3.
+
+The account exports are excluded. `driver_profiles.json` and `favorite_teams.json`
+are outside the rollback and are not used by either script.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

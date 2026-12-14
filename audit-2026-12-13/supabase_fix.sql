@@ -12,13 +12,9 @@ UPDATE races SET round_number=1, status='completed' WHERE id='20000001-0000-0000
 UPDATE races SET round_number=3, status='completed' WHERE id='20000001-0000-0000-0000-000000000004';
 UPDATE races SET round_number=6, status='completed' WHERE id='20000001-0000-0000-0000-000000000006';
 
--- 2. Entries: drop the ten cars that are not on the 2026 entry list
-DELETE FROM race_results WHERE car_id IN (SELECT id FROM cars WHERE car_number IN ('46','85','101','2','13','59','74','57','150','62') AND season_id='a1b2c3d4-0001-0001-0001-000000000001');
--- driver_profiles is keyed by full_name, not car_id (see src/hooks/useDriverProfile.ts),
--- so there is no relationship to delete through here. Leaving it out: the drivers rows
--- below go with the cars through the ON DELETE CASCADE on drivers.car_id.
-DELETE FROM drivers WHERE car_id IN (SELECT id FROM cars WHERE car_number IN ('46','85','101','2','13','59','74','57','150','62') AND season_id='a1b2c3d4-0001-0001-0001-000000000001');
-DELETE FROM cars WHERE id IN ('30000002-0000-0000-0000-000000000019','30000002-0000-0000-0000-000000000020','e9d5a8e4-a6e4-4c7f-aaa4-cd5fa858409a','9a1aa5ef-358b-41f8-bc80-20758b172fb0','9aba6ddf-f92a-493b-b0aa-34c206e86652','41a23b9e-97ce-4699-afe6-b5a704810c76','efc857df-5d37-4e1f-9c04-d34e9b67bb23','588a8025-7ba8-43c8-bba3-8efe234554f1','8c8b2b35-f62b-4f61-be75-b6ea53e3b86e','fbac93c7-e408-4d96-a02d-c0d859efa574');
+-- 2. Remove only entries absent from every round. Le Mans guests score no season points.
+DELETE FROM cars WHERE season_id='a1b2c3d4-0001-0001-0001-000000000001' AND car_number IN ('46','85');
+UPDATE cars SET team_name='Cadillac WTR' WHERE season_id='a1b2c3d4-0001-0001-0001-000000000001' AND car_number='101';
 
 -- team names that differ from the 2026 entry list
 UPDATE cars SET team_name='Racing Team Turkey by TF' WHERE season_id='a1b2c3d4-0001-0001-0001-000000000001' AND car_number='34';
@@ -107,6 +103,7 @@ INSERT INTO race_results (race_id, car_id, finish_position, classified, status, 
 ('20000001-0000-0000-0000-000000000004','30000001-0000-0000-0000-000000000008',6,true,'finished',381,16.0,16.0,24,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000001-0000-0000-0000-000000000005',7,true,'finished',381,12.0,12.0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000001-0000-0000-0000-000000000012',8,true,'finished',379,8.0,8.0,12,false,false,0,0,false,false,false,false),
+('20000001-0000-0000-0000-000000000004','e9d5a8e4-a6e4-4c7f-aaa4-cd5fa858409a',9,true,'finished',379,0,0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000001-0000-0000-0000-000000000009',10,true,'finished',379,4.0,4.0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000001-0000-0000-0000-000000000014',11,true,'finished',377,2.0,2.0,6,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000001-0000-0000-0000-000000000015',12,true,'finished',376,0.0,0.0,0,false,false,0,0,false,false,false,false),
@@ -123,9 +120,15 @@ INSERT INTO race_results (race_id, car_id, finish_position, classified, status, 
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000006',5,true,'finished',335,20.0,20.0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000017',6,true,'finished',335,16.0,16.0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000005',7,true,'finished',334,12.0,12.0,0,false,false,0,0,false,false,false,false),
+('20000001-0000-0000-0000-000000000004','8c8b2b35-f62b-4f61-be75-b6ea53e3b86e',8,true,'finished',334,0,0,0,false,false,0,0,false,false,false,false),
+('20000001-0000-0000-0000-000000000004','efc857df-5d37-4e1f-9c04-d34e9b67bb23',9,true,'finished',334,0,0,0,false,false,0,0,false,false,false,false),
+('20000001-0000-0000-0000-000000000004','588a8025-7ba8-43c8-bba3-8efe234554f1',10,true,'finished',334,0,0,0,false,false,0,0,false,false,false,false),
+('20000001-0000-0000-0000-000000000004','41a23b9e-97ce-4699-afe6-b5a704810c76',11,true,'finished',332,0,0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000013',12,true,'finished',332,8.0,8.0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000003',13,true,'finished',330,4.0,4.0,0,false,false,0,0,false,false,false,false),
+('20000001-0000-0000-0000-000000000004','9a1aa5ef-358b-41f8-bc80-20758b172fb0',14,true,'finished',330,0,0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000007',15,true,'finished',329,2.0,2.0,0,false,false,0,0,false,false,false,false),
+('20000001-0000-0000-0000-000000000004','fbac93c7-e408-4d96-a02d-c0d859efa574',16,true,'finished',324,0,0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000008',17,true,'finished',323,0.0,0.0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000018',NULL,false,'dnf',291,1.0,1.0,0,true,false,0,0,true,false,true,false),
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000001',NULL,false,'dnf',291,0.0,0.0,0,false,false,0,0,false,false,false,false),
@@ -134,6 +137,7 @@ INSERT INTO race_results (race_id, car_id, finish_position, classified, status, 
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000012',NULL,false,'dnf',153,0.0,0.0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000011',NULL,false,'dnf',110,0.0,0.0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000004','30000002-0000-0000-0000-000000000016',NULL,false,'dnf',65,0.0,0.0,0,false,false,0,0,false,false,false,false),
+('20000001-0000-0000-0000-000000000004','9aba6ddf-f92a-493b-b0aa-34c206e86652',NULL,false,'dnf',61,0,0,0,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000005','30000001-0000-0000-0000-000000000007',1,true,'finished',242,25.0,25.0,31,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000005','30000001-0000-0000-0000-000000000003',2,true,'finished',242,18.0,18.0,26,false,false,0,0,false,false,false,false),
 ('20000001-0000-0000-0000-000000000005','30000001-0000-0000-0000-000000000011',3,true,'finished',242,16.0,16.0,28,true,true,0,0,true,true,true,true),
