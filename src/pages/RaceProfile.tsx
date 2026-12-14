@@ -56,16 +56,40 @@ const RaceProfile = () => {
   // Race links arrive two ways: the static ids ('2026-2') from Schedule, Timeline and the
   // calendar, and Supabase uuids from the DB-backed widgets (last race, countdown). A uuid
   // has no static twin, so resolve it to the matching round rather than 404 a real race.
+  //
+  // The twin is looked up inside the DB race's own season only. The static calendar can differ
+  // from the DB one (2026 carries a postponed Lusail and Bahrain while the DB has Monza as
+  // round 8), and a round number that falls through to every season lands on another year's
+  // race with the same number - a wrong race page, which is worse than no page. When the season
+  // has no twin at all, the DB row is rendered directly.
   const staticRace = allRaces.find(r => r.id === id);
   const { seasonId: activeSeasonId, loading: activeSeasonLoading } = useActiveSeasonId();
   const { data: dbRaces, loading: dbRacesLoading } = useRaces(staticRace ? null : (activeSeasonId ?? null));
   const dbRace = staticRace ? undefined : dbRaces.find(r => r.id === id);
-  const race =
-    staticRace ??
-    (dbRace
-      ? allRaces.find(r => r.date === dbRace.scheduled_date) ??
-        allRaces.find(r => r.round === dbRace.round_number)
-      : undefined);
+  const dbSeasonYear = dbRace
+    ? Number(String(dbRace.scheduled_date ?? dbRace.date ?? '').slice(0, 4)) || null
+    : null;
+  const staticTwin = dbRace
+    ? (allRaces.filter(r => r.season === dbSeasonYear).find(r => r.date === dbRace.scheduled_date) ??
+       allRaces.filter(r => r.season === dbSeasonYear).find(r => r.round === dbRace.round_number))
+    : undefined;
+  const dbOnlyRace = dbRace && !staticTwin
+    ? ({
+        id: dbRace.id,
+        name: dbRace.name,
+        circuit: dbRace.circuit ?? '',
+        country: dbRace.country ?? dbRace.country_code ?? '',
+        date: dbRace.scheduled_date ?? dbRace.date,
+        duration: dbRace.duration ?? (dbRace.duration_hours ? `${dbRace.duration_hours} Hours` : ''),
+        duration_hours: dbRace.duration_hours ?? undefined,
+        status: dbRace.status ?? 'scheduled',
+        season: dbSeasonYear ?? undefined,
+        round: dbRace.round_number ?? null,
+        flag: dbRace.flag ?? '🏁',
+        trackLength: dbRace.track_length_km ? `${dbRace.track_length_km} km` : undefined,
+      } as (typeof allRaces)[number])
+    : undefined;
+  const race = staticRace ?? staticTwin ?? dbOnlyRace;
   const raceResult = raceResults.find(r => r.raceId === race?.id);
 
   useEffect(() => {
