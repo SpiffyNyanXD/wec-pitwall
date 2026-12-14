@@ -16,8 +16,9 @@
 - **Danger**: `#ef4444`
 
 ## Typography
-- **Primary (UI/Body)**: Inter
-- **Numeric/Data (Lap times, gaps, car numbers, countdowns)**: Orbitron or JetBrains Mono ONLY.
+- **Headings/Display**: `--font-racing` uses `'IBM Plex Sans', sans-serif`; headings and `.font-display` use this stack.
+- **UI/Body**: `--font-body` uses `'IBM Plex Sans', sans-serif` for body text, labels, and descriptions.
+- **Numeric/Data (lap times, gaps, car numbers, countdowns)**: `--font-numeric` uses `'IBM Plex Mono', ui-monospace, monospace`; use `.font-numeric` or the existing `.font-racing` utility for figures. Both enable tabular figures.
 - **Rule**: Always use `tabular-nums` on numeric tables to prevent layout shifting.
 
 ## Layout
