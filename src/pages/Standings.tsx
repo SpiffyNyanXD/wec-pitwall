@@ -10,7 +10,7 @@ import { drivers2024, drivers2025, teams2024, races2024, teams2025, races2025, r
 import { Link } from 'react-router-dom';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AuthGate } from '@/components/AuthGate';
-import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings } from '@/hooks/useWecData';
+import { useActiveSeasonId, useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { SeasonYear } from '@/contexts/SeasonContext';
 
@@ -37,21 +37,35 @@ const Standings = () => {
   const [selectedSeason, setSelectedSeason] = useState<SeasonYear>(2026);
 
   const { drivers, teams, races, status } = SEASON_DATA[selectedSeason];
-  
+
   // Use DB hooks for 2026
   const is2026 = selectedSeason === 2026;
+  const { seasonId: activeSeasonId } = useActiveSeasonId();
+  const { data: dbRaces, loading: dbRacesLoading } = useRaces(is2026 ? activeSeasonId : null);
   const { data: dbHypercarDrivers } = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbHypercarMfg } = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Drivers } = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Teams } = useLmgt3TeamsStandings(is2026 ? SEASON_2026_ID : null);
 
-  // Calculate completed rounds
-  const completedRounds = races.filter(r => r.status === 'completed').length;
-  const totalRounds = races.length;
+  // Rounds come from the same calendar the standings rows do. For 2026 that is the DB,
+  // so a finished season cannot be labelled in progress by a static status field.
+  const seasonRaces = is2026 ? (dbRaces ?? []) : races;
+  const completedRounds = seasonRaces.filter(r => r.status === 'completed').length;
+  const totalRounds = seasonRaces.length;
+
+  const seasonStatus: SeasonStatus = is2026
+    ? totalRounds === 0
+      ? 'upcoming'
+      : completedRounds === totalRounds
+        ? 'completed'
+        : completedRounds > 0
+          ? 'in-progress'
+          : 'upcoming'
+    : status;
 
   // Get status badge based on season status
   const getSeasonStatusBadge = () => {
-    switch (status) {
+    switch (seasonStatus) {
       case 'completed':
         return (
           <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30">
@@ -732,7 +746,11 @@ const Standings = () => {
           <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
             <span>{selectedSeason} FIA World Endurance Championship</span>
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
-              {completedRounds}/{totalRounds} Rounds
+              {totalRounds > 0
+                ? `${completedRounds}/${totalRounds} Rounds`
+                : is2026 && dbRacesLoading
+                  ? 'Loading rounds'
+                  : 'Rounds unavailable'}
             </Badge>
             {getSeasonStatusBadge()}
           </div>
