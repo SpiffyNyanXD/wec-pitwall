@@ -96,6 +96,12 @@ const RaceProfile = () => {
   // straight from race_results. Without this the page prints a Race Results header with nothing
   // under it, which reads as a race nobody finished.
   const { data: dbResults } = useRaceResults(dbRace?.id ?? null);
+  // WEC classifies per class, so a combined list has to say which class a position belongs to.
+  const classifiedResults = [...dbResults].sort(
+    (a, b) =>
+      a.category.localeCompare(b.category) ||
+      (a.finish_position ?? 999) - (b.finish_position ?? 999),
+  );
 
   useEffect(() => {
     if (race) {
@@ -466,11 +472,11 @@ const RaceProfile = () => {
                     <span className="font-medium text-wec-gold">{race.winner}</span>
                   </div>
                 )}
-                {!race.winner && dbResults[0] && (
+                {!race.winner && classifiedResults[0] && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Winner</span>
                     <span className="font-medium text-wec-gold">
-                      #{dbResults[0].car_number} {dbResults[0].team_name}
+                      #{classifiedResults[0].car_number} {classifiedResults[0].team_name}
                     </span>
                   </div>
                 )}
@@ -510,7 +516,7 @@ const RaceProfile = () => {
               </CardContent>
             </Card>
 
-            {!raceResult && dbResults.length > 0 && (
+            {!raceResult && classifiedResults.length > 0 && (
               <Card className="glass-card mt-4">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -519,7 +525,7 @@ const RaceProfile = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1">
-                  {dbResults.map((row, index) => (
+                  {classifiedResults.map((row, index) => (
                     <div
                       key={row.id}
                       className="flex items-center gap-3 py-2 border-b border-glass-border last:border-0"

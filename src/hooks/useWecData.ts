@@ -248,7 +248,7 @@ export function useRaceResults(raceId: string | null) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('race_results')
-        .select(`*, cars!inner(car_number, team_name, category, manufacturers!inner(name))`)
+        .select(`*, cars!race_results_car_id_fkey(car_number, team_name, category, manufacturers!inner(name))`)
         .eq('race_id', raceId!)
         .order('finish_position', { ascending: true, nullsFirst: false });
       if (error) throw error;
