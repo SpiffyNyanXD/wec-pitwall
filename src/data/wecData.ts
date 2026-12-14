@@ -2117,7 +2117,8 @@ export const teams2025: Team[] = [
 
   {
     id: 'porsche-5-2025', name: 'Porsche Penske Motorsport', manufacturer: 'Porsche', carNumber: '#5', class: 'HYPERCAR',
-    points: 152, position: 9, color: '#C4A747', country: 'Germany', countryFlag: '🇩🇪',
+    // FIA 2025 Hypercar drivers' standings: Julien Andlauer (#5).
+    points: 46, position: 11, color: '#C4A747', country: 'Germany', countryFlag: '🇩🇪',
     drivers: ['campbell', 'christensen', 'makowiecki'],
     fullName: 'Porsche Penske Motorsport', chassis: 'Porsche 963', engine: 'Porsche 4.6L Twin-Turbo V8 Hybrid',
     teamPrincipal: 'Urs Kuratle', base: 'Mooresville, USA', founded: '2022', wecDebut: '2023',
@@ -2133,7 +2134,7 @@ export const teams = teams2024;
 
 export const races2026: Race[] = [
   {
-    id: '2026-1', name: '6 Hours of Imola', circuit: 'Autodromo Enzo e Dino Ferrari', country: 'Italy',
+    id: '2026-2', name: '6 Hours of Imola', circuit: 'Autodromo Enzo e Dino Ferrari', country: 'Italy',
     date: '2026-04-19', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇮🇹', season: 2026, round: 1,
     winner: 'Toyota #8', winningTeam: 'Toyota Gazoo Racing',
     trackLength: '4.909 km',
@@ -2146,7 +2147,7 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-2', name: '6 Hours of Spa-Francorchamps', circuit: 'Circuit de Spa-Francorchamps', country: 'Belgium',
+    id: '2026-3', name: '6 Hours of Spa-Francorchamps', circuit: 'Circuit de Spa-Francorchamps', country: 'Belgium',
     date: '2026-05-09', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇧🇪', season: 2026, round: 2,
     winner: 'BMW #20', winningTeam: 'BMW M Team WRT',
     trackLength: '7.004 km',
@@ -2159,7 +2160,7 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-3', name: '24 Hours of Le Mans', circuit: 'Circuit de la Sarthe', country: 'France',
+    id: '2026-4', name: '24 Hours of Le Mans', circuit: 'Circuit de la Sarthe', country: 'France',
     date: '2026-06-13', endDate: '2026-06-14', duration: '24 Hours', duration_hours: 24, status: 'completed', flag: '🇫🇷', season: 2026, round: 3,
     winner: 'Toyota #7', winningTeam: 'Toyota Gazoo Racing',
     trackLength: '13.626 km',
@@ -2173,7 +2174,7 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-4', name: 'Rolex 6 Hours of São Paulo', circuit: 'Interlagos', country: 'Brazil',
+    id: '2026-5', name: 'Rolex 6 Hours of São Paulo', circuit: 'Interlagos', country: 'Brazil',
     date: '2026-07-12', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇧🇷', season: 2026, round: 4,
     winner: 'BMW #15', winningTeam: 'BMW M Team WRT',
     trackLength: '4.309 km',
@@ -2186,7 +2187,7 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-5', name: 'Lone Star Le Mans', circuit: 'Circuit of the Americas', country: 'USA',
+    id: '2026-6', name: 'Lone Star Le Mans', circuit: 'Circuit of the Americas', country: 'USA',
     date: '2026-09-06', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇺🇸', season: 2026, round: 5,
     winner: 'Ferrari #50', winningTeam: 'Ferrari AF Corse',
     trackLength: '5.513 km',
@@ -2199,7 +2200,7 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-6', name: '6 Hours of Fuji', circuit: 'Fuji Speedway', country: 'Japan',
+    id: '2026-7', name: '6 Hours of Fuji', circuit: 'Fuji Speedway', country: 'Japan',
     date: '2026-09-27', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇯🇵', season: 2026, round: 6,
     winner: 'Toyota #8', winningTeam: 'Toyota Gazoo Racing',
     trackLength: '4.563 km',
@@ -2212,13 +2213,13 @@ export const races2026: Race[] = [
     ]
   },
   {
-    id: '2026-7', name: '6 Hours of Barcelona', circuit: 'Circuit de Barcelona-Catalunya', country: 'Spain',
+    id: '2026-9', name: '6 Hours of Barcelona', circuit: 'Circuit de Barcelona-Catalunya', country: 'Spain',
     date: '2026-10-18', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇪🇸', season: 2026, round: 7,
     winner: 'Toyota #8', winningTeam: 'Toyota Gazoo Racing',
     trackLength: '4.657 km'
   },
   {
-    id: '2026-8', name: '6 Hours of Monza', circuit: 'Autodromo Nazionale Monza', country: 'Italy',
+    id: '2026-10', name: '6 Hours of Monza', circuit: 'Autodromo Nazionale Monza', country: 'Italy',
     date: '2026-11-08', duration: '6 Hours', duration_hours: 6, status: 'completed', flag: '🇮🇹', season: 2026, round: 8,
     winner: 'Cadillac #38', winningTeam: 'Cadillac Hertz Team JOTA',
     trackLength: '5.793 km'
@@ -3542,23 +3543,6 @@ export const raceResults: RaceResultSet[] = [
   // ─── 2025 Season ───────────────────────────────────────────────
 
   {
-    raceId: '2025-1',
-    polePosition: 'Ferrari #51',
-    poleTime: '1:46.234',
-    fastestLap: 'Ferrari #51',
-    fastestLapTime: '1:46.890',
-    fastestLapDriver: 'Antonio Pier Guidi',
-    results: [
-      { position: 1, carNumber: '#51', team: 'Ferrari AF Corse', manufacturer: 'Ferrari', drivers: ['A. Pier Guidi', 'J. Calado', 'A. Giovinazzi'], class: 'HYPERCAR', laps: 338, gap: 'Leader', fastestLap: '1:46.890', isFastestLap: true, status: 'Finished', color: '#DC0000', flag: '🇮🇹' },
-      { position: 2, carNumber: '#6', team: 'Porsche Penske Motorsport', manufacturer: 'Porsche', drivers: ['K. Estre', 'A. Lotterer', 'L. Vanthoor'], class: 'HYPERCAR', laps: 338, gap: '+0:18.234', status: 'Finished', color: '#C4A747', flag: '🇩🇪' },
-      { position: 3, carNumber: '#83', team: 'AF Corse', manufacturer: 'Ferrari', drivers: ['R. Kubica', 'P. Hanson', 'Y. Ye'], class: 'HYPERCAR', laps: 337, gap: '+1 Lap', status: 'Finished', color: '#DC0000', flag: '🇮🇹' },
-      { position: 4, carNumber: '#8', team: 'Toyota Gazoo Racing', manufacturer: 'Toyota', drivers: ['S. Buemi', 'B. Hartley', 'R. Hirakawa'], class: 'HYPERCAR', laps: 336, gap: '+2 Laps', status: 'Finished', color: '#E60012', flag: '🇯🇵' },
-      { position: 5, carNumber: '#7', team: 'Toyota Gazoo Racing', manufacturer: 'Toyota', drivers: ['M. Conway', 'K. Kobayashi', 'N. de Vries'], class: 'HYPERCAR', laps: 335, gap: '+3 Laps', status: 'Finished', color: '#E60012', flag: '🇯🇵' },
-      { position: 6, carNumber: '#50', team: 'Ferrari AF Corse', manufacturer: 'Ferrari', drivers: ['A. Fuoco', 'M. Molina', 'N. Nielsen'], class: 'HYPERCAR', laps: 334, gap: '+4 Laps', status: 'Finished', color: '#DC0000', flag: '🇮🇹' },
-    ],
-  },
-
-  {
     raceId: '2025-2',
     polePosition: 'Ferrari #51',
     poleTime: '1:29.876',
@@ -3572,22 +3556,6 @@ export const raceResults: RaceResultSet[] = [
       { position: 4, carNumber: '#6', team: 'Porsche Penske Motorsport', manufacturer: 'Porsche', drivers: ['K. Estre', 'A. Lotterer', 'L. Vanthoor'], class: 'HYPERCAR', laps: 213, gap: '+1 Lap', status: 'Finished', color: '#C4A747', flag: '🇩🇪' },
       { position: 5, carNumber: '#50', team: 'Ferrari AF Corse', manufacturer: 'Ferrari', drivers: ['A. Fuoco', 'M. Molina', 'N. Nielsen'], class: 'HYPERCAR', laps: 212, gap: '+2 Laps', status: 'Finished', color: '#DC0000', flag: '🇮🇹' },
       { position: 6, carNumber: '#38', team: 'Cadillac JOTA', manufacturer: 'Cadillac', drivers: ['E. Bamber', 'J. Button', 'S. Bourdais'], class: 'HYPERCAR', laps: 211, gap: '+3 Laps', status: 'Finished', color: '#1E3A5F', flag: '🇺🇸' },
-    ],
-  },
-
-  {
-    raceId: '2025-3',
-    polePosition: 'Porsche #5',
-    poleTime: '2:00.890',
-    fastestLap: 'Porsche #5',
-    fastestLapTime: '2:01.345',
-    fastestLapDriver: 'Matt Campbell',
-    results: [
-      { position: 1, carNumber: '#5', team: 'Porsche Penske Motorsport', manufacturer: 'Porsche', drivers: ['M. Campbell', 'M. Christensen', 'F. Makowiecki'], class: 'HYPERCAR', laps: 168, gap: 'Leader', fastestLap: '2:01.345', isFastestLap: true, status: 'Finished', color: '#C4A747', flag: '🇩🇪' },
-      { position: 2, carNumber: '#51', team: 'Ferrari AF Corse', manufacturer: 'Ferrari', drivers: ['A. Pier Guidi', 'J. Calado', 'A. Giovinazzi'], class: 'HYPERCAR', laps: 168, gap: '+0:09.123', status: 'Finished', color: '#DC0000', flag: '🇮🇹' },
-      { position: 3, carNumber: '#83', team: 'AF Corse', manufacturer: 'Ferrari', drivers: ['R. Kubica', 'P. Hanson', 'Y. Ye'], class: 'HYPERCAR', laps: 167, gap: '+1 Lap', status: 'Finished', color: '#DC0000', flag: '🇮🇹' },
-      { position: 4, carNumber: '#38', team: 'Cadillac JOTA', manufacturer: 'Cadillac', drivers: ['E. Bamber', 'J. Button', 'S. Bourdais'], class: 'HYPERCAR', laps: 167, gap: '+1 Lap', status: 'Finished', color: '#1E3A5F', flag: '🇺🇸' },
-      { position: 5, carNumber: '#6', team: 'Porsche Penske Motorsport', manufacturer: 'Porsche', drivers: ['K. Estre', 'A. Lotterer', 'L. Vanthoor'], class: 'HYPERCAR', laps: 166, gap: '+2 Laps', status: 'Finished', color: '#C4A747', flag: '🇩🇪' },
     ],
   },
 
@@ -3611,7 +3579,7 @@ export const raceResults: RaceResultSet[] = [
   },
 
   {
-    raceId: '2026-1',
+    raceId: '2026-2',
     polePosition: 'Ferrari #51',
     poleTime: '',
     fastestLap: 'Ferrari #50',
@@ -3656,7 +3624,7 @@ export const raceResults: RaceResultSet[] = [
     ],
   },
   {
-    raceId: '2026-2',
+    raceId: '2026-3',
     polePosition: 'Peugeot #94',
     poleTime: '',
     fastestLap: 'Peugeot #93',
@@ -3701,7 +3669,7 @@ export const raceResults: RaceResultSet[] = [
     ],
   },
   {
-    raceId: '2026-3',
+    raceId: '2026-4',
     polePosition: 'BMW #15',
     poleTime: '',
     fastestLap: 'Toyota #8',
@@ -3726,6 +3694,26 @@ export const raceResults: RaceResultSet[] = [
       { position: 999, carNumber: '#15', team: 'BMW M Team WRT', manufacturer: 'BMW', drivers: ['Kevin Magnussen', 'Raffaele Marciello', 'Dries Vanthoor'], class: 'HYPERCAR', laps: 272, gap: 'Leader', status: 'DNF', color: '#1C69D4', flag: '🇩🇪' },
       { position: 999, carNumber: '#17', team: 'Genesis Magma Racing', manufacturer: 'Genesis', drivers: ['André Lotterer', 'Luis Felipe Derani', 'Mathys Jaubert'], class: 'HYPERCAR', laps: 263, gap: 'Leader', status: 'DNF', color: '#FF4500', flag: '🇰🇷' },
       { position: 999, carNumber: '#38', team: 'Cadillac Hertz Team Jota', manufacturer: 'Cadillac', drivers: ['Sébastien Bourdais', 'Earl Bamber', 'Jack Aitken'], class: 'HYPERCAR', laps: 218, gap: 'Leader', status: 'DNF', color: '#1E3A5F', flag: '🇺🇸' },
+      // FIA WEC 2026 Le Mans, Doc 230: final classification by category.
+      { position: 1, carNumber: '#43', team: 'Inter Europol Competition', manufacturer: 'Oreca', drivers: ['J. Śmiechowski', 'T. Dillmann', 'N. Yelloly'], class: 'LMP2', laps: 361, gap: 'Leader', status: 'Finished', color: '#0039A6', flag: '🇵🇱' },
+      { position: 2, carNumber: '#343', team: 'Inter Europol Competition', manufacturer: 'Oreca', drivers: ['B. Garg', 'R. De Gérus', 'N. Müller'], class: 'LMP2', laps: 360, gap: '+1 Lap', status: 'Finished', color: '#0039A6', flag: '🇵🇱' },
+      { position: 3, carNumber: '#29', team: 'Forestier Racing by Panis', manufacturer: 'Oreca', drivers: ['L. Rousset', 'E. Masson', 'O. Gray'], class: 'LMP2', laps: 360, gap: '+1 Lap', status: 'Finished', color: '#0039A6', flag: '🇫🇷' },
+      { position: 4, carNumber: '#26', team: 'Vector Sport', manufacturer: 'Oreca', drivers: ['R. Cullen', 'V. Lomko', 'P. Fittipaldi'], class: 'LMP2', laps: 360, gap: '+1 Lap', status: 'Finished', color: '#0039A6', flag: '🇬🇧' },
+      { position: 5, carNumber: '#37', team: 'CLX Motorsport', manufacturer: 'Oreca', drivers: ['A. Closmenil', 'I. Aguilera', 'T. Jensen'], class: 'LMP2', laps: 360, gap: '+1 Lap', status: 'Finished', color: '#0039A6', flag: '🇨🇭' },
+      { position: 6, carNumber: '#28', team: 'IDEC Sport', manufacturer: 'Oreca', drivers: ['P. Lafargue', 'V. Rinicella', 'J. van Uitert'], class: 'LMP2', laps: 359, gap: '+2 Laps', status: 'Finished', color: '#0039A6', flag: '🇫🇷' },
+      { position: 7, carNumber: '#4', team: 'CrowdStrike Racing by APR', manufacturer: 'Oreca', drivers: ['G. Kurtz', 'A. Quinn', 'L. Heinrich'], class: 'LMP2', laps: 358, gap: '+3 Laps', status: 'Finished', color: '#0039A6', flag: '🇺🇸' },
+      { position: 8, carNumber: '#22', team: 'United Autosports', manufacturer: 'Oreca', drivers: ['R. Lindh', 'G. Saucy', 'M. Jensen'], class: 'LMP2', laps: 358, gap: '+3 Laps', status: 'Finished', color: '#0039A6', flag: '🇺🇸' },
+      { position: 9, carNumber: '#183', team: 'AF Corse', manufacturer: 'Oreca', drivers: ['F. Perrodo', 'M. Vaxiviere', 'B. Barnicoat'], class: 'LMP2', laps: 357, gap: '+4 Laps', status: 'Finished', color: '#0039A6', flag: '🇮🇹' },
+      { position: 10, carNumber: '#99', team: 'AO by TF', manufacturer: 'Oreca', drivers: ['P. Hyett', 'J. Allen', 'D. Cameron'], class: 'LMP2', laps: 356, gap: '+5 Laps', status: 'Finished', color: '#0039A6', flag: '🇺🇸' },
+      { position: 11, carNumber: '#9', team: 'Proton Competition', manufacturer: 'Oreca', drivers: ['J. Ried', 'K. Ohta', 'H. King'], class: 'LMP2', laps: 356, gap: '+5 Laps', status: 'Finished', color: '#0039A6', flag: '🇩🇪' },
+      { position: 12, carNumber: '#25', team: 'Algarve Pro Racing', manufacturer: 'Oreca', drivers: ['M. Jensen', 'E. Trulli', 'J. Hughes'], class: 'LMP2', laps: 356, gap: '+5 Laps', status: 'Finished', color: '#0039A6', flag: '🇵🇹' },
+      { position: 13, carNumber: '#14', team: 'TDS Racing', manufacturer: 'Oreca', drivers: ['T. Lütke', 'M. Beche', 'K. Estre'], class: 'LMP2', laps: 355, gap: '+6 Laps', status: 'Finished', color: '#0039A6', flag: '🇫🇷' },
+      { position: 14, carNumber: '#44', team: 'Proton Competition', manufacturer: 'Oreca', drivers: ['H. Felbermayr Jr.', 'H. Felix Felbermayr', 'L. Fluxá'], class: 'LMP2', laps: 354, gap: '+7 Laps', status: 'Finished', color: '#0039A6', flag: '🇩🇪' },
+      { position: 15, carNumber: '#222', team: 'United Autosports', manufacturer: 'Oreca', drivers: ['D. Schneider', 'B. Hanley', 'O. Jarvis'], class: 'LMP2', laps: 354, gap: '+7 Laps', status: 'Finished', color: '#0039A6', flag: '🇺🇸' },
+      { position: 16, carNumber: '#48', team: 'RD Limited', manufacturer: 'Oreca', drivers: ['F. Poordad', 'T. Vautier', 'R. Dumas'], class: 'LMP2', laps: 353, gap: '+8 Laps', status: 'Finished', color: '#0039A6', flag: '🇫🇷' },
+      { position: 17, carNumber: '#3', team: 'DKR Engineering', manufacturer: 'Oreca', drivers: ['J. Farano', 'S. Álvarez', 'R. van der Zande'], class: 'LMP2', laps: 344, gap: '+17 Laps', status: 'Finished', color: '#0039A6', flag: '🇱🇺' },
+      { position: 18, carNumber: '#24', team: 'Nielsen Racing', manufacturer: 'Oreca', drivers: ['D. Heinemeier Hansson', 'E. Pearson', 'J. Doohan'], class: 'LMP2', laps: 341, gap: '+20 Laps', status: 'Finished', color: '#0039A6', flag: '🇬🇧' },
+      { position: 999, carNumber: '#30', team: 'Duqueine Team', manufacturer: 'Oreca', drivers: ['D. Pin', 'J. Andlauer', 'R. Verschoor'], class: 'LMP2', laps: 307, gap: 'DNF', status: 'DNF', color: '#0039A6', flag: '🇫🇷' },
       { position: 1, carNumber: '#33', team: 'TF Sport', manufacturer: 'Chevrolet', drivers: ['Ben Keating', 'Jonny Edgar', 'Nicky Catsburg'], class: 'LMGT3', laps: 336, gap: 'Leader', status: 'Finished', color: '#FFD700', flag: '🇺🇸' },
       { position: 2, carNumber: '#78', team: 'Akkodis ASP Team', manufacturer: 'Lexus', drivers: ['Tom van Rompuy', 'Hadrien David', 'Jack Hawksworth'], class: 'LMGT3', laps: 335, gap: '+1 Lap', status: 'Finished', isFastestLap: true, color: '#B31B1B', flag: '🇯🇵' },
       { position: 3, carNumber: '#23', team: 'Heart of Racing Team', manufacturer: 'Aston Martin', drivers: ['Gray Newell', 'Eduardo Barrichello', 'Jonny Adam'], class: 'LMGT3', laps: 335, gap: '+1 Lap', status: 'Finished', color: '#006400', flag: '🇬🇧' },
@@ -3754,7 +3742,7 @@ export const raceResults: RaceResultSet[] = [
     ],
   },
   {
-    raceId: '2026-4',
+    raceId: '2026-5',
     polePosition: 'Cadillac #12',
     poleTime: '',
     fastestLap: 'Cadillac #12',
@@ -3799,7 +3787,7 @@ export const raceResults: RaceResultSet[] = [
     ],
   },
   {
-    raceId: '2026-5',
+    raceId: '2026-6',
     polePosition: 'Ferrari #51',
     poleTime: '',
     fastestLap: 'Toyota #7',
@@ -3844,7 +3832,7 @@ export const raceResults: RaceResultSet[] = [
     ],
   },
   {
-    raceId: '2026-6',
+    raceId: '2026-7',
     polePosition: '',
     poleTime: '',
     fastestLap: 'Alpine #36',
@@ -3889,7 +3877,7 @@ export const raceResults: RaceResultSet[] = [
     ],
   },
   {
-    raceId: '2026-7',
+    raceId: '2026-9',
     polePosition: 'Genesis #17',
     poleTime: '',
     fastestLap: 'Toyota #7',
@@ -3934,7 +3922,7 @@ export const raceResults: RaceResultSet[] = [
     ],
   },
   {
-    raceId: '2026-8',
+    raceId: '2026-10',
     polePosition: 'Ferrari #50',
     poleTime: '',
     fastestLap: 'Alpine #35',

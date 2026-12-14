@@ -497,9 +497,9 @@ const RaceProfile = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {raceResult.results.map((result, i) => (
+                        {raceResult.results.map((result) => (
                           <tr
-                            key={result.position}
+                            key={result.carNumber}
                             className={`border-b border-glass-border/50 transition-colors hover:bg-muted/20 ${
                               result.position === 1 ? 'bg-wec-gold/5' : ''
                             }`}
@@ -512,7 +512,7 @@ const RaceProfile = () => {
                                 result.position === 3 ? 'text-wec-bronze' :
                                 'text-foreground'
                               }`}>
-                                {result.position}
+                                {result.status === 'Finished' ? result.position : result.status}
                               </span>
                             </td>
 
