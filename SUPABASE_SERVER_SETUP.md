@@ -38,9 +38,14 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your_anon_key_here
 `VITE_SUPABASE_PROJECT_ID` is present in `.env.example` for reference; the client itself only reads
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
-A `.env` file on its own does not reach the client under `npm run dev`: `vite.config.ts` defines both
-`import.meta.env` values from `process.env`, not from the values `loadEnv` reads, so the client stays null until the
-variables are exported in the shell that starts Vite. Export them first, for example `set -a; . ./.env; set +a`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5fa97fead4cebadceb755c1aff2bd32525e9d70c883a87b0ed75b5a4b342e542 -->
+
+Vite reads both credentials from the root `.env` file when you run `npm run dev` or `npm run build`.
+Use your project's URL and publishable (or legacy anon) key. No shell exports are needed.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Never put a service-role key in a `VITE_` variable: those are compiled into the client bundle.
 
@@ -50,11 +55,45 @@ Never put a service-role key in a `VITE_` variable: those are compiled into the 
 - Project config: `supabase/config.toml`
 - RLS is enabled on every public table; policies are part of the migrations.
 - The `handle_new_user` trigger creates a `profiles` row on signup.
-- `is_username_available` is called from the browser (`Auth.tsx`, `Settings.tsx`), so `anon` and `authenticated` must
-  keep `EXECUTE` on it.
-- No tracked migration defines or grants `is_username_available`; it exists in the live project only. A database
-  built from `supabase/migrations/` alone fails those calls until the function is created there with `EXECUTE`
-  granted to `anon` and `authenticated`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f91b9e1d90c7aa422930028508b73ad7a73fe912f6c74e344f06b5aee80b2f7e -->
+
+### Username availability on a fresh database
+
+After applying the tracked schema migrations to a fresh Supabase project, run this once in its SQL Editor as the
+database owner. The Imola seed migration is not needed for this step.
+The migrations create `public.profiles` but omit its `username` column and the RPC used by
+`Auth.tsx` and `Settings.tsx`.
+
+```sql
+BEGIN;
+
+ALTER TABLE public.profiles ADD COLUMN username text;
+CREATE UNIQUE INDEX profiles_username_lower_idx ON public.profiles (lower(username));
+
+CREATE FUNCTION public.is_username_available(uname text)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT NOT EXISTS (
+    SELECT 1 FROM public.profiles WHERE lower(username) = lower(uname)
+  );
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.is_username_available(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_username_available(text) TO anon, authenticated;
+
+COMMIT;
+```
+
+The function checks across profiles and returns only a boolean. Profile row access stays governed by the
+existing RLS policies.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## If server-side access is ever added
 
