@@ -127,9 +127,9 @@ Rules:
 | Card background | `#0d0d0d` or `#111111` |
 
 **Font rules (strict):**
-- `Orbitron` — numbers, times, lap data, race positions ONLY
-- Body sans-serif (app default) — all other text: headings, labels, descriptions
-- Do NOT use Orbitron for team names, driver names, or paragraph text
+- `--font-racing`: `'IBM Plex Sans', sans-serif` — headings and `.font-display`
+- `--font-body`: `'IBM Plex Sans', sans-serif` — body text, labels, descriptions, and names
+- `--font-numeric`: `'IBM Plex Mono', ui-monospace, monospace` — numbers, times, lap data, and race positions; use `.font-numeric` or the existing `.font-racing` utility, both with tabular figures
 - Every page must use the same font conventions — no page-specific overrides
 
 **Component rules:**
