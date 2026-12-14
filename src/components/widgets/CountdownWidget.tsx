@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Flag, Calendar, Clock, CheckCircle, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { races, hypercars2026 } from '@/data/wecData';
 import { useTimezone } from '@/hooks/useTimezone';
 import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
 import { useMemo } from 'react';
@@ -22,11 +21,11 @@ const CountdownWidget = () => {
   const [hasUpcomingRace, setHasUpcomingRace] = useState(true);
   const { convertTime } = useTimezone();
 
-  const { seasonId } = useActiveSeasonId();
-  const { data: dbRaces } = useRaces(seasonId);
+  const { seasonId, year } = useActiveSeasonId();
+  const { data: dbRaces, loading: racesLoading } = useRaces(seasonId);
 
   const nextRace = useMemo(() => {
-    const raceList = dbRaces && dbRaces.length > 0 ? dbRaces : races;
+    const raceList = dbRaces ?? [];
     const now = new Date();
     const upcoming = raceList.find(r => {
       const d = r.date || (r as Record<string, unknown>).scheduled_date as string;
@@ -46,6 +45,20 @@ const CountdownWidget = () => {
     };
   }, [dbRaces]);
   
+  // The last-completed-race line reads the same calendar as the countdown, so a finished
+  // season cannot show one source's last race beside another source's empty calendar.
+  const lastCompletedRace = useMemo(() => {
+    const completed = (dbRaces ?? []).filter(r => r.status === 'completed');
+    if (completed.length === 0) return undefined;
+    return [...completed].sort((a, b) =>
+      (b.scheduled_date ?? b.date ?? '').localeCompare(a.scheduled_date ?? a.date ?? '')
+    )[0];
+  }, [dbRaces]);
+
+  const completedRounds = (dbRaces ?? []).filter(r => r.status === 'completed').length;
+  const totalRounds = (dbRaces ?? []).length;
+  const seasonComplete = totalRounds > 0 && completedRounds === totalRounds;
+
   useEffect(() => {
     if (!nextRace) {
       setHasUpcomingRace(false);
@@ -95,15 +108,38 @@ const CountdownWidget = () => {
     </div>
   );
 
-  // If no upcoming races, show season complete message
+  if (racesLoading) {
+    return (
+      <div className="glass-card p-6 md:p-8">
+        <div className="animate-pulse space-y-3">
+          <div className="h-4 w-24 rounded bg-muted" />
+          <div className="h-8 w-2/3 rounded bg-muted" />
+          <div className="h-4 w-1/2 rounded bg-muted" />
+        </div>
+      </div>
+    );
+  }
+
+  // Nothing in the calendar is an honest empty state, never the static file's numbers.
+  if (!dbRaces || dbRaces.length === 0) {
+    return (
+      <div className="glass-card p-6 md:p-8">
+        <div className="flex items-center gap-2 mb-2">
+          <Flag className="w-4 h-4 text-primary" />
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">Race Calendar</span>
+        </div>
+        <h2 className="text-lg md:text-xl font-bold text-foreground mb-2">
+          Calendar unavailable
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          No race calendar could be loaded for this season. Nothing is being shown in its place.
+        </p>
+      </div>
+    );
+  }
+
+  // If no upcoming races, show the season state the calendar actually reports.
   if (!nextRace || !hasUpcomingRace) {
-    const completedRaces = races
-      .filter(r => r.status === 'completed')
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-    const lastCompletedRace = completedRaces[completedRaces.length - 1];
-    const latestSeason = completedRaces.reduce((max, r) => Math.max(max, r.season), 0);
-    const championTeam = [...hypercars2026].sort((a, b) => b.points - a.points)[0];
-    
     return (
       <div
         className="glass-card p-6 md:p-8 relative overflow-hidden animate-fade-in"
@@ -113,19 +149,18 @@ const CountdownWidget = () => {
         <div className="relative z-10 text-center py-4">
           <div className="flex items-center justify-center gap-2 mb-4">
             <CheckCircle className="w-6 h-6 text-primary" />
-            <span className="text-sm uppercase tracking-widest text-muted-foreground">{latestSeason} Season Complete</span>
+            <span className="text-sm uppercase tracking-widest text-muted-foreground">
+              {year ? `${year} Season` : 'Season'}
+            </span>
           </div>
           
           <h2 className="text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold text-foreground mb-2">
-            {championTeam
-              ? `${championTeam.manufacturer} #${championTeam.carNumber.replace('#', '')} — ${championTeam.points} points`
-              : `${latestSeason} Champion`}
+            {seasonComplete ? 'Season Complete' : 'No Upcoming Race Scheduled'}
           </h2>
-          <p className="text-muted-foreground mb-1">
-            {championTeam ? `Drivers' champions: ${championTeam.drivers.join(' / ')}` : 'Season champion'}
-          </p>
           <p className="text-muted-foreground mb-4">
-            No further rounds are scheduled for this season.
+            {seasonComplete
+              ? `All ${totalRounds} rounds are in the books. Final standings are live.`
+              : 'No upcoming race is currently scheduled.'}
           </p>
           
           {lastCompletedRace && (
