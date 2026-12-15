@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTeamProfile } from '@/hooks/useTeamProfile';
+import { formatCarNumber } from '@/lib/entryList';
 
 import { teams2025 } from '@/data/wecData';
 import { useSeasonByYear, useSeasonEntryList } from '@/hooks/useWecData';
@@ -26,72 +27,73 @@ const getClassBadge = (carClass: string) => {
 };
 
 interface TeamCardProps {
-  team: typeof teams2025[0];
+  team: Pick<typeof teams2025[0], 'id' | 'name' | 'carNumber' | 'class' | 'manufacturer' | 'countryFlag' | 'color' | 'drivers'> & { points?: number };
   index: number;
+  linked: boolean;
 }
 
-const TeamCard = ({ team, index }: TeamCardProps) => {
+const TeamCard = ({ team, index, linked }: TeamCardProps) => {
   const { data: profile } = useTeamProfile(team.name);
+  const card = (
+    <div className={`glass-card p-6 transition-all duration-300 group h-full flex flex-col ${linked ? 'hover:border-primary/50' : ''}`}>
+      <div className="flex items-start gap-4 flex-1">
+        {/* Team Color & Position */}
+        <div className="flex flex-col items-center gap-2">
+          <div
+            className="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-racing font-bold shrink-0"
+            style={{ background: `${team.color}30`, color: team.color }}
+          >
+            {formatCarNumber(team.carNumber)}
+          </div>
+        </div>
+
+        {/* Team Info */}
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <Badge variant="outline" className={getClassBadge(team.class)}>
+              {team.class}
+            </Badge>
+            {team.class === 'LMP2' && (
+              <Badge variant="outline" className="bg-wec-gold/10 text-wec-gold border-wec-gold/30 text-xs">
+                Le Mans 24h
+              </Badge>
+            )}
+            <span className="text-lg">{team.countryFlag}</span>
+          </div>
+
+          <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors truncate">
+            {team.name}
+          </h3>
+          <p className="text-sm text-muted-foreground">{team.manufacturer}</p>
+
+          {profile?.headquarters && (
+          <div className="mt-2 text-xs text-muted-foreground space-y-1">
+            <p className="flex items-center gap-1"><MapPin className="w-3 h-3"/> {profile.headquarters}</p>
+          </div>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between mt-4 pt-4 border-t border-border/50 text-sm">
+        {team.points != null && <div className="flex items-center gap-1">
+          <Trophy className="w-4 h-4 text-wec-gold" />
+          <span className="text-foreground font-medium">{team.points}</span>
+          <span className="text-muted-foreground">pts</span>
+        </div>}
+        <div className="flex items-center gap-1">
+          <Users className="w-4 h-4 text-primary" />
+          <span className="text-muted-foreground">{team.drivers.length} {team.drivers.length === 1 ? 'driver' : 'drivers'}</span>
+        </div>
+      </div>
+    </div>
+  );
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
     >
-      <Link to={`/teams/${team.id}`}>
-        <div className="glass-card p-6 hover:border-primary/50 transition-all duration-300 group h-full flex flex-col">
-          <div className="flex items-start gap-4 flex-1">
-            {/* Team Color & Position */}
-            <div className="flex flex-col items-center gap-2">
-              <div 
-                className="w-16 h-16 rounded-xl flex items-center justify-center text-2xl font-racing font-bold shrink-0"
-                style={{ background: `${team.color}30`, color: team.color }}
-              >
-                {team.carNumber}
-              </div>
-            </div>
-
-            {/* Team Info */}
-            <div className="flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <Badge variant="outline" className={getClassBadge(team.class)}>
-                  {team.class}
-                </Badge>
-                {team.class === 'LMP2' && (
-                  <Badge variant="outline" className="bg-wec-gold/10 text-wec-gold border-wec-gold/30 text-xs">
-                    Le Mans 24h
-                  </Badge>
-                )}
-                <span className="text-lg">{team.countryFlag}</span>
-              </div>
-              
-              <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors truncate">
-                {team.name}
-              </h3>
-              <p className="text-sm text-muted-foreground">{team.manufacturer}</p>
-              
-              {profile && (
-              <div className="mt-2 text-xs text-muted-foreground space-y-1">
-                {profile.founded_year && <p>Est. {profile.founded_year}</p>}
-                {profile.headquarters && <p className="flex items-center gap-1"><MapPin className="w-3 h-3"/> {profile.headquarters}</p>}
-              </div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between mt-4 pt-4 border-t border-border/50 text-sm">
-            <div className="flex items-center gap-1">
-              <Trophy className="w-4 h-4 text-wec-gold" />
-              <span className="text-foreground font-medium">{team.points}</span>
-              <span className="text-muted-foreground">pts</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Users className="w-4 h-4 text-primary" />
-              <span className="text-muted-foreground">{team.drivers.length} drivers</span>
-            </div>
-          </div>
-        </div>
-      </Link>
+      {linked ? <Link to={`/teams/${team.id}`}>{card}</Link> : card}
     </motion.div>
   );
 };
@@ -100,26 +102,21 @@ const Teams = () => {
   const [activeFilter, setActiveFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const [season, setSeason] = useState<'2027' | '2025'>('2027');
-
-  // 2027 comes from the database entry list; 2025 stays on the static arrays
-  // until those seasons move across.
-  const { seasonId: season2027Id } = useSeasonByYear(2027);
-  const { data: entries2027, loading: entries2027Loading } = useSeasonEntryList(season2027Id);
+  const [season, setSeason] = useState<2027 | 2026 | 2025>(2027);
+  const usesDatabase = season !== 2025;
+  const { seasonId, loading: seasonLoading, error: seasonError } = useSeasonByYear(usesDatabase ? season : null);
+  const { data: entries, loading: entriesLoading, error: entriesError } = useSeasonEntryList(seasonId);
+  const loading = usesDatabase && (seasonLoading || entriesLoading);
+  const failed = usesDatabase && Boolean(seasonError || entriesError);
 
   const sourceTeams = useMemo(() => {
-    if (season === '2027' && entries2027.length > 0) {
-      return entries2027.map(e => ({
-        ...e,
-        points: 0,
-        position: 0,
-        color: '#9ca3af',
-        countryFlag: COUNTRY_FLAGS[e.country] ?? '🏁',
-        chassis: e.model,
-      }));
-    }
-    return teams2025;
-  }, [season, entries2027]);
+    if (!usesDatabase) return teams2025;
+    return entries.map(e => ({
+      ...e,
+      color: '#9ca3af',
+      countryFlag: COUNTRY_FLAGS[e.country] ?? '🏁',
+    }));
+  }, [usesDatabase, entries]);
 
   const filteredTeams = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -127,7 +124,7 @@ const Teams = () => {
     return sourceTeams.filter(t =>
       t.name.toLowerCase().includes(q) ||
       (t.manufacturer ?? '').toLowerCase().includes(q) ||
-      t.carNumber.toLowerCase().includes(q)
+      formatCarNumber(t.carNumber).toLowerCase().includes(q)
     );
   }, [searchQuery, sourceTeams]);
 
@@ -182,7 +179,7 @@ const Teams = () => {
         <div className="relative mb-4">
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <div className="inline-flex rounded-lg border border-border overflow-hidden">
-              {(['2027', '2025'] as const).map(s => (
+              {([2027, 2026, 2025] as const).map(s => (
                 <button
                   key={s}
                   onClick={() => { setSeason(s); setActiveFilter('All'); }}
@@ -192,7 +189,7 @@ const Teams = () => {
                 </button>
               ))}
             </div>
-            {season === '2027' && !entries2027Loading && (
+            {usesDatabase && !loading && !failed && sourceTeams.length > 0 && (
               <span className="text-sm text-muted-foreground">
                 {hypercarCount} Hypercar and {lmgt3Count} LMGT3 entries
               </span>
@@ -217,7 +214,10 @@ const Teams = () => {
           )}
         </div>
 
-        <Tabs defaultValue="HYPERCAR" className="w-full">
+        {loading ? <p role="status">Loading {season} entries…</p>
+          : failed ? <p role="alert">Could not load {season} entries.</p>
+          : usesDatabase && sourceTeams.length === 0 ? <p>No {season} entries available.</p>
+          : <Tabs defaultValue="HYPERCAR" className="w-full">
           <TabsList className="grid w-full max-w-lg grid-cols-3 mb-8 h-12">
             <TabsTrigger value="HYPERCAR" className="h-10 px-4">Hypercar</TabsTrigger>
             <TabsTrigger value="LMP2" className="h-10 px-4">LMP2</TabsTrigger>
@@ -243,7 +243,7 @@ const Teams = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredHypercars.map((team, index) => (
-                <TeamCard key={`${team.id}-${index}`} team={team} index={index} />
+                <TeamCard key={`${team.id}-${index}`} team={team} index={index} linked={!usesDatabase} />
               ))}
               {filteredHypercars.length === 0 && (
                 <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
@@ -256,7 +256,7 @@ const Teams = () => {
           <TabsContent value="LMP2">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {lmp2.map((team, index) => (
-                <TeamCard key={`${team.id}-${index}`} team={team} index={index} />
+                <TeamCard key={`${team.id}-${index}`} team={team} index={index} linked={!usesDatabase} />
               ))}
               {lmp2.length === 0 && (
                 <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
@@ -269,7 +269,7 @@ const Teams = () => {
           <TabsContent value="LMGT3">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {lmgt3.map((team, index) => (
-                <TeamCard key={`${team.id}-${index}`} team={team} index={index} />
+                <TeamCard key={`${team.id}-${index}`} team={team} index={index} linked={!usesDatabase} />
               ))}
               {lmgt3.length === 0 && (
                 <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
@@ -278,7 +278,7 @@ const Teams = () => {
               )}
             </div>
           </TabsContent>
-        </Tabs>
+        </Tabs>}
       </main>
     </div>
   );

@@ -22,7 +22,7 @@ const Schedule = () => {
   const { data: dbRaces2026, loading: racesLoading, error: racesError } = useRaces(seasonId);
   // 2027 is not the active season yet, so it is fetched by year rather than by
   // the active-season id.
-  const { seasonId: season2027Id } = useSeasonByYear(2027);
+  const { seasonId: season2027Id, loading: season2027Loading, error: season2027Error } = useSeasonByYear(2027);
   const { data: dbRaces2027, loading: races2027Loading, error: races2027Error } = useRaces(season2027Id);
   const isRacesLoading = seasonLoading || racesLoading;
 
@@ -80,7 +80,7 @@ const Schedule = () => {
    */
   const roundLabel = (race: Record<string, unknown>) => {
     if (race.round !== null && race.round !== undefined) return `Round ${race.round}`;
-    return race.status === 'test' ? 'Prologue — not a round' : 'Postponed — TBC';
+    return race.status === 'test' ? 'Prologue: not a round' : 'Postponed — TBC';
   };
 
   /**
@@ -132,7 +132,7 @@ const Schedule = () => {
               </div>
               <div className="flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 shrink-0" />
-                <span>{formatDate(race.date, race.endDate)}</span>
+                <span>{formatDate(race.date, race.endDate)}{race.status === 'test' ? ' (dates unconfirmed)' : ''}</span>
               </div>
               {race.duration && (
                 <div className="flex items-center gap-1">
@@ -236,15 +236,15 @@ const Schedule = () => {
           </TabsList>
 
           <TabsContent value="2027">
-            {races2027Loading ? (
+            {season2027Loading || races2027Loading ? (
               <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
                 {[...Array(6)].map((_, i) => (
                   <RaceCardSkeleton key={i} />
                 ))}
               </div>
-            ) : races2027Error || mappedRaces2027.length === 0 ? (
+            ) : season2027Error || races2027Error || mappedRaces2027.length === 0 ? (
               <div className="glass-card p-8 text-center text-muted-foreground border-dashed border-2 border-border/50">
-                {races2027Error ? `Error loading races: ${races2027Error}` : 'No 2027 races available at this time.'}
+                {season2027Error || races2027Error ? 'Could not load 2027 races.' : 'No 2027 races available at this time.'}
               </div>
             ) : (
               <>

@@ -6,8 +6,9 @@ export interface Race {
   circuit: string;
   country_code: string; // ISO 3166-1 alpha-2: "IT", "BE", "FR" etc.
   scheduled_date: string;
-  duration_hours: number;
-  status: 'scheduled' | 'completed' | 'cancelled';
+  end_date?: string | null;
+  duration_hours: number | null;
+  status: 'scheduled' | 'completed' | 'cancelled' | 'test';
 }
 
 export interface HypercardDriverStanding {

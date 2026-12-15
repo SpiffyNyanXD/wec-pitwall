@@ -67,30 +67,17 @@ export function useActiveSeasonId() {
 
 // Season by year hook
 export function useSeasonByYear(year: number | null) {
-  const [seasonId, setSeasonId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [prevYear, setPrevYear] = useState<number | null>(null);
-
-  if (year !== prevYear) {
-    setPrevYear(year);
-    setSeasonId(null);
-    setLoading(!!year);
-  }
-
-  useEffect(() => {
-    if (!year) return;
-    supabase.from('seasons').select('id').eq('year', year).maybeSingle()
-      .then(({ data }) => {
-        if (data) {
-          seasonYearMap[data.id] = year;
-          setSeasonId(data.id);
-        } else {
-          setSeasonId(null);
-        }
-        setLoading(false);
-      });
-  }, [year]);
-  return { seasonId, loading };
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['season-by-year', year],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('seasons').select('id').eq('year', year!).maybeSingle();
+      if (error) throw error;
+      if (data) seasonYearMap[data.id] = year!;
+      return data?.id ?? null;
+    },
+    enabled: year !== null,
+  });
+  return { seasonId: data ?? null, loading: isLoading, error: error?.message ?? null };
 }
 
 // Races hook
@@ -111,6 +98,7 @@ export function useRaces(seasonId: string | null) {
         ...race,
         flag: race.country_code ? getFlagEmoji(race.country_code) : '🏁',
         date: race.scheduled_date || race.date,
+        endDate: race.end_date ?? undefined,
         // The column is round_number; the pages read `round`, and a test event
         // or a TBC round is legitimately null.
         round: race.round_number ?? null,
@@ -198,7 +186,7 @@ export function useSeasonEntryList(seasonId: string | null) {
         const manufacturer = (car.manufacturers as Record<string, unknown> | null)?.name;
         return {
           id: car.id,
-          carNumber: `#${car.car_number}`,
+          carNumber: car.car_number,
           name: car.team_name,
           manufacturer: (manufacturer as string) ?? '',
           model: car.model ?? '',
