@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { races2024, races2025, races2026 } from '@/data/wecData';
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AuthGate } from "@/components/AuthGate";
-import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
+import { useActiveSeasonId, useRaces, useSeasonByYear } from '@/hooks/useWecData';
 import { RaceCardSkeleton } from '@/components/PageSkeleton';
 
 /**
@@ -20,6 +20,10 @@ import { RaceCardSkeleton } from '@/components/PageSkeleton';
 const Schedule = () => {
   const { seasonId, loading: seasonLoading } = useActiveSeasonId();
   const { data: dbRaces2026, loading: racesLoading, error: racesError } = useRaces(seasonId);
+  // 2027 is not the active season yet, so it is fetched by year rather than by
+  // the active-season id.
+  const { data: season2027 } = useSeasonByYear(2027);
+  const { data: dbRaces2027, loading: races2027Loading, error: races2027Error } = useRaces(season2027?.id ?? null);
   const isRacesLoading = seasonLoading || racesLoading;
 
   const mappedRaces2026 = useMemo(() => {
@@ -30,6 +34,20 @@ const Schedule = () => {
       return (a.round ?? 0) - (b.round ?? 0);
     });
   }, [dbRaces2026]);
+
+  // A test event has no round number, so it is pinned above round 1 instead of
+  // sorting to the end or rendering as "Postponed".
+  const mappedRaces2027 = useMemo(() => {
+    return [...(dbRaces2027 ?? [])]
+      .sort((a, b) => {
+        if (a.round === null && b.round !== null) return -1;
+        if (b.round === null && a.round !== null) return 1;
+        return (a.round ?? 0) - (b.round ?? 0);
+      });
+  }, [dbRaces2027]);
+
+  // Rounds only: a test event must never appear in a rounds denominator.
+  const rounds2027 = mappedRaces2027.filter(r => r.round !== null).length;
 
   const allRaces = useMemo(() => [...mappedRaces2026, ...races2025, ...races2024], [mappedRaces2026]);
   const raceStatuses = React.useMemo(() => computeAllRaceStatuses(
@@ -197,12 +215,38 @@ const Schedule = () => {
           <p className="text-sm md:text-base text-muted-foreground">FIA World Endurance Championship</p>
         </motion.div>
 
-        <Tabs defaultValue="2026" className="w-full">
-          <TabsList className="grid w-full max-w-xs md:max-w-md grid-cols-3 mb-6 md:mb-8">
+        <Tabs defaultValue="2027" className="w-full">
+          <TabsList className="grid w-full max-w-xs md:max-w-md grid-cols-4 mb-6 md:mb-8">
+            <TabsTrigger value="2027" className="text-sm md:text-base min-h-[44px] md:min-h-0">2027</TabsTrigger>
             <TabsTrigger value="2026" className="text-sm md:text-base min-h-[44px] md:min-h-0">2026</TabsTrigger>
             <TabsTrigger value="2025" className="text-sm md:text-base min-h-[44px] md:min-h-0">2025</TabsTrigger>
             <TabsTrigger value="2024" className="text-sm md:text-base min-h-[44px] md:min-h-0">2024</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="2027">
+            {races2027Loading ? (
+              <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
+                {[...Array(6)].map((_, i) => (
+                  <RaceCardSkeleton key={i} />
+                ))}
+              </div>
+            ) : races2027Error || mappedRaces2027.length === 0 ? (
+              <div className="glass-card p-8 text-center text-muted-foreground border-dashed border-2 border-border/50">
+                {races2027Error ? `Error loading races: ${races2027Error}` : 'No 2027 races available at this time.'}
+              </div>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground mb-4">
+                  {rounds2027} championship rounds. The Prologue is a group test and does not count.
+                </p>
+                <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
+                  {mappedRaces2027.map((race, index) => (
+                    <RaceCard key={race.id} race={race as unknown as Record<string, unknown>} index={index} />
+                  ))}
+                </div>
+              </>
+            )}
+          </TabsContent>
 
           <TabsContent value="2026">
             {isRacesLoading ? (

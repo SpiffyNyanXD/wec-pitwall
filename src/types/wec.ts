@@ -1,7 +1,7 @@
 export interface Race {
   id: string;
   season_id: string;
-  round_number: number;
+  round_number: number | null;
   name: string;
   circuit: string;
   country_code: string; // ISO 3166-1 alpha-2: "IT", "BE", "FR" etc.
