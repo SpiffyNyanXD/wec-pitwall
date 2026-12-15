@@ -1,5 +1,5 @@
 import SEOHead from "@/components/SEOHead";
-import React, { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, Clock, Trophy, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -47,17 +47,36 @@ const Schedule = () => {
   }, [dbRaces2027]);
 
   // Rounds only: a test event must never appear in a rounds denominator.
-  const rounds2027 = mappedRaces2027.filter(r => r.round !== null).length;
+  const rounds2027 = mappedRaces2027.filter(r => r.round != null && r.status !== 'test').length;
 
   const allRaces = useMemo(() => [...mappedRaces2026, ...races2025, ...races2024], [mappedRaces2026]);
-  const raceStatuses = React.useMemo(() => computeAllRaceStatuses(
-    allRaces.map(r => ({
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const raceStatuses = useMemo(() => {
+    const statusInput = (r: { id: string; date: string; duration_hours?: number | null; status?: string; start_time_utc?: string | null }) => ({
       id: r.id,
       scheduled_date: r.date,
-      duration_hours: r.duration_hours || 6,
-      status: (r.status as string) || 'scheduled'
-    }))
-  ), [allRaces]);
+      duration_hours: r.duration_hours ?? 6,
+      status: r.status || 'scheduled',
+      start_time_utc: r.start_time_utc ?? undefined,
+    });
+    const numbered2027 = mappedRaces2027.filter(r => r.round != null && r.status !== 'test');
+    // The 2027 import did not seed start times. The database fills 11:00 UTC
+    // by default, so that value cannot drive a LIVE badge for these races.
+    const status2027 = numbered2027.map(r => ({
+      ...statusInput(r),
+      start_time_utc: r.start_time_utc === '11:00:00' ? undefined : r.start_time_utc ?? undefined,
+      end_date: r.endDate,
+    }));
+    return new Map([
+      ...computeAllRaceStatuses(allRaces.map(statusInput), now),
+      ...computeAllRaceStatuses(status2027, now, { requireKnownStartForLive: true }),
+    ]);
+  }, [allRaces, mappedRaces2027, now]);
 
   const formatDate = (dateString: string, endDate?: string) => {
     const parseDate = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -84,18 +103,17 @@ const Schedule = () => {
   };
 
   /**
-   * Renders a linked race summary, using its list index to stagger animation and
+   * Renders a race summary, linking only to IDs RaceProfile can resolve, using its list index to stagger animation and
    * dimming and striking through the name when the race is cancelled.
    */
-  const RaceCard = ({ race, index }: { race: Record<string, unknown>; index: number }) => {
+  const RaceCard = ({ race, index, linked = true }: { race: Record<string, unknown>; index: number; linked?: boolean }) => {
     const isCancelled = race.status === "cancelled" || raceStatuses.get(race.id as string) === "cancelled";
-    return (
-    <Link to={`/race/${race.id}`}>
+    const card = (
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: index * 0.05 }}
-        className={`glass-card p-4 md:p-5 hover:border-primary/50 transition-all duration-300 group cursor-pointer tap-highlight ${isCancelled ? "opacity-60 grayscale-[30%]" : ""}`}
+        className={`glass-card p-4 md:p-5 transition-all duration-300 ${linked ? "hover:border-primary/50 group cursor-pointer tap-highlight" : ""} ${isCancelled ? "opacity-60 grayscale-[30%]" : ""}`}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
           {/* Round & Flag */}
@@ -164,11 +182,11 @@ const Schedule = () => {
           )}
 
           {/* Chevron indicator */}
-          <ChevronRight className="hidden md:block w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+          {linked && <ChevronRight className="hidden md:block w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />}
         </div>
       </motion.div>
-    </Link>
     );
+    return linked ? <Link to={`/race/${race.id}`}>{card}</Link> : card;
   };
 
   return (
@@ -253,7 +271,7 @@ const Schedule = () => {
                 </p>
                 <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
                   {mappedRaces2027.map((race, index) => (
-                    <RaceCard key={race.id} race={race as unknown as Record<string, unknown>} index={index} />
+                    <RaceCard key={race.id} race={race as unknown as Record<string, unknown>} index={index} linked={false} />
                   ))}
                 </div>
               </>
@@ -274,7 +292,7 @@ const Schedule = () => {
             ) : (
               <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
                 {mappedRaces2026.map((race, index) => (
-                  <RaceCard key={race.id} race={race as unknown as Record<string, unknown>} index={index} />
+                  <RaceCard key={race.id} race={race as unknown as Record<string, unknown>} index={index} linked={races2026.some(staticRace => staticRace.id === race.id)} />
                 ))}
               </div>
             )}
