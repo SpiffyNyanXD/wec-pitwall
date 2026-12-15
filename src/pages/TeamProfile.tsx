@@ -287,8 +287,8 @@ const TeamProfile = () => {
       name: d.full_name,
       nationality: d.nationality || 'Unknown',
       countryFlag: d.nationality_code ? getFlagEmoji(d.nationality_code) : '🏁',
-      championships: 0, // Not available in DB yet
-      leMansWins: 0, // Not available in DB yet
+      championships: null, // Not available in DB yet - render as em dash
+      leMansWins: null, // Not available in DB yet - render as em dash
     }));
   }, [dbDrivers]);
 

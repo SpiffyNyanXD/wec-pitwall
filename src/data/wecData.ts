@@ -514,32 +514,6 @@ export const drivers2024: Driver[] = [
     leMansWins: 1,
     wecWins: 6,
   },
-  {
-    id: 'gunn',
-    name: 'Ross Gunn',
-    firstName: 'Ross',
-    lastName: 'Gunn',
-    nationality: 'British',
-    countryFlag: '🇬🇧',
-    team: 'Aston Martin THOR Team',
-    teamId: 'aston-007',
-    carNumber: '#007',
-    class: 'HYPERCAR',
-    points: 42,
-    position: 12,
-    biography: 'Ross Gunn is a British racing driver who races the #007 Aston Martin Valkyrie for Aston Martin THOR Team in the 2026 FIA WEC Hypercar class.',
-    careerHighlights: [
-      '2026 FIA WEC Hypercar driver, Aston Martin THOR Team',
-      'Aston Martin factory GT driver',
-    ],
-    facts: [
-      'Born 1997 in the United Kingdom',
-      'Raced the Aston Martin Valkyrie LMH in 2026',
-    ],
-    championships: null,
-    leMansWins: null,
-    wecWins: null,
-  },
 ];
 
 export const teams2024: Team[] = [
@@ -2246,6 +2220,10 @@ const getDriverMap = (): Map<string, Driver> => {
     _driverMap = new Map(
       [...drivers2024, ...drivers2025, ...drivers2026].map(d => [d.id, d])
     );
+    // Legacy ids that older links still use. The season suffix was added when the
+    // 2026 roster landed; keep the pre-suffix URL resolving to the same driver.
+    const magnussen = _driverMap.get('kevin-magnussen-2026');
+    if (magnussen) _driverMap.set('kevin-magnussen', magnussen);
   }
   return _driverMap;
 };
@@ -2741,7 +2719,7 @@ export const drivers2026: Driver[] = [{
   }, {
     id: 'marco-srensen-2026',
     name: 'Marco Sørensen', firstName: 'Marco', lastName: 'Sørensen',
-    nationality: 'Danish', dateOfBirth: '1990-09-06', placeOfBirth: 'relatives = Lasse Sørensen (brother)', countryFlag: '🇩🇰',
+    nationality: 'Danish', dateOfBirth: '1990-09-06', countryFlag: '🇩🇰',
     team: 'Aston Martin THOR Team', teamId: 'aston-009', carNumber: '#009',
     class: 'HYPERCAR', points: 6, position: 16,
     wins: 0, poles: 0, podiums: 0, fastestLaps: 0,

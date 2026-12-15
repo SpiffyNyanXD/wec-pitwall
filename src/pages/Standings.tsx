@@ -446,7 +446,7 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
+                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
               )}
             </div>
           </TabsContent>
@@ -477,7 +477,7 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
+                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
               )}
             </div>
           </TabsContent>
@@ -508,7 +508,7 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
+                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
               )}
             </div>
           </TabsContent>
@@ -563,7 +563,7 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
+                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
               )}
             </div>
           </TabsContent>
@@ -594,7 +594,7 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
+                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
               )}
             </div>
           </TabsContent>

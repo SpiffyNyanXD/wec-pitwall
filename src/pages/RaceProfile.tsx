@@ -425,7 +425,9 @@ const RaceProfile = () => {
                 {raceResult?.polePosition ? (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Pole Position</span>
-                    <span className="font-medium">{raceResult.polePosition} — {raceResult.poleTime}</span>
+                    <span className="font-medium">
+                      {raceResult.poleTime ? `${raceResult.polePosition} — ${raceResult.poleTime}` : raceResult.polePosition}
+                    </span>
                   </div>
                 ) : race.polePosition && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
@@ -436,7 +438,7 @@ const RaceProfile = () => {
                 {raceResult?.fastestLap ? (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Fastest Lap</span>
-                    <span className="font-medium text-wec-gold">{raceResult.fastestLapTime}</span>
+                    <span className="font-medium text-wec-gold">{raceResult.fastestLapTime || raceResult.fastestLap}</span>
                   </div>
                 ) : race.fastestLap && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
@@ -552,9 +554,11 @@ const RaceProfile = () => {
                             {/* Gap */}
                             <td className="py-3 px-4 text-right">
                               <span className={`font-racing text-sm ${
-                                result.gap === 'Leader' ? 'text-wec-gold font-bold' : 'text-muted-foreground'
+                                result.status === 'Finished' && result.gap === 'Leader'
+                                  ? 'text-wec-gold font-bold'
+                                  : 'text-muted-foreground'
                               }`}>
-                                {result.gap}
+                                {result.status === 'Finished' ? result.gap : '—'}
                               </span>
                             </td>
                           </tr>
@@ -619,7 +623,7 @@ const RaceProfile = () => {
                     Fastest Lap
                   </p>
                   <p className="text-2xl font-bold text-foreground">
-                    {raceResult.fastestLapTime}
+                    {raceResult.fastestLapTime || '—'}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {raceResult.fastestLapDriver} — {raceResult.fastestLap}
