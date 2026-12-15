@@ -22,8 +22,8 @@ const Schedule = () => {
   const { data: dbRaces2026, loading: racesLoading, error: racesError } = useRaces(seasonId);
   // 2027 is not the active season yet, so it is fetched by year rather than by
   // the active-season id.
-  const { data: season2027 } = useSeasonByYear(2027);
-  const { data: dbRaces2027, loading: races2027Loading, error: races2027Error } = useRaces(season2027?.id ?? null);
+  const { seasonId: season2027Id } = useSeasonByYear(2027);
+  const { data: dbRaces2027, loading: races2027Loading, error: races2027Error } = useRaces(season2027Id);
   const isRacesLoading = seasonLoading || racesLoading;
 
   const mappedRaces2026 = useMemo(() => {

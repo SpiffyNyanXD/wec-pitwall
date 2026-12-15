@@ -111,6 +111,9 @@ export function useRaces(seasonId: string | null) {
         ...race,
         flag: race.country_code ? getFlagEmoji(race.country_code) : '🏁',
         date: race.scheduled_date || race.date,
+        // The column is round_number; the pages read `round`, and a test event
+        // or a TBC round is legitimately null.
+        round: race.round_number ?? null,
         duration: race.duration || (race.duration_hours ? `${race.duration_hours} Hours` : undefined),
       });
 
