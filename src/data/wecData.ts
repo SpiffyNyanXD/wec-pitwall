@@ -2353,8 +2353,8 @@ export const hypercars2026: Team[] = [
   { id: 'alpine-36', name: 'Alpine Endurance Team', manufacturer: 'Alpine', carNumber: '#36', class: 'HYPERCAR', points: 0, position: 0, color: '#0039A6', country: 'France', countryFlag: '🇫🇷', drivers: [] },
   { id: 'bmw-15', name: 'BMW M Team WRT', manufacturer: 'BMW', carNumber: '#15', class: 'HYPERCAR', points: 24, position: 0, color: '#1C69D4', country: 'Germany', countryFlag: '🇩🇪', drivers: [] },
   { id: 'bmw-20', name: 'BMW M Team WRT', manufacturer: 'BMW', carNumber: '#20', class: 'HYPERCAR', points: 35, position: 0, color: '#1C69D4', country: 'Germany', countryFlag: '🇩🇪', drivers: [] },
-  { id: 'aston-007', name: 'Aston Martin Thor Team', manufacturer: 'Aston Martin', carNumber: '#007', class: 'HYPERCAR', points: 0, position: 0, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
-  { id: 'aston-009', name: 'Aston Martin Thor Team', manufacturer: 'Aston Martin', carNumber: '#009', class: 'HYPERCAR', points: 0, position: 0, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
+  { id: 'aston-007', name: 'Aston Martin THOR Team', manufacturer: 'Aston Martin', carNumber: '#007', class: 'HYPERCAR', points: 0, position: 0, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
+  { id: 'aston-009', name: 'Aston Martin THOR Team', manufacturer: 'Aston Martin', carNumber: '#009', class: 'HYPERCAR', points: 0, position: 0, color: '#006400', country: 'UK', countryFlag: '🇬🇧', drivers: [] },
   { id: 'genesis-17', name: 'Genesis Magma Racing', manufacturer: 'Genesis', carNumber: '#17', class: 'HYPERCAR', points: 0, position: 0, color: '#FF4500', country: 'South Korea', countryFlag: '🇰🇷', drivers: [] },
   { id: 'genesis-19', name: 'Genesis Magma Racing', manufacturer: 'Genesis', carNumber: '#19', class: 'HYPERCAR', points: 0, position: 0, color: '#FF4500', country: 'South Korea', countryFlag: '🇰🇷', drivers: [] },
 ];
@@ -2454,7 +2454,7 @@ export const standings2026 = {
       { id: 'estre-2026', position: 10, drivers: 'Estre / Campbell / Andlauer', name: 'Estre / Campbell / Andlauer', displayName: 'Estre / Campbell / Andlauer', team: 'Porsche Penske Motorsport #6', class: 'HYPERCAR', teamId: 'porsche-6', points: 0, countryFlag: '🇩🇪' },
       { id: 'dacosta-2026', position: 11, drivers: 'da Costa / Milesi / Habsburg', name: 'da Costa / Milesi / Habsburg', displayName: 'da Costa / Milesi / Habsburg', team: 'Alpine Endurance Team #35', class: 'HYPERCAR', teamId: 'alpine-35', points: 0, countryFlag: '🇫🇷' },
       { id: 'makowiecki-2026', position: 12, drivers: 'Makowiecki / Gounon / Martins', name: 'Makowiecki / Gounon / Martins', displayName: 'Makowiecki / Gounon / Martins', team: 'Alpine Endurance Team #36', class: 'HYPERCAR', teamId: 'alpine-36', points: 0, countryFlag: '🇫🇷' },
-      { id: 'tincknell-2026', position: 13, drivers: 'Tincknell / Gamble / Gunn', name: 'Tincknell / Gamble / Gunn', displayName: 'Tincknell / Gamble / Gunn', team: 'Aston Martin Thor Team #007', class: 'HYPERCAR', teamId: 'aston-007', points: 0, countryFlag: '🇬🇧' },
+      { id: 'tincknell-2026', position: 13, drivers: 'Tincknell / Gamble / Gunn', name: 'Tincknell / Gamble / Gunn', displayName: 'Tincknell / Gamble / Gunn', team: 'Aston Martin THOR Team #007', class: 'HYPERCAR', teamId: 'aston-007', points: 0, countryFlag: '🇬🇧' },
     ],
     manufacturers: [
       { position: 1, manufacturer: 'Toyota', points: 50 },
@@ -2829,7 +2829,7 @@ export const raceResults: RaceResultSet[] = [
       {
         position: 9,
         carNumber: '#007',
-        team: 'Aston Martin Thor Team',
+        team: 'Aston Martin THOR Team',
         manufacturer: 'Aston Martin',
         drivers: ['A. Turner', 'M. Martin', 'D. Pittard'],
         class: 'HYPERCAR',
@@ -2894,7 +2894,7 @@ export const raceResults: RaceResultSet[] = [
       {
         position: 14,
         carNumber: '#009',
-        team: 'Aston Martin Thor Team',
+        team: 'Aston Martin THOR Team',
         manufacturer: 'Aston Martin',
         drivers: ['T. Gamble', 'R. Westbrook', 'J. Adam'],
         class: 'HYPERCAR',

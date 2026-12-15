@@ -116,8 +116,10 @@ const Teams = () => {
       if (a.class === 'HYPERCAR' && b.class === 'HYPERCAR' && rankA !== rankB) {
         return (rankA ?? 99) - (rankB ?? 99);
       }
-      if (b.points !== a.points) return b.points - a.points;
-      return a.position - b.position;
+      // Within a manufacturer the car's championship position is what the page claims
+      // to show; points only break a tie.
+      if (a.position !== b.position) return a.position - b.position;
+      return b.points - a.points;
     });
   }, [searchQuery]);
 
