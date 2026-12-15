@@ -2249,7 +2249,51 @@ const getTeamMap = (): Map<string, Team> => {
   return _teamMap;
 };
 
-export const getDriverById = (id: string): Driver | undefined => getDriverMap().get(id);
+const slugifyName = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+// Team entries reference drivers by a full id ('mike-conway-2026'), by a bare
+// surname ('conway') or, in the 2026 rosters, by display name ('Mike Conway').
+// Resolve all three shapes so a roster never silently loses a driver.
+let _driverAliasMap: Map<string, Driver> | null = null;
+
+const getDriverAliasMap = (): Map<string, Driver> => {
+  if (!_driverAliasMap) {
+    const roster = [...drivers2024, ...drivers2025, ...drivers2026].filter(d => d?.name);
+    const surnameCount = new Map<string, number>();
+    const surnameOf = (d: Driver) => {
+      const parts = d.name.split(' ').filter(Boolean);
+      return slugifyName(parts[parts.length - 1] || '');
+    };
+    for (const d of roster) {
+      const surname = surnameOf(d);
+      if (surname) surnameCount.set(surname, (surnameCount.get(surname) || 0) + 1);
+    }
+    const bySurname = new Map<string, Driver>();
+    for (const d of roster) {
+      const surname = surnameOf(d);
+      // A surname shared by two drivers is ambiguous; leave it unresolved rather
+      // than guess which one a roster meant.
+      if (surname && surnameCount.get(surname) === 1) bySurname.set(surname, d);
+    }
+    const byName = new Map<string, Driver>();
+    for (const d of roster) byName.set(slugifyName(d.name), d);
+    _driverAliasMap = new Map([...bySurname, ...byName]);
+  }
+  return _driverAliasMap;
+};
+
+export const getDriverById = (id: string): Driver | undefined => {
+  const direct = getDriverMap().get(id);
+  if (direct) return direct;
+  if (!id) return undefined;
+  return getDriverAliasMap().get(slugifyName(id));
+};
 
 export const getTeamById = (id: string): Team | undefined => getTeamMap().get(id);
 
