@@ -13,7 +13,7 @@ import NotFound from './NotFound';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getTeamById, getDriverById, type Driver, type Team } from '@/data/wecData';
+import { getTeamById, getDriverById, type Driver, type Team, getDriverByName } from '@/data/wecData';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -34,8 +34,9 @@ interface TeamProfileRow {
 
 interface TeamDriverRow {
   full_name: string;
-  nationality: string | null;
-  nationality_code: string | null;
+  // The drivers table stores only the name; nationality comes from the static record.
+  nationality?: string | null;
+  nationality_code?: string | null;
 }
 
 const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading, teamData, profile }: { teamDrivers: Driver[]; dbDrivers: TeamDriverRow[] | undefined; dbDriversError: Error | null; isDriversLoading: boolean; teamData: TeamData; profile: TeamProfileRow | null | undefined }) => (
@@ -62,7 +63,7 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
       ) : teamDrivers.map((driver) => (
         <Link
           key={driver?.id}
-          to={`/drivers/${driver?.id}`}
+          to={driver?.id && !String(driver.id).startsWith('db-driver-') ? `/drivers/${driver.id}` : '/drivers'}
           className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
         >
           <span className="text-2xl">{driver?.countryFlag}</span>
@@ -258,8 +259,6 @@ const TeamProfile = () => {
         .from('drivers' as never)
         .select(`
           full_name,
-          nationality,
-          nationality_code,
           cars!inner(team_name, car_number)
         `)
         .eq('cars.team_name', team.name)
@@ -282,14 +281,19 @@ const TeamProfile = () => {
   const mappedDbDrivers = useMemo(() => {
     if (!dbDrivers || dbDrivers.length === 0) return [];
 
-    return dbDrivers.map((d, index) => ({
-      id: `db-driver-${index}`,
-      name: d.full_name,
-      nationality: d.nationality || 'Unknown',
-      countryFlag: d.nationality_code ? getFlagEmoji(d.nationality_code) : '🏁',
-      championships: null, // Not available in DB yet - render as em dash
-      leMansWins: null, // Not available in DB yet - render as em dash
-    }));
+    return dbDrivers.map((d, index) => {
+      // drivers only stores full_name, so fill the rest of the card from the
+      // matching static record when there is one.
+      const known = getDriverByName(d.full_name);
+      return {
+        id: known?.id || `db-driver-${index}`,
+        name: d.full_name,
+        nationality: known?.nationality || 'Unknown',
+        countryFlag: known?.countryFlag || '🏁',
+        championships: null, // Not available in DB yet - render as em dash
+        leMansWins: null, // Not available in DB yet - render as em dash
+      };
+    });
   }, [dbDrivers]);
 
   const [isFavorite, setIsFavorite] = useState(false);
@@ -519,7 +523,7 @@ const TeamProfile = () => {
                     transition={{ delay: 0.4 + index * 0.1 }}
                   >
                     <Link 
-                      to={`/drivers/${driver?.id}`}
+                      to={driver?.id && !String(driver.id).startsWith('db-driver-') ? `/drivers/${driver.id}` : '/drivers'}
                       className="block p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors border border-border/50 hover:border-primary/50"
                     >
                       <div className="flex items-center gap-3 mb-3">
