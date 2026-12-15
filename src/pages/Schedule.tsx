@@ -73,6 +73,16 @@ const Schedule = () => {
 
 
   /**
+   * A race with no round number is either the pre-season Prologue (a group test
+   * that is not part of the championship) or a postponed round. Only a test
+   * event reads as the Prologue; anything else without a round is still TBC.
+   */
+  const roundLabel = (race: Record<string, unknown>) => {
+    if (race.round !== null && race.round !== undefined) return `Round ${race.round}`;
+    return race.status === 'test' ? 'Prologue — not a round' : 'Postponed — TBC';
+  };
+
+  /**
    * Renders a linked race summary, using its list index to stagger animation and
    * dimming and striking through the name when the race is cancelled.
    */
@@ -105,7 +115,7 @@ const Schedule = () => {
             </div>
             <div className="md:hidden flex-1 min-w-0">
               <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                {race.round ? `Round ${race.round}` : 'Postponed'}
+                {roundLabel(race)}
               </p>
               <p className={`text-base font-bold truncate ${isCancelled ? "line-through text-muted-foreground" : ""}`}>{race.name}</p>
             </div>
@@ -118,7 +128,7 @@ const Schedule = () => {
           <div className="flex-1 min-w-0">
             <div className="hidden md:block">
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
-                {race.round ? `Round ${race.round}` : 'Postponed — TBC'}
+                {roundLabel(race)}
               </p>
               <h3 className={`text-xl font-bold transition-colors truncate ${isCancelled ? "line-through text-muted-foreground" : "text-foreground group-hover:text-primary"}`}>
                 {race.name}
@@ -134,10 +144,12 @@ const Schedule = () => {
                 <Calendar className="w-3.5 h-3.5 shrink-0" />
                 <span>{formatDate(race.date, race.endDate)}</span>
               </div>
-              <div className="flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 shrink-0" />
-                <span>{race.duration}</span>
-              </div>
+              {race.duration && (
+                <div className="flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                  <span>{race.duration}</span>
+                </div>
+              )}
             </div>
           </div>
 
