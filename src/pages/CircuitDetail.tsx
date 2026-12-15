@@ -25,6 +25,7 @@ const circuitSlugToDbName: Record<string, string> = {
   'bahrain': 'Bahrain',
   'barcelona': 'Barcelona',
   'monza': 'Monza',
+  'silverstone': 'Silverstone',
 }
 
 
@@ -33,7 +34,8 @@ const formatDateTime = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
-    year: 'numeric'
+    year: 'numeric',
+    timeZone: 'UTC',
   });
 };
 
@@ -54,11 +56,12 @@ const CircuitDetail = () => {
       const dbCircuitName = circuitSlugToDbName[circuit.id];
       if (!dbCircuitName) return null;
 
-      const { data, error } = await supabase
+      const query = supabase
         .from('races')
-        .select('name, scheduled_date, duration_hours, status, start_time_utc')
-        .ilike('circuit', `%${dbCircuitName}%`)
-        .maybeSingle();
+        .select('name, scheduled_date, duration_hours, status, start_time_utc');
+      const { data, error } = await (circuit.id === 'silverstone'
+        ? query.eq('circuit', dbCircuitName).neq('status', 'test').order('scheduled_date', { ascending: false }).limit(1)
+        : query.ilike('circuit', `%${dbCircuitName}%`)).maybeSingle();
       if (error) return null;
       return data;
     },
@@ -189,7 +192,7 @@ const CircuitDetail = () => {
                   )}
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground flex items-center gap-2">
-                      <Timer className="w-4 h-4" /> Lap Record
+                      <Timer className="w-4 h-4" /> {circuit.id === 'silverstone' ? 'WEC Race Lap Record' : 'Lap Record'}
                     </span>
                     {circuit.lapRecordTime ? (
                       <div className="flex flex-col items-end">
@@ -223,7 +226,7 @@ const CircuitDetail = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Calendar className="w-5 h-5 text-secondary" />
-                  2026 WEC RACE
+                  {race ? `${race.scheduled_date.slice(0, 4)} WEC RACE` : 'WEC RACE'}
                 </CardTitle>
               </CardHeader>
               <CardContent>

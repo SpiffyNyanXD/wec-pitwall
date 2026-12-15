@@ -4,6 +4,7 @@ interface RaceForStatus {
   id: string
   scheduled_date: string       // "YYYY-MM-DD"
   start_time_utc?: string      // "HH:MM:SS" — may not exist yet, default to "11:00:00"
+  end_date?: string            // last calendar day, for events without a confirmed time
   duration_hours: number
   status: 'scheduled' | 'completed' | 'cancelled' | 'postponed' | string
 }
@@ -32,18 +33,26 @@ function getRaceWindowStatus(race: RaceForStatus, now: Date): 'done' | 'live' | 
  * @returns A status for each race ID, or an empty map when no races are supplied.
  */
 export function computeAllRaceStatuses(
-  races: RaceForStatus[]
+  races: RaceForStatus[],
+  now = new Date(),
+  { requireKnownStartForLive = false } = {},
 ): Map<string, RaceBadgeStatus> {
-  const now = new Date()
   const result = new Map<string, RaceBadgeStatus>()
 
   // First pass
-  const computed = races.map(r => ({
+  const today = now.toISOString().slice(0, 10);
+  const computed = races.filter(r => !(
+    requireKnownStartForLive && !r.start_time_utc && r.status === 'scheduled' &&
+    (r.end_date ?? r.scheduled_date) < today
+  )).map(r => ({
     id: r.id,
     status: r.status === 'cancelled'
       ? 'cancelled' as const
       : r.status === 'postponed'
       ? 'postponed' as const
+      : requireKnownStartForLive && !r.start_time_utc && r.status !== 'completed'
+      // The date alone cannot establish that a race is live or finished.
+      ? 'upcoming' as const
       : getRaceWindowStatus(r, now),
     date: r.scheduled_date,
     startTime: r.start_time_utc ?? '11:00:00',

@@ -67,30 +67,17 @@ export function useActiveSeasonId() {
 
 // Season by year hook
 export function useSeasonByYear(year: number | null) {
-  const [seasonId, setSeasonId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [prevYear, setPrevYear] = useState<number | null>(null);
-
-  if (year !== prevYear) {
-    setPrevYear(year);
-    setSeasonId(null);
-    setLoading(!!year);
-  }
-
-  useEffect(() => {
-    if (!year) return;
-    supabase.from('seasons').select('id').eq('year', year).maybeSingle()
-      .then(({ data }) => {
-        if (data) {
-          seasonYearMap[data.id] = year;
-          setSeasonId(data.id);
-        } else {
-          setSeasonId(null);
-        }
-        setLoading(false);
-      });
-  }, [year]);
-  return { seasonId, loading };
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['season-by-year', year],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('seasons').select('id').eq('year', year!).maybeSingle();
+      if (error) throw error;
+      if (data) seasonYearMap[data.id] = year!;
+      return data?.id ?? null;
+    },
+    enabled: year !== null,
+  });
+  return { seasonId: data ?? null, loading: isLoading, error: error?.message ?? null };
 }
 
 // Races hook
@@ -111,6 +98,10 @@ export function useRaces(seasonId: string | null) {
         ...race,
         flag: race.country_code ? getFlagEmoji(race.country_code) : '🏁',
         date: race.scheduled_date || race.date,
+        endDate: race.end_date ?? undefined,
+        // The column is round_number; the pages read `round`, and a test event
+        // or a TBC round is legitimately null.
+        round: race.round_number ?? null,
         duration: race.duration || (race.duration_hours ? `${race.duration_hours} Hours` : undefined),
       });
 
@@ -157,6 +148,57 @@ export function useRaces(seasonId: string | null) {
     enabled: !!seasonId,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
     gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 48),
+  });
+  return { data, loading: isLoading, error: error?.message ?? null };
+}
+
+// Full entry list for a season: every car with its team, manufacturer and the
+// drivers as published. No standings and no points, so it works before the
+// season starts, which is what 2027 needs.
+export function useSeasonEntryList(seasonId: string | null) {
+  const { data = [], isLoading, error } = useQuery({
+    queryKey: ['entry-list', seasonId],
+    queryFn: async () => {
+      const { data: carsData, error: carsError } = await supabase
+        .from('cars')
+        .select('id, car_number, team_name, category, model, country, manufacturers(name)')
+        .eq('season_id', seasonId!)
+        .order('car_number');
+      if (carsError) throw carsError;
+
+      const cars = carsData ?? [];
+      if (cars.length === 0) return [];
+
+      const { data: driversData, error: driversError } = await supabase
+        .from('drivers')
+        .select('car_id, full_name')
+        .in('car_id', cars.map(c => c.id));
+      if (driversError) throw driversError;
+
+      const crews = new Map<string, string[]>();
+      for (const d of driversData ?? []) {
+        const list = crews.get(d.car_id) ?? [];
+        list.push(d.full_name);
+        crews.set(d.car_id, list);
+      }
+
+      return cars.map(car => {
+        const manufacturer = (car.manufacturers as Record<string, unknown> | null)?.name;
+        return {
+          id: car.id,
+          carNumber: car.car_number,
+          name: car.team_name,
+          manufacturer: (manufacturer as string) ?? '',
+          model: car.model ?? '',
+          country: car.country ?? '',
+          class: car.category === 'Hypercar' ? 'HYPERCAR' : 'LMGT3',
+          drivers: crews.get(car.id) ?? [],
+        };
+      });
+    },
+    enabled: !!seasonId,
+    staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
+    gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
   });
   return { data, loading: isLoading, error: error?.message ?? null };
 }
