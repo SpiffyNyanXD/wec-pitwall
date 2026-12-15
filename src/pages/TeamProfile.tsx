@@ -262,7 +262,10 @@ const TeamProfile = () => {
           nationality_code,
           cars!inner(team_name, car_number)
         `)
-        .eq('cars.team_name', team.name)
+        // Car number is the stable identity; the team name is only a case-insensitive
+        // guard so the same number in another season cannot pull in the wrong crew.
+        .eq('cars.car_number', team.carNumber)
+        .ilike('cars.team_name', team.name)
         .overrideTypes<TeamDriverRow[], { merge: false }>();
 
       if (error) {
