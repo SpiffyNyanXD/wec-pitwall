@@ -65,11 +65,8 @@ const Schedule = () => {
       start_time_utc: r.start_time_utc ?? undefined,
     });
     const numbered2027 = mappedRaces2027.filter(r => r.round != null && r.status !== 'test');
-    // The 2027 import did not seed start times. The database fills 11:00 UTC
-    // by default, so that value cannot drive a LIVE badge for these races.
     const status2027 = numbered2027.map(r => ({
       ...statusInput(r),
-      start_time_utc: r.start_time_utc === '11:00:00' ? undefined : r.start_time_utc ?? undefined,
       end_date: r.endDate,
     }));
     return new Map([
