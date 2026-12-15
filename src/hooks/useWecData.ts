@@ -34,9 +34,11 @@ export type WinnerMap = Record<string, { winner: string | null; winningTeam: str
 export const winnerMap: WinnerMap = {};
 
 // Season statistics overrides constant when DB entries are incomplete
+// 2026: 20 teams (9 Hypercar entries + 11 LMGT3 teams) over eight rounds totalling 66 race hours
+// (seven six-hour races plus the 24 Hours of Le Mans). The table row count is 35 cars, not teams.
 export const SEASON_STAT_OVERRIDES: Record<string, Partial<SeasonStats>> = {
-  'a1b2c3d4-0001-0001-0001-000000000001': { totalTeams: 35, seasonHours: 66 },
-  '2026': { totalTeams: 35, seasonHours: 66 },
+  'a1b2c3d4-0001-0001-0001-000000000001': { totalTeams: 20, seasonHours: 66 },
+  '2026': { totalTeams: 20, seasonHours: 66 },
 };
 
 export function getStaleTimeForSeason(seasonId: string | null, defaultStaleTime: number): number {
@@ -107,11 +109,25 @@ export function useRaces(seasonId: string | null) {
 
       const races = racesData ?? [];
 
+      // Races that run past midnight carry an end date so the page can show a
+      // two-day range. The table stores no end date, so derive it from the
+      // start date and the published duration.
+      const endDateFor = (race: typeof races[number]) => {
+        const start = race.scheduled_date || race.date;
+        const days = Math.floor((race.duration_hours ?? 0) / 24);
+        if (!start || days < 1) return undefined;
+        const end = new Date(`${start}T00:00:00Z`);
+        end.setUTCDate(end.getUTCDate() + days);
+        return end.toISOString().slice(0, 10);
+      };
+
       const normalize = (race: typeof races[number]) => ({
         ...race,
         flag: race.country_code ? getFlagEmoji(race.country_code) : '🏁',
         date: race.scheduled_date || race.date,
         duration: race.duration || (race.duration_hours ? `${race.duration_hours} Hours` : undefined),
+        round: race.round_number ?? null,
+        endDate: endDateFor(race),
       });
 
       // Fetch winners for completed races
@@ -122,7 +138,7 @@ export function useRaces(seasonId: string | null) {
           .select(`
             race_id,
             finish_position,
-            cars!inner (
+            cars!race_results_car_id_fkey!inner (
               car_number,
               team_name,
               category,
@@ -295,7 +311,7 @@ export function useSeasonStats(seasonId: string | null) {
 
       return {
         totalRaces: racesRes.count ?? override.totalRaces ?? 0,
-        totalTeams: carsRes.count ?? override.totalTeams ?? 0,
+        totalTeams: override.totalTeams ?? carsRes.count ?? 0,
         totalManufacturers: uniqueMfrs || override.totalManufacturers || 0,
         seasonHours: calculatedHours || override.seasonHours || 0,
       };

@@ -20,6 +20,11 @@ const MANUFACTURER_COLORS: Record<string, string> = {
   'BMW': '#1E90FF',
 };
 
+function getWinningManufacturer(label?: string, fallback?: string) {
+  const manufacturer = label?.split(' ')[0];
+  return manufacturer && MANUFACTURER_COLORS[manufacturer] ? manufacturer : fallback;
+}
+
 const POINTS_SYSTEM = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
 const Timeline = () => {
@@ -46,15 +51,15 @@ const Timeline = () => {
 
   const getManufacturerWins = () => {
     const wins: Record<string, { count: number, color: string }> = {};
-    completedRaces.forEach(race => {
+    seasonRaces.forEach(race => {
       const result = getRaceResult(race.id);
-      if (result && result.results.length > 0) {
-        const winner = result.results[0];
-        const manufacturer = winner.manufacturer;
+      const winner = result?.results[0];
+      const manufacturer = getWinningManufacturer(race.winner, winner?.manufacturer);
+      if (manufacturer) {
         if (!wins[manufacturer]) {
           wins[manufacturer] = {
             count: 0,
-            color: MANUFACTURER_COLORS[manufacturer] || winner.color || '#333'
+            color: MANUFACTURER_COLORS[manufacturer] || winner?.color || '#333'
           };
         }
         wins[manufacturer].count += 1;
@@ -64,7 +69,7 @@ const Timeline = () => {
   };
 
   const manufacturerWins = getManufacturerWins();
-  const totalWins = completedRaces.length;
+  const totalWins = manufacturerWins.reduce((sum, [, wins]) => sum + wins.count, 0);
 
   const getPointsProgression = () => {
     const progression: Record<string, { name: string, points: number[] }> = {};
@@ -160,9 +165,14 @@ const Timeline = () => {
             <div className="flex gap-4 min-w-max md:grid md:grid-cols-4 md:min-w-0 md:gap-6 items-start">
               {seasonRaces.map((race, index) => {
                 const result = getRaceResult(race.id);
+                // The verified race-level winner is authoritative; a stored classification is only
+                // shown when the round has one.
                 const winner = result?.results[0];
-                const isUpcoming = !result;
-                const winnerColor = winner ? (MANUFACTURER_COLORS[winner.manufacturer] || winner.color) : 'transparent';
+                const winnerLabel = race.winner ?? (winner ? `${winner.manufacturer} ${winner.carNumber}` : null);
+                const winnerTeam = race.winningTeam ?? winner?.team;
+                const isUpcoming = !result && !race.winner;
+                const winnerColor = MANUFACTURER_COLORS[getWinningManufacturer(race.winner, winner?.manufacturer) ?? '']
+                  || winner?.color || 'transparent';
 
                 return (
                   <motion.div
@@ -202,8 +212,8 @@ const Timeline = () => {
                           ) : (
                             <div className="flex items-center gap-2">
                               <div className="w-3 h-3 rounded-full" style={{ backgroundColor: winnerColor }} />
-                              <span className="text-sm font-medium truncate">
-                                Winner: {winner?.carNumber}
+                              <span className="text-sm font-medium truncate" title={winnerTeam ?? undefined}>
+                                Winner: {winnerLabel}
                               </span>
                             </div>
                           )}
