@@ -14,12 +14,11 @@ reviews:
   # No decorative poem in the walkthrough.
   poem: false
 
+  # Reviews are on demand: the cr-review label posts "@coderabbitai review"
+  # through .github/workflows/coderabbit-trigger.yml, so nothing is reviewed
+  # automatically when a PR opens or when it is pushed to.
   auto_review:
-    enabled: true
-    # Review pushes to an open PR again, not only the first commit.
-    auto_incremental_review: true
-    # Drafts get reviewed once they are marked ready.
-    drafts: false
+    enabled: false
 
   # Skip lockfiles, build output and generated files.
   path_filters:
