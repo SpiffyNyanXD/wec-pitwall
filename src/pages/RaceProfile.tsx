@@ -34,6 +34,35 @@ interface CircuitFacts {
 }
 
 const allRaces = [...races2026, ...races2025, ...races2024];
+
+// A race id is either a static id ('2026-2') or a Supabase uuid. Anything else is a malformed
+// link: say so straight away instead of sending it to Postgres to be rejected.
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isRaceUuid = (value?: string) => UUID_PATTERN.test(value ?? '');
+
+type StaticRaceStatus = 'upcoming' | 'live' | 'completed' | 'postponed';
+
+// The DB status column is free text and already carries values the static type has no case for,
+// so map it explicitly. 2027 will arrive as a scheduled season, and a scheduled race is upcoming.
+const mapRaceStatus = (status?: string | null): StaticRaceStatus => {
+  switch ((status ?? '').trim().toLowerCase()) {
+    case 'completed':
+    case 'finished':
+      return 'completed';
+    case 'live':
+    case 'in_progress':
+    case 'running':
+      return 'live';
+    case 'postponed':
+    case 'cancelled':
+    case 'canceled':
+      return 'postponed';
+    case 'upcoming':
+    case 'scheduled':
+    default:
+      return 'upcoming';
+  }
+};
 const racesForStatus = allRaces.map(race => {
   const session = race.sessions?.find(session => session.type === 'Race');
   const start = session && toDate(`${session.date}T${session.startTime}`, {
@@ -91,7 +120,7 @@ const RaceProfile = () => {
         seasons?: { year?: number } | null;
       } | null;
     },
-    enabled: !staticRace && !!id,
+    enabled: !staticRace && isRaceUuid(id),
     staleTime: 1000 * 60 * 10,
   });
   const dbSeasonYear = (() => {
@@ -124,7 +153,7 @@ const RaceProfile = () => {
         date: dbRace.scheduled_date ?? '',
         duration: dbRace.duration_hours ? `${dbRace.duration_hours} Hours` : '',
         duration_hours: dbRace.duration_hours ?? undefined,
-        status: (dbRace.status ?? 'scheduled') as 'upcoming' | 'live' | 'completed' | 'postponed',
+        status: mapRaceStatus(dbRace.status),
         season: dbSeasonYear ?? undefined,
         round: dbRace.round_number ?? null,
         flag: dbRace.flag ?? '🏁',
@@ -137,7 +166,12 @@ const RaceProfile = () => {
   // A DB-only race has no entry in the static raceResults table, so its classified field comes
   // straight from race_results. Without this the page prints a Race Results header with nothing
   // under it, which reads as a race nobody finished.
-  const { data: dbResults } = useRaceResults(dbRace?.id ?? null);
+  const {
+    data: dbResults,
+    loading: dbResultsLoading,
+    error: dbResultsError,
+    refetch: refetchResults,
+  } = useRaceResults(dbRace?.id ?? null);
   // WEC classifies per class, so a combined list has to say which class a position belongs to.
   const classifiedResults = [...dbResults].sort(
     (a, b) =>
@@ -169,6 +203,10 @@ const RaceProfile = () => {
   }, [race]);
 
   if (!race) {
+    // A malformed link never reaches the database.
+    if (!staticRace && !isRaceUuid(id)) {
+      return <NotFound />;
+    }
     // A uuid link is still resolving, so wait rather than 404.
     if (!staticRace && dbRaceLoading) {
       return (
@@ -620,6 +658,33 @@ const RaceProfile = () => {
                 </CardContent>
               </Card>
             )}
+
+            {!raceResult && dbResultsError && (
+              <Card className="glass-card mt-4">
+                <CardContent className="space-y-3 py-6 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Could not load the classification for this race.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => refetchResults()}
+                    className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                  >
+                    Try again
+                  </button>
+                </CardContent>
+              </Card>
+            )}
+
+            {!raceResult &&
+              !dbResultsError &&
+              !dbResultsLoading &&
+              race.status === 'completed' &&
+              classifiedResults.length === 0 && (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  No classification has been published for this race yet.
+                </p>
+              )}
           </motion.div>
 
           {/* Full Results Table */}
