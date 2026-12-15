@@ -2,11 +2,10 @@ import SEOHead from "@/components/SEOHead";
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Trophy, Flag, Users, MapPin, Search, X } from 'lucide-react';
+import { Trophy, Flag, Users, Search, X } from 'lucide-react';
 import Header from '@/components/Header';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useTeamProfile } from '@/hooks/useTeamProfile';
 import { formatCarNumber } from '@/lib/entryList';
 
 import { teams2025 } from '@/data/wecData';
@@ -33,7 +32,6 @@ interface TeamCardProps {
 }
 
 const TeamCard = ({ team, index, linked }: TeamCardProps) => {
-  const { data: profile } = useTeamProfile(team.name);
   const card = (
     <div className={`glass-card p-6 transition-all duration-300 group h-full flex flex-col ${linked ? 'hover:border-primary/50' : ''}`}>
       <div className="flex items-start gap-4 flex-1">
@@ -66,11 +64,6 @@ const TeamCard = ({ team, index, linked }: TeamCardProps) => {
           </h3>
           <p className="text-sm text-muted-foreground">{team.manufacturer}</p>
 
-          {profile?.headquarters && (
-          <div className="mt-2 text-xs text-muted-foreground space-y-1">
-            <p className="flex items-center gap-1"><MapPin className="w-3 h-3"/> {profile.headquarters}</p>
-          </div>
-          )}
         </div>
       </div>
 
