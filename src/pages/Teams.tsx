@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTeamProfile } from '@/hooks/useTeamProfile';
 
-import { teams2025 } from '@/data/wecData';
+import { teams2025, standings2025 } from '@/data/wecData';
 
 const getClassBadge = (carClass: string) => {
   switch (carClass) {
@@ -97,12 +97,28 @@ const Teams = () => {
   // Use 2025 data to match active season
   const filteredTeams = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    if (!q) return teams2025;
-    return teams2025.filter(t =>
-      t.name.toLowerCase().includes(q) ||
-      t.manufacturer.toLowerCase().includes(q) ||
-      t.carNumber.toLowerCase().includes(q)
+    const matches = q
+      ? teams2025.filter(t =>
+          t.name.toLowerCase().includes(q) ||
+          t.manufacturer.toLowerCase().includes(q) ||
+          t.carNumber.toLowerCase().includes(q)
+        )
+      : teams2025;
+    // Hypercars follow the manufacturers' championship order, then points, then the
+    // car's own position. Other classes have no manufacturer table, so they fall back
+    // to points and position.
+    const manufacturerRank = new Map(
+      standings2025.hypercars.manufacturers.map(m => [m.manufacturer, m.position])
     );
+    return [...matches].sort((a, b) => {
+      const rankA = manufacturerRank.get(a.manufacturer);
+      const rankB = manufacturerRank.get(b.manufacturer);
+      if (a.class === 'HYPERCAR' && b.class === 'HYPERCAR' && rankA !== rankB) {
+        return (rankA ?? 99) - (rankB ?? 99);
+      }
+      if (b.points !== a.points) return b.points - a.points;
+      return a.position - b.position;
+    });
   }, [searchQuery]);
 
   const hypercars = filteredTeams.filter(t => t.class === 'HYPERCAR');
