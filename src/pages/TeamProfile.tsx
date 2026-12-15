@@ -17,7 +17,6 @@ import { getTeamById, getDriverById, type Driver, type Team, getDriverByName } f
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { getFlagEmoji } from '@/lib/flagUtils';
 
 
 type TeamData = Pick<Team, 'chassis' | 'engine' | 'teamPrincipal' | 'base' | 'wecDebut'
