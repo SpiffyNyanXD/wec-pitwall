@@ -102,8 +102,8 @@ const Teams = () => {
 
   // 2027 comes from the database entry list; 2025 stays on the static arrays
   // until those seasons move across.
-  const { data: season2027 } = useSeasonByYear(2027);
-  const { data: entries2027, loading: entries2027Loading } = useSeasonEntryList(season2027?.id ?? null);
+  const { seasonId: season2027Id } = useSeasonByYear(2027);
+  const { data: entries2027, loading: entries2027Loading } = useSeasonEntryList(season2027Id);
 
   const sourceTeams = useMemo(() => {
     if (season === '2027' && entries2027.length > 0) {
