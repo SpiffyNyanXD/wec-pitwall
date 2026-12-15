@@ -64,7 +64,7 @@ const NotFound = () => {
                   <dd
                     className={[
                       'text-right text-xs truncate max-w-[160px]',
-                      row.mono ? 'font-mono tabular-nums' : '',
+                      row.mono ? 'tabular-nums' : '',
                       row.accent ? 'text-primary font-semibold' : '',
                       row.muted ? 'text-muted-foreground' : 'text-foreground',
                     ].join(' ')}
