@@ -91,6 +91,7 @@ const TeamCard = ({ team, index, linked }: TeamCardProps) => {
 
 const Teams = () => {
   const [activeFilter, setActiveFilter] = useState<string>('All');
+  const [activeClass, setActiveClass] = useState('HYPERCAR');
   const [searchQuery, setSearchQuery] = useState('');
 
   const [season, setSeason] = useState<2027 | 2026 | 2025>(2027);
@@ -109,45 +110,27 @@ const Teams = () => {
     }));
   }, [usesDatabase, entries]);
 
-  const filteredTeams = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    const ordered = season === 2025
-      ? [...sourceTeams].sort((a, b) => a.position - b.position)
-      : sourceTeams;
-    if (!q) return ordered;
-    return ordered.filter(t =>
-      t.name.toLowerCase().includes(q) ||
-      (t.manufacturer ?? '').toLowerCase().includes(q) ||
-      formatCarNumber(t.carNumber).toLowerCase().includes(q)
-    );
-  }, [searchQuery, sourceTeams]);
-
+  const entriesInClass = sourceTeams.filter(t => t.class === activeClass);
+  const orderedEntries = season === 2025
+    ? [...entriesInClass].sort((a, b) => a.position - b.position)
+    : entriesInClass;
+  const manufacturers = ['All', ...Array.from(new Set(orderedEntries.map(t => t.manufacturer).filter(Boolean))).sort()];
+  const manufacturerFilter = activeFilter === 'All' ? '' : activeFilter;
+  const q = searchQuery.toLowerCase().trim();
+  const filteredTeams = orderedEntries.filter(t =>
+    (!manufacturerFilter || t.manufacturer === manufacturerFilter) &&
+    (!q || t.name.toLowerCase().includes(q) || (t.manufacturer ?? '').toLowerCase().includes(q) ||
+      formatCarNumber(t.carNumber).toLowerCase().includes(q))
+  );
   const hypercarCount = sourceTeams.filter(t => t.class === 'HYPERCAR').length;
   const lmgt3Count = sourceTeams.filter(t => t.class === 'LMGT3').length;
-
-  const hypercars = filteredTeams.filter(t => t.class === 'HYPERCAR');
-  const lmp2 = filteredTeams.filter(t => t.class === 'LMP2');
-  const lmgt3 = filteredTeams.filter(t => t.class === 'LMGT3');
-
-  // Derived from whatever season is showing, so 2027 does not offer Alpine or
-  // Peugeot and does offer McLaren and Ford.
-  const manufacturers = useMemo(() => {
-    const names = Array.from(new Set(sourceTeams.map(t => t.manufacturer).filter(Boolean))).sort();
-    return ['All', ...names];
-  }, [sourceTeams]);
-
-  const manufacturerFilter = activeFilter === 'All' ? '' : activeFilter;
-
-  const filteredHypercars = manufacturerFilter
-    ? hypercars.filter(t => t.manufacturer === manufacturerFilter)
-    : hypercars;
 
   return (
     <div className="min-h-screen bg-background">
 
-            <SEOHead
-        title="WEC Teams 2026 | WEC Pitwall"
-        description="All 2026 FIA WEC Hypercar and LMGT3 teams — entry lists, car specs, championship standings and results."
+      <SEOHead
+        title={`WEC Teams ${season} | WEC Pitwall`}
+        description={`Browse the ${season} FIA World Endurance Championship teams, manufacturers and car entries by class.`}
         url="/teams"
       />
       {/* Background effects */}
@@ -168,26 +151,26 @@ const Teams = () => {
           <p className="text-muted-foreground">2025 season teams, final championship positions</p>
         </div>
 
-        <div className="relative mb-4">
-          <div className="flex flex-wrap items-center gap-3 mb-4">
-            <div className="inline-flex rounded-lg border border-border overflow-hidden">
-              {([2027, 2026, 2025] as const).map(s => (
-                <button
-                  key={s}
-                  onClick={() => { setSeason(s); setActiveFilter('All'); }}
-                  className={`px-4 py-2 text-sm font-medium transition-colors ${season === s ? 'bg-primary text-primary-foreground' : 'bg-muted/40 text-muted-foreground hover:text-foreground'}`}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-            {usesDatabase && !loading && !failed && sourceTeams.length > 0 && (
-              <span className="text-sm text-muted-foreground">
-                {hypercarCount} Hypercar and {lmgt3Count} LMGT3 entries
-              </span>
-            )}
+        <div className="flex flex-wrap items-center gap-3 mb-4">
+          <div className="inline-flex rounded-lg border border-border overflow-hidden">
+            {([2027, 2026, 2025] as const).map(s => (
+              <button
+                key={s}
+                onClick={() => { setSeason(s); setActiveFilter('All'); }}
+                className={`px-4 py-2 text-sm font-medium transition-colors ${season === s ? 'bg-primary text-primary-foreground' : 'bg-muted/40 text-muted-foreground hover:text-foreground'}`}
+              >
+                {s}
+              </button>
+            ))}
           </div>
+          {usesDatabase && !loading && !failed && sourceTeams.length > 0 && (
+            <span className="text-sm text-muted-foreground">
+              {hypercarCount} Hypercar and {lmgt3Count} LMGT3 entries
+            </span>
+          )}
+        </div>
 
+        <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
@@ -209,14 +192,14 @@ const Teams = () => {
         {loading ? <p role="status">Loading {season} entries…</p>
           : failed ? <p role="alert">Could not load {season} entries.</p>
           : usesDatabase && sourceTeams.length === 0 ? <p>No {season} entries available.</p>
-          : <Tabs defaultValue="HYPERCAR" className="w-full">
+          : <Tabs value={activeClass} onValueChange={value => { setActiveClass(value); setActiveFilter('All'); }} className="w-full">
           <TabsList className="grid w-full max-w-lg grid-cols-3 mb-8 h-12">
             <TabsTrigger value="HYPERCAR" className="h-10 px-4">Hypercar</TabsTrigger>
             <TabsTrigger value="LMP2" className="h-10 px-4">LMP2</TabsTrigger>
             <TabsTrigger value="LMGT3" className="h-10 px-4">LMGT3</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="HYPERCAR">
+          {entriesInClass.length > 0 && (
             <div className="flex overflow-x-auto pb-4 mb-4 gap-2 no-scrollbar items-center">
               {manufacturers.map(mfg => (
                 <button
@@ -233,39 +216,16 @@ const Teams = () => {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredHypercars.map((team, index) => (
-                <TeamCard key={`${team.id}-${index}`} team={team} index={index} linked={!usesDatabase} />
-              ))}
-              {filteredHypercars.length === 0 && (
-                <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
-                  No hypercar teams found{searchQuery ? ` for "${searchQuery}"` : ""}{manufacturerFilter ? ` from ${manufacturerFilter}` : ""}.
-                </div>
-              )}
-            </div>
-          </TabsContent>
+          )}
 
-          <TabsContent value="LMP2">
+          <TabsContent value={activeClass}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {lmp2.map((team, index) => (
+              {filteredTeams.map((team, index) => (
                 <TeamCard key={`${team.id}-${index}`} team={team} index={index} linked={!usesDatabase} />
               ))}
-              {lmp2.length === 0 && (
+              {filteredTeams.length === 0 && (
                 <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
-                  No LMP2 teams found matching "{searchQuery}".
-                </div>
-              )}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="LMGT3">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {lmgt3.map((team, index) => (
-                <TeamCard key={`${team.id}-${index}`} team={team} index={index} linked={!usesDatabase} />
-              ))}
-              {lmgt3.length === 0 && (
-                <div className="col-span-full py-12 text-center text-muted-foreground text-sm">
-                  No LMGT3 teams found matching "{searchQuery}".
+                  No {activeClass === 'HYPERCAR' ? 'Hypercar' : activeClass} teams found{searchQuery ? ` for "${searchQuery}"` : ''}{manufacturerFilter ? ` from ${manufacturerFilter}` : ''}.
                 </div>
               )}
             </div>
