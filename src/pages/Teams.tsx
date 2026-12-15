@@ -8,6 +8,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTeamProfile } from '@/hooks/useTeamProfile';
 
 import { teams2025 } from '@/data/wecData';
+import { useSeasonByYear, useSeasonEntryList } from '@/hooks/useWecData';
+
+const COUNTRY_FLAGS: Record<string, string> = {
+  USA: '🇺🇸', JPN: '🇯🇵', GER: '🇩🇪', KOR: '🇰🇷', ITA: '🇮🇹',
+  GBR: '🇬🇧', FRA: '🇫🇷', BEL: '🇧🇪', QAT: '🇶🇦',
+};
 
 const getClassBadge = (carClass: string) => {
   switch (carClass) {
@@ -92,23 +98,53 @@ const Teams = () => {
   const [activeFilter, setActiveFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Use 2025 data to match active season
+  const [season, setSeason] = useState<'2027' | '2025'>('2027');
+
+  // 2027 comes from the database entry list; 2025 stays on the static arrays
+  // until those seasons move across.
+  const { data: season2027 } = useSeasonByYear(2027);
+  const { data: entries2027, loading: entries2027Loading } = useSeasonEntryList(season2027?.id ?? null);
+
+  const sourceTeams = useMemo(() => {
+    if (season === '2027' && entries2027.length > 0) {
+      return entries2027.map(e => ({
+        ...e,
+        points: 0,
+        position: 0,
+        color: '#9ca3af',
+        countryFlag: COUNTRY_FLAGS[e.country] ?? '🏁',
+        chassis: e.model,
+      }));
+    }
+    return teams2025;
+  }, [season, entries2027]);
+
   const filteredTeams = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    const ordered = [...teams2025].sort((a, b) => a.position - b.position);
+    const ordered = season === 2025
+      ? [...sourceTeams].sort((a, b) => a.position - b.position)
+      : sourceTeams;
     if (!q) return ordered;
     return ordered.filter(t =>
       t.name.toLowerCase().includes(q) ||
-      t.manufacturer.toLowerCase().includes(q) ||
+      (t.manufacturer ?? '').toLowerCase().includes(q) ||
       t.carNumber.toLowerCase().includes(q)
     );
-  }, [searchQuery]);
+  }, [searchQuery, sourceTeams]);
+
+  const hypercarCount = sourceTeams.filter(t => t.class === 'HYPERCAR').length;
+  const lmgt3Count = sourceTeams.filter(t => t.class === 'LMGT3').length;
 
   const hypercars = filteredTeams.filter(t => t.class === 'HYPERCAR');
   const lmp2 = filteredTeams.filter(t => t.class === 'LMP2');
   const lmgt3 = filteredTeams.filter(t => t.class === 'LMGT3');
 
-  const manufacturers = ['All', 'Ferrari', 'Toyota', 'BMW', 'Cadillac', 'Alpine', 'Peugeot', 'Aston Martin', 'Genesis'];
+  // Derived from whatever season is showing, so 2027 does not offer Alpine or
+  // Peugeot and does offer McLaren and Ford.
+  const manufacturers = useMemo(() => {
+    const names = Array.from(new Set(sourceTeams.map(t => t.manufacturer).filter(Boolean))).sort();
+    return ['All', ...names];
+  }, [sourceTeams]);
 
   const manufacturerFilter = activeFilter === 'All' ? '' : activeFilter;
 
@@ -143,6 +179,25 @@ const Teams = () => {
         </div>
 
         <div className="relative mb-4">
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <div className="inline-flex rounded-lg border border-border overflow-hidden">
+              {(['2027', '2025'] as const).map(s => (
+                <button
+                  key={s}
+                  onClick={() => { setSeason(s); setActiveFilter('All'); }}
+                  className={`px-4 py-2 text-sm font-medium transition-colors ${season === s ? 'bg-primary text-primary-foreground' : 'bg-muted/40 text-muted-foreground hover:text-foreground'}`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+            {season === '2027' && !entries2027Loading && (
+              <span className="text-sm text-muted-foreground">
+                {hypercarCount} Hypercar and {lmgt3Count} LMGT3 entries
+              </span>
+            )}
+          </div>
+
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
