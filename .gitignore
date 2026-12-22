@@ -24,7 +24,6 @@ dist-ssr
 *.sw?
 .env
 coverage/
-
 # TypeScript build info
 *.tsbuildinfo
 
@@ -33,3 +32,7 @@ coverage/
 audit-*/
 *.dump
 *.sql.bak
+
+# Playwright outputs
+playwright-report/
+test-results/
