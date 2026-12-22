@@ -1,0 +1,8 @@
+[{"season_id":"a1b2c3d4-0001-0001-0001-000000000001","manufacturer":"Toyota","total_points":215.00,"position":1}, 
+ {"season_id":"a1b2c3d4-0001-0001-0001-000000000001","manufacturer":"BMW","total_points":172.00,"position":2}, 
+ {"season_id":"a1b2c3d4-0001-0001-0001-000000000001","manufacturer":"Ferrari","total_points":150.00,"position":3}, 
+ {"season_id":"a1b2c3d4-0001-0001-0001-000000000001","manufacturer":"Cadillac","total_points":143.00,"position":4}, 
+ {"season_id":"a1b2c3d4-0001-0001-0001-000000000001","manufacturer":"Alpine","total_points":122.00,"position":5}, 
+ {"season_id":"a1b2c3d4-0001-0001-0001-000000000001","manufacturer":"Aston Martin","total_points":58.00,"position":6}, 
+ {"season_id":"a1b2c3d4-0001-0001-0001-000000000001","manufacturer":"Peugeot","total_points":42.00,"position":7}, 
+ {"season_id":"a1b2c3d4-0001-0001-0001-000000000001","manufacturer":"Genesis","total_points":14.00,"position":8}]
