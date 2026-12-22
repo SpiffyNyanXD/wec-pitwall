@@ -110,8 +110,8 @@ export function useRaces(seasonId: string | null) {
       const normalize = (race: typeof races[number]) => ({
         ...race,
         flag: race.country_code ? getFlagEmoji(race.country_code) : '🏁',
-        date: race.scheduled_date || race.date,
-        duration: race.duration || (race.duration_hours ? `${race.duration_hours} Hours` : undefined),
+        date: race.scheduled_date,
+        duration: race.duration_hours ? `${race.duration_hours} Hours` : undefined,
       });
 
       // Fetch winners for completed races
