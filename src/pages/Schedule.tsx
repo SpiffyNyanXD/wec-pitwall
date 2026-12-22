@@ -58,7 +58,20 @@ const Schedule = () => {
    * Renders a linked race summary, using its list index to stagger animation and
    * dimming and striking through the name when the race is cancelled.
    */
-  const RaceCard = ({ race, index }: { race: Record<string, unknown>; index: number }) => {
+  interface RaceCardItem {
+    id: string;
+    name: string;
+    circuit: string;
+    date: string;
+    endDate?: string;
+    duration?: string;
+    round?: number | null;
+    flag?: string;
+    status?: string;
+    winner?: string | null;
+  }
+
+  const RaceCard = ({ race, index }: { race: RaceCardItem; index: number }) => {
     const isCancelled = race.status === "cancelled" || raceStatuses.get(race.id as string) === "cancelled";
     return (
     <Link to={`/race/${race.id}`}>
@@ -213,7 +226,7 @@ const Schedule = () => {
             ) : (
               <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
                 {mappedRaces2026.map((race, index) => (
-                  <RaceCard key={race.id} race={race as unknown as Record<string, unknown>} index={index} />
+                  <RaceCard key={race.id} race={race} index={index} />
                 ))}
               </div>
             )}

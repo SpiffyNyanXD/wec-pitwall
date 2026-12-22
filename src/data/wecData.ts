@@ -2287,7 +2287,7 @@ export const getCurrentOrNextRaceWeekRace = (): Race | undefined => {
   return races.find(r => new Date(r.date) > now);
 };
 
-export const getDriversBySeason = (season: number): Record<string, unknown>[] => {
+export const getDriversBySeason = (season: number): (Driver | { position: number; drivers: string; team: string; points: number })[] => {
   return season === 2025 ? standings2025.hypercars.drivers : drivers2024;
 };
 
@@ -2315,7 +2315,35 @@ export const hypercars2026: Team[] = [
   { id: 'genesis-19', name: 'Genesis Magma Racing', manufacturer: 'Genesis', carNumber: '#19', class: 'HYPERCAR', points: 0, position: 0, color: '#FF4500', country: 'South Korea', countryFlag: '🇰🇷', drivers: [] },
 ];
 
-export const circuits = [
+export interface Circuit {
+  id: string;
+  name: string;
+  shortName?: string;
+  location: string;
+  country: string;
+  flag: string;
+  length: string;
+  lengthKm?: string;
+  turns: number;
+  established?: number;
+  lapRecord: string;
+  lapRecordTime?: string;
+  lapRecordHolder?: string;
+  lapRecordYear?: number;
+  lapRecords?: {
+    hypercar?: {
+      time: string;
+      driver: string;
+      year: number;
+    };
+  };
+  firstWEC: number;
+  description: string;
+  wecHistory?: string;
+  timezone?: string;
+}
+
+export const circuits: Circuit[] = [
   { id: 'qatar', name: 'Lusail International Circuit', location: 'Lusail', country: 'Qatar', flag: '🇶🇦', length: '5.419 km', turns: 16, lapRecord: '1:46.783', firstWEC: 2024, description: 'Lusail International Circuit is a motorsport venue in Lusail, Qatar. Originally built for MotoGP, it was upgraded for Formula 1 and WEC racing with extensive lighting for night races.' },
   { id: 'imola', name: 'Autodromo Enzo e Dino Ferrari', location: 'Imola', country: 'Italy', flag: '🇮🇹', length: '4.909 km', turns: 19, lapRecord: '1:30.140', firstWEC: 2024, description: 'Autodromo Enzo e Dino Ferrari is a historic Italian circuit named after Ferrari founder Enzo Ferrari and his son Dino. Known for its challenging, old-school layout with elevation changes.' },
   { id: 'spa', name: 'Circuit de Spa-Francorchamps', location: 'Stavelot', country: 'Belgium', flag: '🇧🇪', length: '7.004 km', turns: 19, lapRecord: '2:01.540', firstWEC: 2012, description: 'Circuit de Spa-Francorchamps is one of the most celebrated tracks in motorsport, featuring the iconic Eau Rouge/Raidillon sequence. Located in the Ardennes forest, it often experiences multiple weather conditions during a single race.' },

@@ -146,7 +146,16 @@ const Standings = () => {
     return uniqueDriverEntries.sort((a, b) => b.points - a.points);
   }, [drivers]);
 
-  const DriverRow = ({ driver, position }: { driver: ReturnType<typeof getDriversStandings>[0]; position: number }) => (
+  interface DriverRowItem {
+    id: string;
+    countryFlag: string;
+    displayName: string;
+    team: string;
+    carNumber: string;
+    points: number;
+  }
+
+  const DriverRow = ({ driver, position }: { driver: DriverRowItem; position: number }) => (
     <div
       className="animate-fade-in-left"
       style={{ animationDelay: `${position * 0.03}s` }}
@@ -368,9 +377,35 @@ const Standings = () => {
   const lmp2Teams = teams.filter(t => t.class === 'LMP2').sort((a, b) => b.points - a.points);
 
 
+  interface HistoricStandingEntry {
+    position: number;
+    points: number;
+    drivers?: string;
+    team?: string;
+    manufacturer?: string;
+  }
+
+  interface HistoricSeasonStandings {
+    hypercars: {
+      champion?: { drivers: string; team: string; manufacturer: string };
+      drivers?: HistoricStandingEntry[];
+      teams?: HistoricStandingEntry[];
+      manufacturers?: HistoricStandingEntry[];
+    };
+    lmgt3: {
+      champion?: { drivers: string; team: string; manufacturer: string };
+      drivers?: HistoricStandingEntry[];
+      teams?: HistoricStandingEntry[];
+    };
+    lmp2?: {
+      drivers?: HistoricStandingEntry[];
+      teams?: HistoricStandingEntry[];
+    };
+  }
+
   // Data normalization for rendering
   const isHistoric = selectedSeason < 2026;
-  const historicData = selectedSeason === 2025 ? standings2025 : selectedSeason === 2024 ? standings2024 : null;
+  const historicData: HistoricSeasonStandings | null = selectedSeason === 2025 ? standings2025 : selectedSeason === 2024 ? standings2024 : null;
 
   // Helpers to check if we have data to display
   const hasHypercarDrivers = isHistoric ? !!historicData?.hypercars?.drivers?.length : hypercarDrivers.length > 0;
@@ -425,7 +460,7 @@ const Standings = () => {
                     ? hypercarDrivers.map((driver, index) => (
                         <DriverRow key={`${driver.id}-${index}`} driver={driver} position={index + 1} />
                       ))
-                    : historicData!.hypercars.drivers.map((driver: Record<string, unknown>, index: number) => (
+                    : (historicData?.hypercars?.drivers ?? []).map((driver, index) => (
                         <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
                           <div className="flex items-center gap-3">
                             <span className="font-bold text-muted-foreground w-4">{String(driver.position)}</span>
@@ -456,7 +491,7 @@ const Standings = () => {
                     ? hypercarEntries.map((team, index) => (
                         <EntryRow key={`${team.id}-${index}`} team={team} position={index + 1} />
                       ))
-                    : historicData!.hypercars.teams.map((team: Record<string, unknown>, index: number) => (
+                    : (historicData?.hypercars?.teams ?? []).map((team, index) => (
                         <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
                           <div className="flex items-center gap-3">
                             <span className="font-bold text-muted-foreground w-4">{String(team.position)}</span>
@@ -487,7 +522,7 @@ const Standings = () => {
                     ? manufacturersStandings.map((manufacturer, index) => (
                         <ManufacturerRow key={`${manufacturer.name}-${index}`} manufacturer={manufacturer} position={index + 1} />
                       ))
-                    : historicData!.hypercars.manufacturers.map((manufacturer: Record<string, unknown>, index: number) => (
+                    : (historicData?.hypercars?.manufacturers ?? []).map((manufacturer, index) => (
                         <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
                           <div className="flex items-center gap-3">
                             <span className="font-bold text-muted-foreground w-4">{String(manufacturer.position)}</span>
@@ -542,7 +577,7 @@ const Standings = () => {
                     ? lmgt3Drivers.map((driver, index) => (
                         <DriverRow key={`${driver.id}-${index}`} driver={driver} position={index + 1} />
                       ))
-                    : historicData!.lmgt3.drivers.map((driver: Record<string, unknown>, index: number) => (
+                    : (historicData?.lmgt3?.drivers ?? []).map((driver, index) => (
                         <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
                           <div className="flex items-center gap-3">
                             <span className="font-bold text-muted-foreground w-4">{String(driver.position)}</span>
@@ -573,7 +608,7 @@ const Standings = () => {
                     ? lmgt3Teams.map((team, index) => (
                         <EntryRow key={`${team.id}-${index}`} team={team} position={index + 1} />
                       ))
-                    : historicData!.lmgt3.teams.map((team: Record<string, unknown>, index: number) => (
+                    : (historicData?.lmgt3?.teams ?? []).map((team, index) => (
                         <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
                           <div className="flex items-center gap-3">
                             <span className="font-bold text-muted-foreground w-4">{String(team.position)}</span>
@@ -631,7 +666,7 @@ const Standings = () => {
                       ? lmp2Teams.map((team, index) => (
                           <EntryRow key={`${team.id}-${index}`} team={team} position={index + 1} />
                         ))
-                      : historicData!.lmp2.teams.map((team: Record<string, unknown>, index: number) => (
+                      : (historicData?.lmp2?.teams ?? []).map((team, index) => (
                           <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
                             <div className="flex items-center gap-3">
                               <span className="font-bold text-muted-foreground w-4">{String(team.position)}</span>
@@ -654,7 +689,7 @@ const Standings = () => {
                       ? lmp2Drivers.map((driver, index) => (
                           <DriverRow key={`${driver.id}-${index}`} driver={driver} position={index + 1} />
                         ))
-                      : historicData!.lmp2.drivers.map((driver: Record<string, unknown>, index: number) => (
+                      : (historicData?.lmp2?.drivers ?? []).map((driver, index) => (
                           <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
                             <div className="flex items-center gap-3">
                               <span className="font-bold text-muted-foreground w-4">{String(driver.position)}</span>

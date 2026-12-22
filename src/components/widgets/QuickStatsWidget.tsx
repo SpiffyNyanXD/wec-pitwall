@@ -5,7 +5,7 @@ const QuickStatsWidget = () => {
   const { seasonId } = useActiveSeasonId();
   const { data: seasonStats } = useSeasonStats(seasonId ?? null);
 
-  const stats = [
+  const stats: Array<{ label: string; value: string; icon: typeof Flag; color: string; unit?: string }> = [
     { label: 'Races', value: seasonStats?.totalRaces?.toString() ?? '8', icon: Flag, color: 'text-primary' },
     { label: 'Teams', value: seasonStats?.totalTeams?.toString() ?? '17', icon: Users, color: 'text-wec-gold' },
     { label: 'Manufacturers', value: seasonStats?.totalManufacturers?.toString() ?? '8', icon: Factory, color: 'text-secondary' },

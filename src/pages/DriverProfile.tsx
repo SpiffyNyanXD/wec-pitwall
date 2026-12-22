@@ -5,13 +5,15 @@ import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
-import { getDriverById, getTeamById } from '@/data/wecData';
+import { getDriverById, getTeamById, type Driver, type Team } from '@/data/wecData';
+import type { Database } from '@/integrations/supabase/types';
 import { useDriverProfile } from '@/hooks/useDriverProfile';
 import NotFound from './NotFound';
 import { getFlagEmoji } from '@/lib/flagUtils';
 
+type DriverProfileRow = Database['public']['Tables']['driver_profiles']['Row'];
 
-const DriverHero = ({ driver, profile, age, team, }: { driver: Record<string, unknown>; profile: Record<string, unknown> | null | undefined; age: number | null; team: Record<string, unknown> | null | undefined }) => (
+const DriverHero = ({ driver, profile, age, team, }: { driver: Driver; profile: DriverProfileRow | null | undefined; age: number | null; team: Team | undefined }) => (
   <div
     className="glass-card p-8 mb-8 relative overflow-hidden animate-fade-in"
   >
@@ -56,7 +58,7 @@ const DriverHero = ({ driver, profile, age, team, }: { driver: Record<string, un
   </div>
 );
 
-const DriverStats = ({ profile }: { profile: Record<string, unknown> | null | undefined }) => (
+const DriverStats = ({ profile }: { profile: DriverProfileRow | null | undefined }) => (
   <div className="glass-card p-6">
     <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
       <Trophy className="w-5 h-5 text-wec-gold" />
@@ -88,7 +90,7 @@ const DriverStats = ({ profile }: { profile: Record<string, unknown> | null | un
 );
 
 
-const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: Record<string, unknown> | null | undefined; isProfileLoading: boolean; driver: Record<string, unknown> }) => {
+const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: DriverProfileRow | null | undefined; isProfileLoading: boolean; driver: Driver }) => {
   if (!profile && !isProfileLoading) {
     return (
       <div className="glass-card p-12 text-center">
