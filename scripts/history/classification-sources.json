@@ -1,0 +1,98 @@
+{
+  "(2024, 1)": {
+    "name": "Qatar 1812 KM",
+    "classification": "https://files.alkamelcloud.com/wec/results/13_2024/01_LOSAIL/517_FIA%20WEC/202403021100_Race/10_Hour%2010/03_Classification_Race_Hour%2010.CSV",
+    "file": "c24q.csv",
+    "sha256": "ceac34157b8675be9d6d2fc88f667d7ffc18247f6448f150aa74e4c1c8799f40"
+  },
+  "(2024, 2)": {
+    "name": "6 Hours of Imola",
+    "classification": "https://files.alkamelcloud.com/wec/results/13_2024/02_IMOLA/526_FIA%20WEC/202404211300_Race/Hour%206/03_Classification_Race_Hour%206.CSV",
+    "file": "c24i.csv",
+    "sha256": "16a7d88e29426079afcbf698c0a56b0b181baddb6d53907eb19c2b3f2e6966a9"
+  },
+  "(2024, 3)": {
+    "name": "6 Hours of Spa-Francorchamps",
+    "classification": "https://files.alkamelcloud.com/wec/results/13_2024/03_SPA%20FRANCORCHAMPS/536_FIA%20WEC/202405111300_Race/Hour%206/03_Classification_Race_Hour%206.CSV",
+    "file": "spa.csv",
+    "sha256": "4deb200bd68e96e995f86cfe3e0c7ae8ed7024d65ec73d9a8e4394f6215429c6"
+  },
+  "(2024, 4)": {
+    "name": "24 Hours of Le Mans",
+    "classification": "https://files.alkamelcloud.com/wec/results/13_2024/04_LE%20MANS/541_FIA%20WEC/202406151600_Race/24_Hour%2024/03_Classification_Race_Hour%2024.CSV",
+    "file": "c24l.csv",
+    "sha256": "d0fed14f3764218742bb380f5317f38d9df3c5a665197c4d7086bf96cca1e797"
+  },
+  "(2024, 5)": {
+    "name": "Rolex 6 Hours of Sao Paulo",
+    "classification": "https://files.alkamelcloud.com/wec/results/13_2024/05_SAO%20PAULO/552_FIA%20WEC/202407141130_Race/Hour%206/03_Classification_Race_Hour%206.CSV",
+    "file": "c24s.csv",
+    "sha256": "131a57184c165206985f8231a0bded2b5abdc79746038212a37cfbb8aca98b78"
+  },
+  "(2024, 6)": {
+    "name": "Lone Star Le Mans",
+    "classification": "https://files.alkamelcloud.com/wec/results/13_2024/06_CIRCUIT%20OF%20THE%20AMERICAS/558_FIA%20WEC/202409011300_Race/Hour%206/03_Classification_Race_Hour%206.CSV",
+    "file": "c24c.csv",
+    "sha256": "a86af69d3fe32c5846c8d33a2a4d67709a688f1ff4dff9b125dbaf72ddb9d362"
+  },
+  "(2024, 7)": {
+    "name": "6 Hours of Fuji",
+    "classification": "https://files.alkamelcloud.com/wec/results/13_2024/07_FUJI%20SPEEDWAY/559_FIA%20WEC/202409151100_Race/Hour%206/03_Classification_Race_Hour%206.CSV",
+    "file": "c24f.csv",
+    "sha256": "95a5bf33f34a86331175e5605936a06a263d4647377681d2f0e50008478e9f36"
+  },
+  "(2024, 8)": {
+    "name": "Bapco Energies 8 Hours of Bahrain",
+    "classification": "https://files.alkamelcloud.com/wec/results/13_2024/08_BAHRAIN%20INTERNATIONAL%20CIRCUIT/575_FIA%20WEC/202411021400_Race/Hour%208/03_Classification_Race_Hour%208.CSV",
+    "file": "c24b.csv",
+    "sha256": "da209053481fcf4fe38d4d177a8630d5e42105e6f92e6acde6e94dd29798bb5f"
+  },
+  "(2025, 1)": {
+    "name": "Qatar 1812 KM",
+    "classification": "https://files.alkamelcloud.com/wec/results/14_2025/01_LOSAIL/579_FIA%20WEC/202502281400_Race/10_Hour%2010/03_Classification_Race_Hour%2010.CSV",
+    "file": "c25q.csv",
+    "sha256": "a64f3b5d2a0c66de3b702ec802af432f1da90b070ba95cd3e23d5e85dad2fad1"
+  },
+  "(2025, 2)": {
+    "name": "6 Hours of Imola",
+    "classification": "https://files.alkamelcloud.com/wec/results/14_2025/02_IMOLA/589_FIA%20WEC/202504201300_Race/06_Hour%206/03_Classification_Race_Hour%206.CSV",
+    "file": "c25i.csv",
+    "sha256": "d9bce9b8bc82159ce3718ee28a5d68410090621fd4537d37db33adb45beee0c5"
+  },
+  "(2025, 3)": {
+    "name": "TotalEnergies 6 Hours of Spa-Francorchamps",
+    "classification": "https://files.alkamelcloud.com/wec/results/14_2025/03_SPA%20FRANCORCHAMPS/597_FIA%20WEC/202505101400_Race/06_Hour%206/03_Classification_Race_Hour%206.CSV",
+    "file": "c25sp.csv",
+    "sha256": "278e98988ea9ce67d79adcb56d52d6dfbcfccb2b592aaa57627bd7f4ba2ccc0b"
+  },
+  "(2025, 4)": {
+    "name": "24 Hours of Le Mans",
+    "classification": "https://files.alkamelcloud.com/wec/results/14_2025/04_LE%20MANS/600_FIA%20WEC/202506141600_Race/24_Hour%2024/03_Classification_Race_Hour%2024.CSV",
+    "file": "c25l.csv",
+    "sha256": "412ac3914e432f263805dd3c46346cf3d394a0090d1dba514004e7496718570f"
+  },
+  "(2025, 5)": {
+    "name": "Rolex 6 Hours of Sao Paulo",
+    "classification": "https://files.alkamelcloud.com/wec/results/14_2025/05_SAO%20PAULO/613_FIA%20WEC/202507131130_Race/06_Hour%206/03_Classification_Race_Hour%206.CSV",
+    "file": "c25s.csv",
+    "sha256": "66ae7ceef9dceda3adb6150c75834cf65537288afd5a567c6d5109dc058ace8e"
+  },
+  "(2025, 6)": {
+    "name": "Lone Star Le Mans",
+    "classification": "https://files.alkamelcloud.com/wec/results/14_2025/06_CIRCUIT%20OF%20THE%20AMERICAS/620_FIA%20WEC/202509071330_Race/06_Hour%206/03_Classification_Race_Hour%206.CSV",
+    "file": "c25c.csv",
+    "sha256": "3529b25e29b51ca08724db7a33c475014ac56ce820b24b96b081312380c9d418"
+  },
+  "(2025, 7)": {
+    "name": "6 Hours of Fuji",
+    "classification": "https://files.alkamelcloud.com/wec/results/14_2025/07_FUJI%20SPEEDWAY/626_FIA%20WEC/202509281100_Race/06_Hour%206/03_Classification_Race_Hour%206.CSV",
+    "file": "c25f.csv",
+    "sha256": "1198609d2bf0a8e83f469bb1c28a0dad8699f5a6a922baf77b9f2af7ccc78d72"
+  },
+  "(2025, 8)": {
+    "name": "8 Hours of Bahrain",
+    "classification": "https://files.alkamelcloud.com/wec/results/14_2025/08_BAHRAIN%20INTERNATIONAL%20CIRCUIT/635_FIA%20WEC/202511081400_Race/08_Hour%208/03_Classification_Race_Hour%208.CSV",
+    "file": "c25b.csv",
+    "sha256": "800c8cb687f3f137db934a738d42ed6ee4c6ad598d9e1200dce39fd17e852655"
+  }
+}

@@ -1,0 +1,1 @@
+DO $$DECLARE v text:=pg_get_viewdef('public.v_hypercar_driver_standings'::regclass,true); b text:='OVER (ORDER BY'; BEGIN IF (length(v)-length(replace(v,b,'')))<>length(b) THEN RAISE EXCEPTION 'Unexpected standings view'; END IF; EXECUTE 'CREATE OR REPLACE VIEW public.v_hypercar_driver_standings AS '||replace(v,b,'OVER (PARTITION BY c.season_id ORDER BY'); END$$;
