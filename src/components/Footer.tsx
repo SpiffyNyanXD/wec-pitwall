@@ -24,7 +24,9 @@ const Footer = () => {
             </Link>
           </div>
         </div>
-        <p className="text-xs text-muted-foreground/70 text-center mt-4">{APP_INFO.DATA_NOTE}</p>
+        {'DATA_NOTE' in APP_INFO && typeof APP_INFO.DATA_NOTE === 'string' && (
+          <p className="text-xs text-muted-foreground/70 text-center mt-4">{APP_INFO.DATA_NOTE}</p>
+        )}
       </div>
     </footer>
   );

@@ -39,7 +39,17 @@ const StandingsWidget = () => {
   // Get drivers grouped by crew (shared points)
   const getDriversStandings = useMemo(() => {
     return () => {
-      const hypercarDrivers = drivers.filter(d => d.class === 'HYPERCAR');
+      const hasClassDrivers = drivers.some((d): d is typeof drivers2024[number] => 'class' in d);
+      if (!hasClassDrivers) {
+        return (drivers as typeof standings2026.hypercars.drivers).map((d) => ({
+          id: `${d.position}-${d.team}`,
+          displayName: d.drivers,
+          countryFlag: '🏁',
+          points: d.points,
+        }));
+      }
+
+      const hypercarDrivers = drivers.filter((d): d is typeof drivers2024[number] => 'class' in d && d.class === 'HYPERCAR');
       const driverGroups: Record<string, typeof hypercarDrivers> = {};
 
       hypercarDrivers.forEach(driver => {

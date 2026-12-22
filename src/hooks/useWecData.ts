@@ -172,7 +172,7 @@ export function useHypercarDriversStandings(seasonId: string | null) {
         .eq('season_id', seasonId!)
         .order('position');
       if (error) throw error;
-      return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
+      return (data ?? []).map((r) => ({ ...r, total_points: Number(r.total_points) }));
     },
     enabled: !!seasonId,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
@@ -192,7 +192,7 @@ export function useHypercarManufacturersStandings(seasonId: string | null) {
         .eq('season_id', seasonId!)
         .order('position');
       if (error) throw error;
-      return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
+      return (data ?? []).map((r) => ({ ...r, total_points: Number(r.total_points) }));
     },
     enabled: !!seasonId,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
@@ -212,7 +212,7 @@ export function useLmgt3TeamsStandings(seasonId: string | null) {
         .eq('season_id', seasonId!)
         .order('position');
       if (error) throw error;
-      return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
+      return (data ?? []).map((r) => ({ ...r, total_points: Number(r.total_points) }));
     },
     enabled: !!seasonId,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
@@ -232,7 +232,7 @@ export function useLmgt3DriversStandings(seasonId: string | null) {
         .eq('season_id', seasonId!)
         .order('position');
       if (error) throw error;
-      return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
+      return (data ?? []).map((r) => ({ ...r, total_points: Number(r.total_points) }));
     },
     enabled: !!seasonId,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
@@ -327,12 +327,12 @@ export function useSeasonDrivers(seasonId: string | null) {
       if (err) throw err;
 
       const map: Record<string, string[]> = {};
-      (rows as Record<string, unknown>[] ?? []).forEach((r) => {
-        const num = (r?.cars as Record<string, unknown>)?.car_number;
+      (rows ?? []).forEach((r) => {
+        const num = r?.cars?.car_number;
         if (!num) return;
         if (!map[num]) map[num] = [];
         if (r?.full_name) {
-          map[num].push(abbreviateName(r.full_name as string));
+          map[num].push(abbreviateName(r.full_name));
         }
       });
 

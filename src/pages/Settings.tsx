@@ -74,8 +74,8 @@ const SettingsPage = () => {
       .from('profiles')
       .update({ marketing_emails: checked })
       .eq('user_id', user?.id);
-    if (error) {
-      console.error('Failed to update marketing consent:', error);
+    if (profileError) {
+      console.error('Failed to update marketing consent:', profileError);
       setMarketingConsent(!checked); // revert on error
       toast.error('Failed to update privacy preferences');
     } else {
@@ -171,13 +171,15 @@ const SettingsPage = () => {
       return;
     }
 
-    const dbKey = key === 'raceStartAlerts' ? 'race_start_alerts' 
-      : key === 'favoriteTeamAlerts' ? 'favorite_team_alerts' 
-      : 'push_notifications';
+    const updatePayload = key === 'raceStartAlerts'
+      ? { race_start_alerts: value }
+      : key === 'favoriteTeamAlerts'
+      ? { favorite_team_alerts: value }
+      : { push_notifications: value };
 
     const { error } = await supabase
       .from('notification_subscriptions')
-      .update({ [dbKey]: value })
+      .update(updatePayload)
       .eq('user_id', user?.id);
 
     if (error) {
@@ -314,7 +316,7 @@ const SettingsPage = () => {
                   <p className="font-medium">Timezone</p>
                   <p className="text-sm text-muted-foreground">Select how session times are displayed</p>
                 </div>
-                <Select value={timezone} onValueChange={(val: Record<string, unknown>) => setTimezone(val)}>
+                <Select value={timezone} onValueChange={(val) => { const opt = TIMEZONE_OPTIONS.find(o => o.value === val); if (opt) setTimezone(opt.value); }}>
                   <SelectTrigger className="w-[180px] bg-background/50 border-border/50">
                     <SelectValue placeholder="Select Timezone" />
                   </SelectTrigger>
