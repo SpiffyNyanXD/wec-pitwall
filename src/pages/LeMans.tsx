@@ -58,7 +58,7 @@ const LeMans = () => {
   const [hasUpcomingRace, setHasUpcomingRace] = useState(true);
   const { convertTime, timezone } = useTimezone();
 
-  const nextRace = races.find(r => r.id === '2026-3'); // 2026 Le Mans
+  const nextRace = races.find(r => r.id === '2026-4'); // 2026 Le Mans
 
   useEffect(() => {
     if (!nextRace) {

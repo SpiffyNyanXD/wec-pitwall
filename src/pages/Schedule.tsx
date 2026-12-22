@@ -87,7 +87,7 @@ const Schedule = () => {
             </div>
             <div className="md:hidden flex-1 min-w-0">
               <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                {race.round !== null ? `Round ${race.round}` : 'Postponed'}
+                {race.round ? `Round ${race.round}` : 'Postponed'}
               </p>
               <p className={`text-base font-bold truncate ${isCancelled ? "line-through text-muted-foreground" : ""}`}>{race.name}</p>
             </div>
@@ -100,7 +100,7 @@ const Schedule = () => {
           <div className="flex-1 min-w-0">
             <div className="hidden md:block">
               <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
-                {race.round !== null ? `Round ${race.round}` : 'Postponed — TBC'}
+                {race.round ? `Round ${race.round}` : 'Postponed — TBC'}
               </p>
               <h3 className={`text-xl font-bold transition-colors truncate ${isCancelled ? "line-through text-muted-foreground" : "text-foreground group-hover:text-primary"}`}>
                 {race.name}

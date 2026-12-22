@@ -98,7 +98,7 @@ const Manufacturers = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">Porsche</div>
-                  <p className="text-sm text-muted-foreground mt-1">20 victories</p>
+                  <p className="text-sm text-muted-foreground mt-1">19 victories</p>
                 </CardContent>
               </Card>
             </div>
@@ -115,8 +115,8 @@ const Manufacturers = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">Ferrari</div>
-                  <p className="text-sm text-muted-foreground mt-1">2025</p>
+                  <div className="text-2xl font-bold">Toyota</div>
+                  <p className="text-sm text-muted-foreground mt-1">2026</p>
                 </CardContent>
               </Card>
             </div>
@@ -133,8 +133,8 @@ const Manufacturers = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">AF Corse</div>
-                  <p className="text-sm text-muted-foreground mt-1">Ferrari 499P</p>
+                  <div className="text-2xl font-bold">Toyota</div>
+                  <p className="text-sm text-muted-foreground mt-1">Toyota TR010 Hybrid</p>
                 </CardContent>
               </Card>
             </div>

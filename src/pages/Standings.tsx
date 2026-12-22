@@ -9,7 +9,7 @@ import { drivers2024, drivers2025, teams2024, races2024, teams2025, races2025, r
 import { Link } from 'react-router-dom';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AuthGate } from '@/components/AuthGate';
-import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings } from '@/hooks/useWecData';
+import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useSeasonDrivers } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { SeasonYear } from '@/contexts/SeasonContext';
 
@@ -18,7 +18,7 @@ type SeasonStatus = 'completed' | 'in-progress' | 'upcoming';
 const SEASON_DATA: Record<SeasonYear, { drivers: typeof drivers2024; teams: typeof teams2024; races: typeof races2024; status: SeasonStatus }> = {
   2024: { drivers: drivers2024, teams: teams2024, races: races2024, status: 'completed' },
   2025: { drivers: drivers2025, teams: teams2025, races: races2025, status: 'completed' },
-  2026: { drivers: [], teams: [...hypercars2026, ...lmgt3Teams2026], races: races2026, status: 'in-progress' },
+  2026: { drivers: [], teams: [...hypercars2026, ...lmgt3Teams2026], races: races2026, status: 'completed' },
 };
 
 
@@ -43,6 +43,8 @@ const Standings = () => {
   const { data: dbHypercarMfg } = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Drivers } = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Teams } = useLmgt3TeamsStandings(is2026 ? SEASON_2026_ID : null);
+  // Crew per car, so the drivers tabs list drivers rather than team names
+  const { data: crews } = useSeasonDrivers(is2026 ? SEASON_2026_ID : null);
 
   // Calculate completed rounds
   const completedRounds = races.filter(r => r.status === 'completed').length;
@@ -237,7 +239,9 @@ const Standings = () => {
               {team.name}
             </p>
           </div>
-          <p className="text-xs text-muted-foreground truncate">{team.manufacturer} • {team.chassis || team.manufacturer}</p>
+          <p className="text-xs text-muted-foreground truncate">
+            {team.chassis ? `${team.manufacturer} • ${team.chassis}` : team.manufacturer}
+          </p>
         </div>
 
         <div className="text-right">
@@ -288,7 +292,7 @@ const Standings = () => {
       return (dbHypercarDrivers || []).map(d => ({
         id: d.car_number,
         name: d.team_name,
-        displayName: d.team_name,
+        displayName: crews?.[d.car_number] ?? d.team_name,
         points: d.total_points,
         position: d.position,
         teamId: d.car_number,
@@ -299,7 +303,7 @@ const Standings = () => {
     }
     return getDriversStandings('HYPERCAR');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drivers, is2026, dbHypercarDrivers, getDriversStandings]);
+  }, [drivers, is2026, dbHypercarDrivers, crews, getDriversStandings]);
 
   const manufacturersStandings = useMemo(() => {
     if (is2026) {
@@ -311,12 +315,12 @@ const Standings = () => {
         country: '',
         countryFlag: '🏁',
         wins: 0,
-        entries: 0
+        entries: (dbHypercarDrivers || []).filter(d => d.manufacturer === m.manufacturer).length
       }));
     }
     return getManufacturersStandings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teams, is2026, dbHypercarMfg, getManufacturersStandings]);
+  }, [teams, is2026, dbHypercarMfg, dbHypercarDrivers, getManufacturersStandings]);
 
   const hypercarEntries = useMemo(() => {
     if (is2026) {
@@ -341,7 +345,7 @@ const Standings = () => {
       return (dbLmgt3Drivers || []).map(d => ({
         id: d.car_number,
         name: d.team_name,
-        displayName: d.team_name,
+        displayName: crews?.[d.car_number] ?? d.team_name,
         points: d.total_points,
         position: d.position,
         teamId: d.car_number,
@@ -352,7 +356,7 @@ const Standings = () => {
     }
     return getDriversStandings('LMGT3');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drivers, is2026, dbLmgt3Drivers, getDriversStandings]);
+  }, [drivers, is2026, dbLmgt3Drivers, crews, getDriversStandings]);
 
   const lmgt3Teams = useMemo(() => {
     if (is2026) {
@@ -472,7 +476,7 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
+                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
               )}
             </div>
           </TabsContent>
@@ -503,7 +507,7 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
+                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
               )}
             </div>
           </TabsContent>
@@ -534,7 +538,7 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
+                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
               )}
             </div>
           </TabsContent>
@@ -589,7 +593,7 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
+                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
               )}
             </div>
           </TabsContent>
@@ -620,7 +624,7 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Season in progress — standings will update after each round."} />
+                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
               )}
             </div>
           </TabsContent>

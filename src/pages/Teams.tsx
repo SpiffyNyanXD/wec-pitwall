@@ -95,8 +95,9 @@ const Teams = () => {
   // Use 2025 data to match active season
   const filteredTeams = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    if (!q) return teams2025;
-    return teams2025.filter(t =>
+    const ordered = [...teams2025].sort((a, b) => a.position - b.position);
+    if (!q) return ordered;
+    return ordered.filter(t =>
       t.name.toLowerCase().includes(q) ||
       t.manufacturer.toLowerCase().includes(q) ||
       t.carNumber.toLowerCase().includes(q)
@@ -138,7 +139,7 @@ const Teams = () => {
           <h1 className="text-4xl font-bold mb-2">
             WEC <span className="text-primary">Teams</span>
           </h1>
-          <p className="text-muted-foreground">Season Teams & Manufacturers</p>
+          <p className="text-muted-foreground">2025 season teams, final championship positions</p>
         </div>
 
         <div className="relative mb-4">
