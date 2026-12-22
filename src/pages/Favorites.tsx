@@ -18,6 +18,13 @@ interface FavoriteTeam {
   car_class: string;
 }
 
+interface FavoriteCandidateTeam {
+  id: string;
+  name: string;
+  carNumber: string;
+  class: string;
+}
+
 const FavoritesPage = () => {
   const { user } = useAuth();
   const [favoriteTeams, setFavoriteTeams] = useState<FavoriteTeam[]>([]);
@@ -25,7 +32,7 @@ const FavoritesPage = () => {
 
   // We don't have a good mock for all teams right now since we deprecated the static array
   // So I'm providing an empty state placeholder
-  const teamsList: Record<string, unknown>[] = [];
+  const teamsList: FavoriteCandidateTeam[] = [];
 
   const loadFavorites = async () => {
     if ((AUTH_ENABLED && !user) || !supabase) {
@@ -52,7 +59,7 @@ const FavoritesPage = () => {
     }
   }, [user]);
 
-  const addFavorite = async (team: Record<string, unknown>) => {
+  const addFavorite = async (team: FavoriteCandidateTeam) => {
     if (AUTH_ENABLED && !user) {
       toast.error('Please sign in to add favorites');
       return;

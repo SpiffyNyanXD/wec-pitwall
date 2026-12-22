@@ -46,17 +46,21 @@ const driversData2024 = [
   { round: 'R8 Bahrain', '#6 Porsche': 152, '#50 Ferrari': 115, '#7 Toyota': 113, '#51 Ferrari': 137, '#5 Porsche': 114, '#8 Toyota': 134 },
 ];
 
-const ManufacturerStandingsTable = ({ season, hcMfg, standings }: { season: string, hcMfg: Record<string, unknown>[], standings: Record<string, unknown> }) => (
+type HistoricStandings = typeof standings2025 | typeof standings2024;
+type MfgStandingRow = { manufacturer: string | null; position: number | null; total_points: number };
+type DriverStandingRow = { car_number: string | null; team_name: string | null; manufacturer?: string | null; position: number | null; total_points: number };
+
+const ManufacturerStandingsTable = ({ season, hcMfg, standings }: { season: string, hcMfg: MfgStandingRow[], standings: HistoricStandings }) => (
   <div className="glass-card p-6 rounded-xl">
     <h3 className="font-bold text-xl mb-4 text-gradient">
       {season === '2026' ? "Manufacturers Championship" : "Final Manufacturer Standings"}
     </h3>
     <div className="space-y-3">
       {season === '2026' ? (
-        hcMfg.map((mfg: Record<string, unknown>, idx: number) => {
-          const isTied = hcMfg.filter((m: Record<string, unknown>) => m.total_points === mfg.total_points).length > 1;
+        hcMfg.map((mfg, idx) => {
+          const isTied = hcMfg.filter((m) => m.total_points === mfg.total_points).length > 1;
           return (
-            <div key={mfg.manufacturer} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
+            <div key={mfg.manufacturer ?? idx} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-muted-foreground w-4">{mfg.position}</span>
@@ -69,13 +73,13 @@ const ManufacturerStandingsTable = ({ season, hcMfg, standings }: { season: stri
           );
         })
       ) : (
-        standings.hypercars.manufacturers.slice(0, 5).map((mfg: Record<string, unknown>, idx: number) => (
+        standings.hypercars.manufacturers.slice(0, 5).map((mfg, idx) => (
           <div key={`item-${idx}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
             <div className="flex items-center gap-3">
               <span className="font-bold text-muted-foreground w-4">{mfg.position}</span>
-              <span className="font-medium">{mfg.manufacturer as string}</span>
+              <span className="font-medium">{mfg.manufacturer}</span>
             </div>
-            <span className="font-racing text-lg">{mfg.points as string}</span>
+            <span className="font-racing text-lg">{mfg.points}</span>
           </div>
         ))
       )}
@@ -83,15 +87,15 @@ const ManufacturerStandingsTable = ({ season, hcMfg, standings }: { season: stri
   </div>
 );
 
-const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: { season: string, hcDrivers: Record<string, unknown>[], standings: Record<string, unknown>, driverNamesMap: Record<string, string> }) => (
+const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: { season: string, hcDrivers: DriverStandingRow[], standings: HistoricStandings, driverNamesMap: Record<string, string> }) => (
   <div className="glass-card p-6 rounded-xl">
     <h3 className="font-bold text-xl mb-4 text-gradient">
       {season === '2026' ? "Hypercar Drivers Championship" : "Final Driver Standings"}
     </h3>
     <div className="space-y-3">
       {season === '2026' ? (
-        hcDrivers.map((driver: Record<string, unknown>) => {
-          const names = driverNamesMap[driver.car_number] || driver.team_name;
+        hcDrivers.map((driver) => {
+          const names = (driver.car_number ? driverNamesMap[driver.car_number] : undefined) || driver.team_name || '';
           return (
             <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
               <div className="flex items-center gap-3">
@@ -105,13 +109,13 @@ const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: 
           );
         })
       ) : (
-        standings.hypercars.drivers.slice(0, 6).map((driver: Record<string, unknown>, idx: number) => (
+        standings.hypercars.drivers.slice(0, 6).map((driver, idx) => (
           <div key={`item-${idx}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
             <div className="flex items-center gap-3">
               <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-              <span className="font-medium text-sm truncate max-w-[200px]">{driver.drivers as string}</span>
+              <span className="font-medium text-sm truncate max-w-[200px]">{driver.drivers}</span>
             </div>
-            <span className="font-racing text-lg">{driver.points as string}</span>
+            <span className="font-racing text-lg">{driver.points}</span>
           </div>
         ))
       )}
@@ -119,7 +123,7 @@ const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: 
   </div>
 );
 
-const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap }: { lmgt3Drivers: Record<string, unknown>[], driverNamesMap: Record<string, string> }) => (
+const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap }: { lmgt3Drivers: DriverStandingRow[], driverNamesMap: Record<string, string> }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
@@ -128,8 +132,8 @@ const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap }: { lmgt3Drivers: R
     <div className="glass-card p-6 rounded-xl">
       <h3 className="font-bold text-xl mb-4 text-gradient">LMGT3 Drivers Championship</h3>
       <div className="space-y-3">
-        {lmgt3Drivers.map((driver: Record<string, unknown>) => {
-          const names = driverNamesMap[driver.car_number] || driver.team_name;
+        {lmgt3Drivers.map((driver) => {
+          const names = (driver.car_number ? driverNamesMap[driver.car_number] : undefined) || driver.team_name || '';
           return (
             <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
               <div className="flex items-center gap-3">
