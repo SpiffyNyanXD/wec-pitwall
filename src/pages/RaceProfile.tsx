@@ -12,6 +12,9 @@ import { computeAllRaceStatuses } from '@/utils/raceStatus';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { races2024, races2025, races2026, raceResults } from '@/data/wecData';
 import { CIRCUIT_TIMEZONES, useTimezone } from '@/hooks/useTimezone';
+import { useRaceResults } from '@/hooks/useWecData';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { parseMarginToSeconds } from '@/lib/raceUtils';
 
 interface CircuitFacts {
@@ -31,6 +34,35 @@ interface CircuitFacts {
 }
 
 const allRaces = [...races2026, ...races2025, ...races2024];
+
+// A race id is either a static id ('2026-2') or a Supabase uuid. Anything else is a malformed
+// link: say so straight away instead of sending it to Postgres to be rejected.
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isRaceUuid = (value?: string) => UUID_PATTERN.test(value ?? '');
+
+type StaticRaceStatus = 'upcoming' | 'live' | 'completed' | 'postponed';
+
+// The DB status column is free text and already carries values the static type has no case for,
+// so map it explicitly. 2027 will arrive as a scheduled season, and a scheduled race is upcoming.
+const mapRaceStatus = (status?: string | null): StaticRaceStatus => {
+  switch ((status ?? '').trim().toLowerCase()) {
+    case 'completed':
+    case 'finished':
+      return 'completed';
+    case 'live':
+    case 'in_progress':
+    case 'running':
+      return 'live';
+    case 'postponed':
+    case 'cancelled':
+    case 'canceled':
+      return 'postponed';
+    case 'upcoming':
+    case 'scheduled':
+    default:
+      return 'upcoming';
+  }
+};
 const racesForStatus = allRaces.map(race => {
   const session = race.sessions?.find(session => session.type === 'Race');
   const start = session && toDate(`${session.date}T${session.startTime}`, {
@@ -52,8 +84,105 @@ const RaceProfile = () => {
   const { id } = useParams();
   const { convertTime } = useTimezone();
   
-  const race = allRaces.find(r => r.id === id);
-  const raceResult = raceResults.find(r => r.raceId === id);
+  // Race links arrive two ways: the static ids ('2026-2') from Schedule, Timeline and the
+  // calendar, and Supabase uuids from the DB-backed widgets (last race, countdown).
+  //
+  // A uuid is resolved against the race's own season, never the active one. The active season is
+  // 2026, so scoping the lookup by it would strand every 2024 and 2025 race the moment those rows
+  // exist. The twin also has to be the same circuit, not merely the same season and round number:
+  // a round number alone is what once turned Monza into Bahrain.
+  const staticRace = allRaces.find(r => r.id === id);
+  const {
+    data: dbRace,
+    isLoading: dbRaceLoading,
+    error: dbRaceError,
+    refetch: refetchDbRace,
+  } = useQuery({
+    queryKey: ['race-by-id', id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('races')
+        .select('*, seasons(year)')
+        .eq('id', id as string)
+        .maybeSingle();
+      if (error) throw error;
+      return data as unknown as {
+        id: string;
+        name: string;
+        circuit?: string | null;
+        country_code?: string | null;
+        scheduled_date?: string | null;
+        duration_hours?: number | null;
+        status?: string | null;
+        round_number?: number | null;
+        track_length_km?: number | null;
+        flag?: string;
+        seasons?: { year?: number } | null;
+      } | null;
+    },
+    enabled: !staticRace && isRaceUuid(id),
+    staleTime: 1000 * 60 * 10,
+  });
+  const dbSeasonYear = (() => {
+    const year = dbRace?.seasons?.year;
+    if (typeof year === 'number') return year;
+    const parsed = Number(String(dbRace?.scheduled_date ?? '').slice(0, 4));
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  })();
+  const normalizeCircuit = (value?: string | null) =>
+    (value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const sameCircuit = (a?: string | null, b?: string | null) => {
+    const left = normalizeCircuit(a);
+    return left.length > 0 && left === normalizeCircuit(b);
+  };
+  const seasonStatics = allRaces.filter(r => r.season === dbSeasonYear);
+  const staticTwin = dbRace
+    ? (seasonStatics.find(
+        r => r.date === dbRace.scheduled_date && sameCircuit(r.circuit, dbRace.circuit),
+      ) ??
+       seasonStatics.find(
+         r => r.round === dbRace.round_number && sameCircuit(r.circuit, dbRace.circuit),
+       ))
+    : undefined;
+  const dbOnlyRace = dbRace && !staticTwin
+    ? ({
+        id: dbRace.id,
+        name: dbRace.name,
+        circuit: dbRace.circuit ?? '',
+        country: dbRace.country_code ?? '',
+        date: dbRace.scheduled_date ?? '',
+        duration: dbRace.duration_hours ? `${dbRace.duration_hours} Hours` : '',
+        duration_hours: dbRace.duration_hours ?? undefined,
+        status: mapRaceStatus(dbRace.status),
+        season: dbSeasonYear ?? undefined,
+        round: dbRace.round_number ?? null,
+        flag: dbRace.flag ?? '🏁',
+        trackLength: dbRace.track_length_km ? `${dbRace.track_length_km} km` : undefined,
+      } as unknown as (typeof allRaces)[number])
+    : undefined;
+  const race = staticRace ?? staticTwin ?? dbOnlyRace;
+  const raceResult = raceResults.find(r => r.raceId === race?.id);
+
+  // A DB-only race has no entry in the static raceResults table, so its classified field comes
+  // straight from race_results. Without this the page prints a Race Results header with nothing
+  // under it, which reads as a race nobody finished.
+  const {
+    data: dbResults,
+    loading: dbResultsLoading,
+    error: dbResultsError,
+    refetch: refetchResults,
+  } = useRaceResults(dbRace?.id ?? null);
+  // WEC classifies per class, so a combined list has to say which class a position belongs to.
+  const classifiedResults = [...dbResults].sort(
+    (a, b) =>
+      a.category.localeCompare(b.category) ||
+      (a.finish_position ?? 999) - (b.finish_position ?? 999),
+  );
+  // The winner is the classified Hypercar that finished first, and nobody when there is none: a
+  // retirement must never read as a win.
+  const dbWinner = classifiedResults.find(
+    row => row.category === 'Hypercar' && row.classified && row.finish_position === 1,
+  );
 
   useEffect(() => {
     if (race) {
@@ -74,6 +203,42 @@ const RaceProfile = () => {
   }, [race]);
 
   if (!race) {
+    // A malformed link never reaches the database.
+    if (!staticRace && !isRaceUuid(id)) {
+      return <NotFound />;
+    }
+    // A uuid link is still resolving, so wait rather than 404.
+    if (!staticRace && dbRaceLoading) {
+      return (
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <div className="h-8 w-40 rounded bg-muted animate-pulse" />
+        </div>
+      );
+    }
+    // A failed lookup is not the same as a race that does not exist. Say which one happened.
+    if (!staticRace && dbRaceError) {
+      return (
+        <div className="min-h-screen bg-background">
+          <Header />
+          <div className="container mx-auto px-4 py-16 max-w-md text-center">
+            <h1 className="text-2xl font-bold mb-2">Could not load this race</h1>
+            <p className="text-sm text-muted-foreground mb-6">
+              The race data did not come back. This is a problem on our side, not a missing page.
+            </p>
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => refetchDbRace()}
+                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+              >
+                Try again
+              </button>
+              <BackButton to="/schedule" label="Back to Schedule" />
+            </div>
+          </div>
+        </div>
+      );
+    }
     return <NotFound />;
   }
 
@@ -416,6 +581,14 @@ const RaceProfile = () => {
                     <span className="font-medium text-wec-gold">{race.winner}</span>
                   </div>
                 )}
+                {!race.winner && dbWinner && (
+                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                    <span className="text-muted-foreground">Winner</span>
+                    <span className="font-medium text-wec-gold">
+                      #{dbWinner.car_number} {dbWinner.team_name}
+                    </span>
+                  </div>
+                )}
                 {race.winningTeam && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Winning Team</span>
@@ -451,6 +624,67 @@ const RaceProfile = () => {
                 )}
               </CardContent>
             </Card>
+
+            {!raceResult && classifiedResults.length > 0 && (
+              <Card className="glass-card mt-4">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Flag className="w-5 h-5 text-wec-gold" />
+                    Classification
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-1">
+                  {classifiedResults.map(row => (
+                    <div
+                      key={row.id}
+                      className="flex items-center gap-3 py-2 border-b border-glass-border last:border-0"
+                    >
+                      <span className="font-racing text-sm w-6 text-center text-muted-foreground">
+                        {row.finish_position ?? row.status ?? '\u2014'}
+                      </span>
+                      <span className="font-racing text-sm w-8 text-foreground">
+                        #{row.car_number}
+                      </span>
+                      <span className="flex-1 text-sm truncate">
+                        {row.team_name}
+                        <span className="ml-2 text-xs text-muted-foreground">{row.category}</span>
+                      </span>
+                      <span className="font-racing text-sm">
+                        {row.points_drivers}
+                        <span className="text-xs text-muted-foreground ml-1">pts</span>
+                      </span>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+
+            {!raceResult && dbResultsError && (
+              <Card className="glass-card mt-4">
+                <CardContent className="space-y-3 py-6 text-center">
+                  <p className="text-sm text-muted-foreground">
+                    Could not load the classification for this race.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => refetchResults()}
+                    className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                  >
+                    Try again
+                  </button>
+                </CardContent>
+              </Card>
+            )}
+
+            {!raceResult &&
+              !dbResultsError &&
+              !dbResultsLoading &&
+              race.status === 'completed' &&
+              classifiedResults.length === 0 && (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  No classification has been published for this race yet.
+                </p>
+              )}
           </motion.div>
 
           {/* Full Results Table */}
