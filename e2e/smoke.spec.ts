@@ -26,6 +26,11 @@ const routes: Array<{ path: string; expectedText: string | RegExp }> = [
 
 async function assertNot404(page: Page, routeLabel: string) {
   await expect(
+    page.getByText('You are off track', { exact: false }),
+    `${routeLabel} should not render "You are off track" 404 heading`,
+  ).toHaveCount(0);
+
+  await expect(
     page.getByText('Off the Racing Line', { exact: false }),
     `${routeLabel} should not render "Off the Racing Line" 404 heading`,
   ).toHaveCount(0);
@@ -96,9 +101,7 @@ test.describe('Content and live-bug smoke checks', () => {
     expect(problems, `Race cards missing date or duration:\n${problems.join('\n')}`).toEqual([]);
   });
 
-  // Bug: schedule-race-uuid-404 — /schedule links to Supabase race UUIDs (/race/<uuid>),
-  // while RaceProfile only looks up static wecData IDs (e.g. 2026-1), rendering the 404 page.
-  test.fixme('clicking the first race card on /schedule lands on a real race page, not 404', async ({ page }) => {
+  test('clicking the first race card on /schedule lands on a real race page, not 404', async ({ page }) => {
     await page.goto('/schedule');
     await waitForPageReady(page);
 
@@ -115,9 +118,7 @@ test.describe('Content and live-bug smoke checks', () => {
     await assertNot404(page, targetHref ?? 'first race card target');
   });
 
-  // Bug: last-race-missing-winner — useLastRace() embeds race_results -> cars ambiguously,
-  // failing in PostgREST so the home Last Race card renders without an Overall Winner block.
-  test.fixme('home Last Race card shows a winner, not an empty card under the race name', async ({ page }) => {
+  test('home Last Race card shows a winner, not an empty card under the race name', async ({ page }) => {
     await page.goto('/');
     await waitForPageReady(page);
 
@@ -141,9 +142,7 @@ test.describe('Content and live-bug smoke checks', () => {
     expect(winnerText.length, `Last Race card for "${raceName}" should show a non-empty winner name`).toBeGreaterThan(0);
   });
 
-  // Bug: home-hero-last-race-mismatch — CountdownWidget falls back to static races ("6 Hours of Imola")
-  // while LastRaceWidget queries Supabase ("6 Hours of Monza").
-  test.fixme('home hero and Last Race card name the same race', async ({ page }) => {
+  test('home hero and Last Race card name the same race', async ({ page }) => {
     await page.goto('/');
     await waitForPageReady(page);
 
@@ -165,8 +164,7 @@ test.describe('Content and live-bug smoke checks', () => {
     ).toBe(cardRaceName);
   });
 
-  // Bug: standings-widget-stale-round-badge — StandingsWidget hardcodes "Round 2 / 8" for 2026.
-  test.fixme('home 2026 standings card does not display "Round 2 / 8"', async ({ page }) => {
+  test('home 2026 standings card does not display "Round 2 / 8"', async ({ page }) => {
     await page.goto('/');
     await waitForPageReady(page);
 
@@ -194,19 +192,26 @@ test.describe('Content and live-bug smoke checks', () => {
     await expect(championRow.locator('span.font-racing').first()).toHaveText('115');
   });
 
-  // Bug: console-errors-home-and-schedule — useLastRace() logs ambiguous PostgREST embed error
-  // on / and vite preview returns 404 for /_vercel/insights/script.js and /_vercel/speed-insights/script.js.
-  test.fixme('no uncaught page errors and no console errors on load on / and /schedule', async ({ page }) => {
+  test('no uncaught page errors and no console errors on load on / and /schedule', async ({ page }) => {
     const pageErrors: string[] = [];
     const consoleErrors: string[] = [];
+    // Vercel injects these two endpoints at the edge; vite preview returns 404 for them.
+    const vercelPreviewPaths = [
+      '/_vercel/insights/script.js',
+      '/_vercel/speed-insights/script.js',
+    ];
 
     page.on('pageerror', (err) => {
       pageErrors.push(`[${page.url()}] ${err.message}`);
     });
     page.on('console', (msg) => {
-      if (msg.type() === 'error') {
-        consoleErrors.push(`[${page.url()}] ${msg.text()}`);
-      }
+      if (msg.type() !== 'error') return;
+      const locationUrl = msg.location().url ?? '';
+      const isVercelPreview404 =
+        /status of 404/i.test(msg.text()) &&
+        vercelPreviewPaths.some((path) => locationUrl.endsWith(path));
+      if (isVercelPreview404) return;
+      consoleErrors.push(`[${page.url()}] ${msg.text()}${locationUrl ? ` (${locationUrl})` : ''}`);
     });
 
     await page.goto('/');
