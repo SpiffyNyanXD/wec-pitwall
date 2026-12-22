@@ -110,8 +110,8 @@ export function useRaces(seasonId: string | null) {
       const normalize = (race: typeof races[number]) => ({
         ...race,
         flag: race.country_code ? getFlagEmoji(race.country_code) : '🏁',
-        date: race.scheduled_date || race.date,
-        duration: race.duration || (race.duration_hours ? `${race.duration_hours} Hours` : undefined),
+        date: race.scheduled_date,
+        duration: race.duration_hours ? `${race.duration_hours} Hours` : undefined,
       });
 
       // Fetch winners for completed races
@@ -243,12 +243,12 @@ export function useLmgt3DriversStandings(seasonId: string | null) {
 
 // Race results hook (for a specific race)
 export function useRaceResults(raceId: string | null) {
-  const { data = [], isLoading, error } = useQuery({
+  const { data = [], isLoading, error, refetch } = useQuery({
     queryKey: ['race-results', raceId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('race_results')
-        .select(`*, cars!inner(car_number, team_name, category, manufacturers!inner(name))`)
+        .select(`*, cars!race_results_car_id_fkey(car_number, team_name, category, manufacturers!inner(name))`)
         .eq('race_id', raceId!)
         .order('finish_position', { ascending: true, nullsFirst: false });
       if (error) throw error;
@@ -274,7 +274,7 @@ export function useRaceResults(raceId: string | null) {
     staleTime: 1000 * 60 * 10,
     gcTime: 1000 * 60 * 60,
   });
-  return { data, loading: isLoading, error: error?.message ?? null };
+  return { data, loading: isLoading, error: error?.message ?? null, refetch };
 }
 
 // Season stats hook
@@ -372,7 +372,7 @@ export function useLastRace() {
         .from('race_results')
         .select(`
           finish_position,
-          cars!inner (
+          cars!race_results_car_id_fkey!inner (
             car_number,
             team_name,
             category,
