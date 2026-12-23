@@ -2,6 +2,10 @@ import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { SeasonStats } from '@/types/wec';
+import {
+  rankHypercarDriversByCountback,
+  type HypercarDriverStandingRow,
+} from '@/utils/driverStandings';
 
 interface RawRaceResultRow {
   id: string;
@@ -237,18 +241,73 @@ export function useHypercarDriversStandings(seasonId: string | null) {
   return { data, loading: isLoading, error: error?.message ?? null };
 }
 
-// Hypercar driver-level standings (one row per driver, from v_hypercar_driver_standings)
+// Hypercar driver-level standings (one row per driver, ranked by FIA countback)
 export function useHypercarDriverStandings(seasonId: string | null) {
-  const { data = [], isLoading, error } = useQuery({
+  const { data = [], isLoading, error } = useQuery<HypercarDriverStandingRow[]>({
     queryKey: ['hypercar-driver-standings', seasonId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('v_hypercar_driver_standings')
-        .select('*')
-        .eq('season_id', seasonId!)
-        .order('position');
-      if (error) throw error;
-      return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
+      const [standingsRes, racesRes] = await Promise.all([
+        supabase
+          .from('v_hypercar_driver_standings')
+          .select('*')
+          .eq('season_id', seasonId!)
+          .order('position'),
+        supabase
+          .from('races')
+          .select('id')
+          .eq('season_id', seasonId!),
+      ]);
+      if (standingsRes.error) throw standingsRes.error;
+      if (racesRes.error) throw racesRes.error;
+
+      const baseRows: HypercarDriverStandingRow[] = (standingsRes.data ?? []).map((r) => ({
+        season_id: r.season_id,
+        driver_id: r.driver_id,
+        driver_name: r.driver_name,
+        car_number: r.car_number,
+        team_name: r.team_name,
+        manufacturer: r.manufacturer,
+        total_points: Number(r.total_points ?? 0),
+        rounds_scored: r.rounds_scored,
+        position: Number(r.position ?? 0),
+      }));
+
+      const raceIds = (racesRes.data ?? []).map((r) => r.id);
+      const driverIds = baseRows.map((r) => r.driver_id).filter((id): id is string => !!id);
+      if (raceIds.length === 0 || driverIds.length === 0) {
+        return baseRows;
+      }
+
+      const [roundPointsRes, raceResultsRes, driversRes] = await Promise.all([
+        supabase
+          .from('driver_round_points')
+          .select('driver_id, race_id, car_id')
+          .in('race_id', raceIds)
+          .in('driver_id', driverIds),
+        supabase
+          .from('race_results')
+          .select('race_id, car_id, finish_position')
+          .in('race_id', raceIds),
+        supabase
+          .from('drivers')
+          .select('id, car_id')
+          .in('id', driverIds),
+      ]);
+      if (roundPointsRes.error) throw roundPointsRes.error;
+      if (raceResultsRes.error) throw raceResultsRes.error;
+      if (driversRes.error) throw driversRes.error;
+
+      const defaultCarMap = new Map<string, string>();
+      for (const d of driversRes.data ?? []) {
+        defaultCarMap.set(d.id, d.car_id);
+      }
+
+      return rankHypercarDriversByCountback(
+        baseRows,
+        roundPointsRes.data ?? [],
+        raceResultsRes.data ?? [],
+        defaultCarMap,
+      );
     },
     enabled: !!seasonId,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
