@@ -75,6 +75,7 @@ interface TeamDisplayItem {
 }
 
 const findProfileSlug = (season: SeasonYear, carNumber: string, teamName: string): string | null => {
+  if (season === 2027) return null;
   const normalizedNum = carNumber.replace(/^#+/, '');
   const pool =
     season === 2026
@@ -185,15 +186,23 @@ const Teams = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    if (!hasUserPicked && activeYear && (activeYear === 2024 || activeYear === 2025 || activeYear === 2026)) {
+    if (!hasUserPicked && activeYear && (activeYear === 2024 || activeYear === 2025 || activeYear === 2026 || activeYear === 2027)) {
       setSelectedSeason(activeYear);
     }
   }, [activeYear, hasUserPicked]);
 
-  const { seasonId, loading: seasonLoading } = useSeasonByYear(selectedSeason);
+  // 2027 is not the active season yet, so fetch it explicitly by year like /schedule does.
+  const is2027 = selectedSeason === 2027;
+  const { seasonId: season2027Id, loading: season2027Loading } = useSeasonByYear(2027);
+  const { seasonId: selectedSeasonId, loading: selectedSeasonLoading } = useSeasonByYear(
+    is2027 ? null : selectedSeason,
+  );
+  const seasonId = is2027 ? season2027Id : selectedSeasonId;
+  const seasonLoading = is2027 ? season2027Loading : selectedSeasonLoading;
+
   const { data: seasonCars, loading: carsLoading, error: carsError } = useSeasonCars(seasonId);
-  const { data: hcStandings, loading: hcLoading } = useHypercarDriversStandings(seasonId);
-  const { data: lmgt3Standings, loading: lmgt3Loading } = useLmgt3TeamsStandings(seasonId);
+  const { data: hcStandings, loading: hcLoading } = useHypercarDriversStandings(is2027 ? null : seasonId);
+  const { data: lmgt3Standings, loading: lmgt3Loading } = useLmgt3TeamsStandings(is2027 ? null : seasonId);
 
   const isLoading = seasonLoading || carsLoading || hcLoading || lmgt3Loading;
 
@@ -320,7 +329,7 @@ const Teams = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title={`WEC Teams ${selectedSeason} | WEC Pitwall`}
-        description={`All ${selectedSeason} FIA WEC Hypercar and LMGT3 teams — entry lists, car specs, championship standings and results.`}
+        description={`All ${selectedSeason} FIA WEC Hypercar and LMGT3 teams — ${is2027 ? 'upcoming season entry list and confirmed crews.' : 'entry lists, car specs, championship standings and results.'}`}
         url="/teams"
       />
       {/* Background effects */}
@@ -338,7 +347,9 @@ const Teams = () => {
               WEC <span className="text-primary">Teams</span>
             </h1>
             <p className="text-muted-foreground">
-              {selectedSeason} season teams, final championship positions
+              {is2027
+                ? '2027 season teams — upcoming season entry list'
+                : `${selectedSeason} season teams, final championship positions`}
             </p>
           </div>
 
@@ -348,6 +359,7 @@ const Teams = () => {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="2027">2027</SelectItem>
               <SelectItem value="2026">2026</SelectItem>
               <SelectItem value="2025">2025</SelectItem>
               <SelectItem value="2024">2024</SelectItem>
