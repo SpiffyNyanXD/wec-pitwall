@@ -23,7 +23,6 @@ type TeamData = Pick<Team, 'chassis' | 'engine' | 'teamPrincipal' | 'base' | 'we
 
 interface TeamProfileRow {
   principal: string | null;
-  founded_year: number | null;
   headquarters: string | null;
   total_le_mans_wins: number | null;
   total_wec_wins: number | null;
@@ -99,8 +98,8 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
       <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
         <Calendar className="w-5 h-5 text-muted-foreground" />
         <div>
-          <p className="font-medium text-foreground">{profile?.founded_year || teamData.wecDebut}</p>
-          <p className="text-xs text-muted-foreground">{profile?.founded_year ? 'Founded' : 'WEC Debut'}</p>
+          <p className="font-medium text-foreground">{teamData.wecDebut}</p>
+          <p className="text-xs text-muted-foreground">WEC Debut</p>
         </div>
       </div>
 

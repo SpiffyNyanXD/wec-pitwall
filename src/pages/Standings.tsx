@@ -9,7 +9,7 @@ import { drivers2024, drivers2025, teams2024, races2024, teams2025, races2025, r
 import { Link } from 'react-router-dom';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AuthGate } from '@/components/AuthGate';
-import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useSeasonDrivers } from '@/hooks/useWecData';
+import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces, useSeasonDrivers } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { SeasonYear } from '@/contexts/SeasonContext';
 
@@ -36,23 +36,38 @@ const Standings = () => {
   const [selectedSeason, setSelectedSeason] = useState<SeasonYear>(2026);
 
   const { drivers, teams, races, status } = SEASON_DATA[selectedSeason];
-  
+
   // Use DB hooks for 2026
   const is2026 = selectedSeason === 2026;
+  const { seasonId: activeSeasonId } = useActiveSeasonId();
+  const { data: dbRaces, loading: dbRacesLoading } = useRaces(is2026 ? activeSeasonId : null);
   const { data: dbHypercarDrivers } = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: dbDriverStandings, error: dbDriverStandingsError } = useHypercarDriverStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbHypercarMfg } = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Drivers } = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
   const { data: dbLmgt3Teams } = useLmgt3TeamsStandings(is2026 ? SEASON_2026_ID : null);
   // Crew per car, so the drivers tabs list drivers rather than team names
   const { data: crews } = useSeasonDrivers(is2026 ? SEASON_2026_ID : null);
 
-  // Calculate completed rounds
-  const completedRounds = races.filter(r => r.status === 'completed').length;
-  const totalRounds = races.length;
+  // Rounds come from the same calendar the standings rows do. For 2026 that is the DB,
+  // so a finished season cannot be labelled in progress by a static status field.
+  const seasonRaces = is2026 ? (dbRaces ?? []) : races;
+  const completedRounds = seasonRaces.filter(r => r.status === 'completed').length;
+  const totalRounds = seasonRaces.length;
+
+  const seasonStatus: SeasonStatus = is2026
+    ? totalRounds === 0
+      ? 'upcoming'
+      : completedRounds === totalRounds
+        ? 'completed'
+        : completedRounds > 0
+          ? 'in-progress'
+          : 'upcoming'
+    : status;
 
   // Get status badge based on season status
   const getSeasonStatusBadge = () => {
-    switch (status) {
+    switch (seasonStatus) {
       case 'completed':
         return (
           <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30">
@@ -167,11 +182,10 @@ const Standings = () => {
         className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
       >
         <div className="flex items-center gap-2 w-12">
-          {getMedalIcon(position) || (
-            <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
-              {position}
-            </span>
-          )}
+          {getMedalIcon(position)}
+          <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
+            {position}
+          </span>
         </div>
         
         <div className="w-8 h-8 rounded-full bg-muted/50 flex items-center justify-center text-sm">
@@ -203,11 +217,10 @@ const Standings = () => {
         className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
       >
         <div className="flex items-center gap-2 w-12">
-          {getMedalIcon(position) || (
-            <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
-              {position}
-            </span>
-          )}
+          {getMedalIcon(position)}
+          <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
+            {position}
+          </span>
         </div>
         
         <TooltipProvider>
@@ -258,11 +271,10 @@ const Standings = () => {
       style={{ animationDelay: `${position * 0.03}s` }}
     >
       <div className="flex items-center gap-2 w-12">
-        {getMedalIcon(position) || (
-          <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
-            {position}
-          </span>
-        )}
+        {getMedalIcon(position)}
+        <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
+          {position}
+        </span>
       </div>
       
       <div 
@@ -289,10 +301,10 @@ const Standings = () => {
 
   const hypercarDrivers = useMemo(() => {
     if (is2026) {
-      return (dbHypercarDrivers || []).map(d => ({
-        id: d.car_number,
-        name: d.team_name,
-        displayName: crews?.[d.car_number] ?? d.team_name,
+      return (dbDriverStandings || []).map(d => ({
+        id: d.driver_id ?? d.driver_name,
+        name: d.driver_name,
+        displayName: d.driver_name,
         points: d.total_points,
         position: d.position,
         teamId: d.car_number,
@@ -303,7 +315,7 @@ const Standings = () => {
     }
     return getDriversStandings('HYPERCAR');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drivers, is2026, dbHypercarDrivers, crews, getDriversStandings]);
+  }, [drivers, is2026, dbDriverStandings, getDriversStandings]);
 
   const manufacturersStandings = useMemo(() => {
     if (is2026) {
@@ -462,7 +474,11 @@ const Standings = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                   {!isHistoric
                     ? hypercarDrivers.map((driver, index) => (
-                        <DriverRow key={`${driver.id}-${index}`} driver={driver} position={index + 1} />
+                        <DriverRow
+                          key={`${driver.id}-${index}`}
+                          driver={driver}
+                          position={Number(driver.position) || index + 1}
+                        />
                       ))
                     : (historicData?.hypercars?.drivers ?? []).map((driver, index) => (
                         <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
@@ -476,7 +492,17 @@ const Standings = () => {
                   }
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
+                <StandingsEmptyState
+                  message={
+                    isHistoric
+                      ? EMPTY_STATES.NO_STANDINGS
+                      : dbDriverStandingsError
+                        ? 'Driver standings are not available yet. The per-round points table has not been published.'
+                        : seasonStatus === 'completed'
+                          ? 'No driver points have been published for this season.'
+                          : 'Season in progress \u2014 standings will update after each round.'
+                  }
+                />
               )}
             </div>
           </TabsContent>
@@ -764,7 +790,11 @@ const Standings = () => {
           <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
             <span>{selectedSeason} FIA World Endurance Championship</span>
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
-              {completedRounds}/{totalRounds} Rounds
+              {totalRounds > 0
+                ? `${completedRounds}/${totalRounds} Rounds`
+                : is2026 && dbRacesLoading
+                  ? 'Loading rounds'
+                  : 'Rounds unavailable'}
             </Badge>
             {getSeasonStatusBadge()}
           </div>
