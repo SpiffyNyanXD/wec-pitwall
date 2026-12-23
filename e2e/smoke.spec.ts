@@ -221,6 +221,43 @@ test.describe('Content and live-bug smoke checks', () => {
     await waitForPageReady(page);
 
     expect(pageErrors, `Uncaught page errors:\n${pageErrors.join('\n')}`).toEqual([]);
+    const embedErrors = consoleErrors.filter((err) =>
+      /more than one relationship|race_results.*cars|PGRST201/i.test(err),
+    );
+    expect(
+      embedErrors,
+      `Ambiguous race_results/cars embed errors:\n${embedErrors.join('\n')}`,
+    ).toEqual([]);
     expect(consoleErrors, `Console errors:\n${consoleErrors.join('\n')}`).toEqual([]);
+  });
+
+  test('every race card on /schedule lands on a real race page, not 404', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.goto('/schedule');
+    await waitForPageReady(page);
+    await assertNot404(page, '/schedule');
+
+    const raceCards = page.locator('main a[href^="/race/"]');
+    await expect(raceCards.first()).toBeVisible();
+    const hrefs = await raceCards.evaluateAll((els) =>
+      els.map((el) => el.getAttribute('href')).filter((h): h is string => Boolean(h)),
+    );
+    expect(hrefs.length, 'Expected /schedule to link to at least one race page').toBeGreaterThan(0);
+
+    for (const href of hrefs) {
+      await page.goto(href);
+      await waitForPageReady(page);
+      await assertNot404(page, href);
+      await expect(page.locator('h1').first(), `${href} should render a race heading`).toBeVisible();
+    }
+  });
+
+  test('schedule shows no ROUND UNDEFINED', async ({ page }) => {
+    await page.goto('/schedule');
+    await waitForPageReady(page);
+    await assertNot404(page, '/schedule');
+
+    const text = await page.locator('main').innerText();
+    expect(text, '/schedule must not render "ROUND UNDEFINED"').not.toMatch(/round\s+undefined/i);
   });
 });
