@@ -12,6 +12,7 @@ import { AuthGate } from '@/components/AuthGate';
 import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces, useSeasonDrivers } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { SeasonYear } from '@/contexts/SeasonContext';
+import { resolveTeamHrefByCarNumber } from '@/lib/teamLookup';
 
 type SeasonStatus = 'completed' | 'in-progress' | 'upcoming';
 
@@ -166,6 +167,7 @@ const Standings = () => {
 
   interface DriverRowItem {
     id: string;
+    href?: string;
     countryFlag: string;
     displayName: string;
     team: string;
@@ -179,7 +181,7 @@ const Standings = () => {
       style={{ animationDelay: `${position * 0.03}s` }}
     >
       <Link
-        to={`/drivers/${driver.id}`}
+        to={driver.href ?? `/drivers/${driver.id}`}
         className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
       >
         <div className="flex items-center gap-2 w-12">
@@ -357,6 +359,7 @@ const Standings = () => {
     if (is2026) {
       return (dbLmgt3Drivers || []).map(d => ({
         id: d.car_number,
+        href: resolveTeamHrefByCarNumber(d.car_number, lmgt3Teams2026, d.team_name),
         name: d.team_name,
         displayName: crews?.[d.car_number] ?? d.team_name,
         points: d.total_points,
