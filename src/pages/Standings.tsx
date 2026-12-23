@@ -1,5 +1,5 @@
 import SEOHead from "@/components/SEOHead";
-import { useState, useMemo, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
 import { Trophy, Users, User, Factory, Info, Crown, Medal, Award, Calendar } from 'lucide-react';
 import Header from '@/components/Header';
 import { Badge } from '@/components/ui/badge';
@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { AuthGate } from '@/components/AuthGate';
 import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces, useSeasonByYear, useSeasonDrivers } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
-import { SeasonYear } from '@/contexts/SeasonContext';
+import { useSeason, type SeasonYear } from '@/contexts/SeasonContext';
 import { resolveTeamHrefByCarNumber } from '@/lib/teamLookup';
 
 type SeasonStatus = 'completed' | 'in-progress' | 'upcoming';
@@ -34,7 +34,10 @@ const StandingsEmptyState = ({ message }: { message: string }) => (
 const SEASON_2026_ID = 'a1b2c3d4-0001-0001-0001-000000000001';
 
 const Standings = () => {
-  const [selectedSeason, setSelectedSeason] = useState<SeasonYear>(2026);
+  const { currentSeason, setCurrentSeason } = useSeason();
+  // Standings has no 2027 results yet, so a shared selection of 2027 shows the current season here.
+  const selectedSeason: SeasonYear = currentSeason === 2027 ? 2026 : currentSeason;
+  const setSelectedSeason = setCurrentSeason;
   const [hypercarTab, setHypercarTab] = useState<string>('drivers');
 
   const { drivers, teams } = SEASON_DATA[selectedSeason];

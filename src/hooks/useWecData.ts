@@ -1,6 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useSeasonOptional } from '@/contexts/SeasonContext';
+import {
+  readStoredSeasonYear,
+  selectActiveSeason,
+  sortActiveSeasonsNewestFirst,
+} from '@/lib/activeSeasons';
 import type { SeasonStats } from '@/types/wec';
 import {
   mergeSplitHypercarDrivers,
@@ -55,23 +61,64 @@ export function getStaleTimeForSeason(seasonId: string | null, defaultStaleTime:
   return defaultStaleTime;
 }
 
-// Active season ID hook
+// Active season ID hook — safely handles zero, one, or multiple active seasons (no .single()).
 export function useActiveSeasonId() {
-  const [seasonId, setSeasonId] = useState<string | null>(null);
-  const [year, setYear] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const ctx = useSeasonOptional();
+  const [fallbackSeasons, setFallbackSeasons] = useState<{ id: string; year: number }[]>([]);
+  const [fallbackLoading, setFallbackLoading] = useState(!ctx);
+
   useEffect(() => {
-    supabase.from('seasons').select('id, year').eq('is_active', true).single()
+    if (ctx) return;
+    let cancelled = false;
+    supabase
+      .from('seasons')
+      .select('id, year')
+      .eq('is_active', true)
+      .order('year', { ascending: false })
       .then(({ data }) => {
-        if (data) {
-          seasonYearMap[data.id] = data.year;
-          setSeasonId(data.id);
-          setYear(data.year);
-        }
-        setTimeout(() => setLoading(false), 0);
+        if (cancelled) return;
+        const rows = sortActiveSeasonsNewestFirst(
+          (data ?? []).filter(
+            (row): row is { id: string; year: number } =>
+              typeof row?.id === 'string' && typeof row?.year === 'number',
+          ),
+        );
+        rows.forEach((row) => {
+          seasonYearMap[row.id] = row.year;
+        });
+        setFallbackSeasons(rows);
+        setFallbackLoading(false);
       });
-  }, []);
-  return { seasonId, year, loading };
+    return () => {
+      cancelled = true;
+    };
+  }, [ctx]);
+
+  useEffect(() => {
+    if (!ctx) return;
+    ctx.activeSeasons.forEach((row) => {
+      seasonYearMap[row.id] = row.year;
+    });
+  }, [ctx]);
+
+  if (ctx) {
+    return {
+      seasonId: ctx.activeSeasonId,
+      year: ctx.activeSeasonYear,
+      activeSeasons: ctx.activeSeasons,
+      loading: ctx.activeSeasonsLoading,
+      error: ctx.activeSeasonsError,
+    };
+  }
+
+  const chosen = selectActiveSeason(fallbackSeasons, readStoredSeasonYear());
+  return {
+    seasonId: chosen?.id ?? null,
+    year: chosen?.year ?? null,
+    activeSeasons: fallbackSeasons,
+    loading: fallbackLoading,
+    error: null,
+  };
 }
 
 // Season by year hook
