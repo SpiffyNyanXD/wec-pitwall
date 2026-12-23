@@ -1,6 +1,5 @@
 import SEOHead from "@/components/SEOHead";
 import React, { useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { Calendar, MapPin, Clock, Trophy, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -76,11 +75,9 @@ const Schedule = () => {
     const isCancelled = race.status === "cancelled" || raceStatuses.get(race.id as string) === "cancelled";
     return (
     <Link to={`/race/${race.id}`}>
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: index * 0.05 }}
-        className={`glass-card p-4 md:p-5 hover:border-primary/50 transition-all duration-300 group cursor-pointer tap-highlight ${isCancelled ? "opacity-60 grayscale-[30%]" : ""}`}
+      <div
+        className={`glass-card p-4 md:p-5 hover:border-primary/50 transition-all duration-300 group cursor-pointer tap-highlight animate-fade-in-left ${isCancelled ? "opacity-60 grayscale-[30%]" : ""}`}
+        style={{ animationDelay: `${index * 0.05}s` }}
       >
         <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
           {/* Round & Flag */}
@@ -149,7 +146,7 @@ const Schedule = () => {
           {/* Chevron indicator */}
           <ChevronRight className="hidden md:block w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
         </div>
-      </motion.div>
+      </div>
     </Link>
     );
   };
@@ -199,16 +196,14 @@ const Schedule = () => {
       <Header />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 md:py-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-6 md:mb-8"
+        <div
+          className="mb-6 md:mb-8 animate-fade-in"
         >
           <h1 className="text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold mb-1 md:mb-2">
             <span className="text-gradient">Race Calendar</span>
           </h1>
           <p className="text-sm md:text-base text-muted-foreground">FIA World Endurance Championship</p>
-        </motion.div>
+        </div>
 
         <Tabs defaultValue="2026" className="w-full">
           <TabsList className="grid w-full max-w-xs md:max-w-md grid-cols-3 mb-6 md:mb-8">

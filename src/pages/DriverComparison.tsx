@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { AuthGate } from "@/components/AuthGate";
 import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
@@ -90,10 +89,8 @@ const DriverComparison = () => {
 
         {/* Comparison table */}
         {driver1 && driver2 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="glass-card overflow-hidden"
+          <div
+            className="glass-card overflow-hidden animate-fade-in"
           >
             {/* Driver headers */}
             <div className="grid grid-cols-3 border-b border-border">
@@ -162,7 +159,7 @@ const DriverComparison = () => {
                 </span>
               </div>
             </div>
-          </motion.div>
+          </div>
         ) : (
           <div className="glass-card p-12 text-center text-muted-foreground text-sm">
             Select two drivers above to compare their 2025 season stats

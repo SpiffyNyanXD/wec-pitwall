@@ -1,6 +1,5 @@
 import SEOHead from "@/components/SEOHead";
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Trophy, Flag, Medal, ChevronRight, Search, X } from 'lucide-react';
 import Header from '@/components/Header';
@@ -29,10 +28,9 @@ const Drivers = () => {
     const { data: profile } = useDriverProfile(driver.name);
 
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.05 }}
+      <div
+        className="animate-fade-in"
+        style={{ animationDelay: `${index * 0.05}s` }}
       >
         <Link
           to={`/drivers/${driver.id}`}
@@ -93,7 +91,7 @@ const Drivers = () => {
             <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
           </div>
         </Link>
-      </motion.div>
+      </div>
     );
   };
 
@@ -114,10 +112,8 @@ const Drivers = () => {
       <Header />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4"
+        <div
+          className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 animate-fade-in"
         >
           <div>
             <h1 className="text-3xl md:text-4xl font-bold mb-2">
@@ -125,7 +121,7 @@ const Drivers = () => {
             </h1>
             <p className="text-muted-foreground">FIA World Endurance Championship drivers</p>
           </div>
-        </motion.div>
+        </div>
 
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

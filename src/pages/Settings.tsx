@@ -1,7 +1,6 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
 import SEOHead from "@/components/SEOHead";
 import { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 import { Settings, Bell, Heart, User, ChevronRight, LogIn } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -195,10 +194,8 @@ const SettingsPage = () => {
       <div className="min-h-screen bg-background">
         <Header />
         <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-md mx-auto text-center glass-card p-8"
+          <div
+            className="max-w-md mx-auto text-center glass-card p-8 animate-fade-in"
           >
             <Settings className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h2 className="text-xl mb-2">Sign In Required</h2>
@@ -211,7 +208,7 @@ const SettingsPage = () => {
                 Sign In
               </Link>
             </Button>
-          </motion.div>
+          </div>
         </main>
       </div>
     );
@@ -223,10 +220,8 @@ const SettingsPage = () => {
       <Header />
       
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="max-w-2xl mx-auto"
+        <div
+          className="max-w-2xl mx-auto animate-fade-in"
         >
           <h1 className="text-3xl font-bold mb-6">Settings</h1>
 
@@ -521,7 +516,7 @@ const SettingsPage = () => {
             </div>
           </div>
 
-        </motion.div>
+        </div>
       </main>
     </div>
   );

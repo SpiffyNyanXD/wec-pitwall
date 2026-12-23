@@ -1,7 +1,6 @@
 import SEOHead from "@/components/SEOHead";
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Trophy, Flag, Users, MapPin, Search, X } from 'lucide-react';
 import Header from '@/components/Header';
 import { Badge } from '@/components/ui/badge';
@@ -27,10 +26,9 @@ interface TeamCardProps {
 const TeamCard = ({ team, index }: TeamCardProps) => {
   const { data: profile } = useTeamProfile(team.name);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
+    <div
+      className="animate-fade-in"
+      style={{ animationDelay: `${index * 0.05}s` }}
     >
       <Link to={`/teams/${team.id}`}>
         <div className="glass-card p-6 hover:border-primary/50 transition-all duration-300 group h-full flex flex-col">
@@ -86,7 +84,7 @@ const TeamCard = ({ team, index }: TeamCardProps) => {
           </div>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 };
 
@@ -135,16 +133,14 @@ const Teams = () => {
       <Header />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+        <div
+          className="mb-8 animate-fade-in"
         >
           <h1 className="text-4xl font-bold mb-2">
             WEC <span className="text-primary">Teams</span>
           </h1>
           <p className="text-muted-foreground">2025 season teams, final championship positions</p>
-        </motion.div>
+        </div>
 
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

@@ -1,6 +1,5 @@
 import SEOHead from "@/components/SEOHead";
 import { useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Trophy, Medal, Calendar, MapPin, Users, Star } from 'lucide-react';
 import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
@@ -15,10 +14,8 @@ import { getFlagEmoji } from '@/lib/flagUtils';
 type DriverProfileRow = Database['public']['Tables']['driver_profiles']['Row'];
 
 const DriverHero = ({ driver, profile, age, team, }: { driver: Driver; profile: DriverProfileRow | null | undefined; age: number | null; team: Team | undefined }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="glass-card p-8 mb-8 relative overflow-hidden"
+  <div
+    className="glass-card p-8 mb-8 relative overflow-hidden animate-fade-in"
   >
     <div
       className="absolute top-0 right-0 w-1/2 h-full opacity-10"
@@ -58,7 +55,7 @@ const DriverHero = ({ driver, profile, age, team, }: { driver: Driver; profile: 
         </div>
       </div>
     </div>
-  </motion.div>
+  </div>
 );
 
 const DriverStats = ({ profile }: { profile: DriverProfileRow | null | undefined }) => (
@@ -124,14 +121,13 @@ const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: DriverP
           </h2>
           <ul className="space-y-3 list-disc list-inside text-muted-foreground">
             {profile.career_highlights.map((highlight: string, index: number) => (
-              <motion.li
+              <li
                 key={index}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 + index * 0.1 }}
+                className="animate-fade-in-left"
+                style={{ animationDelay: `${0.3 + index * 0.1}s` }}
               >
                 <span className="text-foreground">{highlight}</span>
-              </motion.li>
+              </li>
             ))}
           </ul>
         </div>
@@ -146,16 +142,14 @@ const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: DriverP
           </h2>
           <ul className="space-y-3">
             {driver.careerHighlights.map((highlight: string, index: number) => (
-              <motion.li
+              <li
                 key={index}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 + index * 0.1 }}
-                className="flex items-start gap-3 p-3 rounded-lg bg-muted/30"
+                className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 animate-fade-in-left"
+                style={{ animationDelay: `${0.3 + index * 0.1}s` }}
               >
                 <Star className="w-4 h-4 text-wec-gold mt-0.5 shrink-0" />
                 <span className="text-foreground">{highlight}</span>
-              </motion.li>
+              </li>
             ))}
           </ul>
         </div>
@@ -202,23 +196,19 @@ const DriverProfile = () => {
 
 
         {/* Back Button */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="mb-6"
+        <div
+          className="mb-6 animate-fade-in-left"
         >
           <BackButton to="/drivers" label="Back to Drivers" />
-        </motion.div>
+        </div>
 
         <DriverHero driver={driver} profile={profile} age={age} team={team} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Stats Cards */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-1 space-y-6"
+          <div
+            className="lg:col-span-1 space-y-6 animate-fade-in"
+            style={{ animationDelay: '0.1s' }}
           >
 
             {/* Current Team */}
@@ -237,17 +227,15 @@ const DriverProfile = () => {
                 )}
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Biography & Details */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="lg:col-span-2 space-y-6"
+          <div
+            className="lg:col-span-2 space-y-6 animate-fade-in"
+            style={{ animationDelay: '0.2s' }}
           >
             <DriverDetails profile={profile} isProfileLoading={isProfileLoading} driver={driver} />
-          </motion.div>
+          </div>
         </div>
       </AuthGate>
       </main>

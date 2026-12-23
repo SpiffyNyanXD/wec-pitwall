@@ -1,6 +1,5 @@
 import SEOHead from "@/components/SEOHead";
 import { useState, useMemo, useCallback } from 'react';
-import { motion } from 'framer-motion';
 import { Trophy, Users, User, Factory, Info, Crown, Medal, Award, Calendar } from 'lucide-react';
 import Header from '@/components/Header';
 import { Badge } from '@/components/ui/badge';
@@ -159,10 +158,9 @@ const Standings = () => {
   }
 
   const DriverRow = ({ driver, position }: { driver: DriverRowItem; position: number }) => (
-    <motion.div
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: position * 0.03 }}
+    <div
+      className="animate-fade-in-left"
+      style={{ animationDelay: `${position * 0.03}s` }}
     >
       <Link
         to={`/drivers/${driver.id}`}
@@ -192,14 +190,13 @@ const Standings = () => {
           <span className="text-xs text-muted-foreground ml-1">pts</span>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 
   const EntryRow = ({ team, position }: { team: typeof teams[0]; position: number }) => (
-    <motion.div
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: position * 0.03 }}
+    <div
+      className="animate-fade-in-left"
+      style={{ animationDelay: `${position * 0.03}s` }}
     >
       <Link
         to={`/teams/${team.id}`}
@@ -252,15 +249,13 @@ const Standings = () => {
           <span className="text-xs text-muted-foreground ml-1">pts</span>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 
   const ManufacturerRow = ({ manufacturer, position }: { manufacturer: ReturnType<typeof getManufacturersStandings>[0]; position: number }) => (
-    <motion.div
-      initial={{ opacity: 0, x: -10 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: position * 0.03 }}
-      className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all tap-highlight"
+    <div
+      className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all tap-highlight animate-fade-in-left"
+      style={{ animationDelay: `${position * 0.03}s` }}
     >
       <div className="flex items-center gap-2 w-12">
         {getMedalIcon(position) || (
@@ -289,7 +284,7 @@ const Standings = () => {
         <span className="font-racing text-lg 3xl:text-2xl font-bold text-foreground">{manufacturer.points}</span>
         <span className="text-xs text-muted-foreground ml-1">pts</span>
       </div>
-    </motion.div>
+    </div>
   );
 
   const hypercarDrivers = useMemo(() => {
@@ -741,10 +736,8 @@ const Standings = () => {
       <Header />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+        <div
+          className="mb-8 animate-fade-in"
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <h1 className="text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold">
@@ -775,7 +768,7 @@ const Standings = () => {
             </Badge>
             {getSeasonStatusBadge()}
           </div>
-        </motion.div>
+        </div>
 
         {isHistoric ? (
           <AuthGate featureName="Historical Data">
@@ -783,11 +776,9 @@ const Standings = () => {
           </AuthGate>
         ) : content}
         {/* Legend */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="glass-card p-4"
+        <div
+          className="glass-card p-4 animate-fade-in-only"
+          style={{ animationDelay: '0.5s' }}
         >
           <div className="flex items-center gap-2 mb-3">
             <Info className="w-4 h-4 text-muted-foreground" />
@@ -807,7 +798,7 @@ const Standings = () => {
               <span>3rd Place</span>
             </div>
           </div>
-        </motion.div>
+        </div>
       </main>
     </div>
   );

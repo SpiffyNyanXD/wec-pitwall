@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Flag, Calendar, Clock, CheckCircle, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { races, hypercars2026 } from '@/data/wecData';
@@ -82,9 +81,8 @@ const CountdownWidget = () => {
   }, [nextRace]);
 
   const TimeBlock = ({ value, label }: { value: number; label: string }) => (
-    <motion.div 
-      className="flex flex-col items-center"
-      whileHover={{ scale: 1.05 }}
+    <div
+      className="flex flex-col items-center transition-transform duration-200 hover:scale-105"
     >
       <div className="glass-card px-2 py-2 md:px-6 md:py-4 min-w-[55px] md:min-w-[90px] text-center border-primary/30">
         <span className="font-racing text-2xl md:text-4xl font-bold text-foreground">
@@ -94,7 +92,7 @@ const CountdownWidget = () => {
       <span className="text-xs md:text-sm text-muted-foreground mt-2 uppercase tracking-wider">
         {label}
       </span>
-    </motion.div>
+    </div>
   );
 
   // If no upcoming races, show season complete message
@@ -107,11 +105,8 @@ const CountdownWidget = () => {
     const championTeam = [...hypercars2026].sort((a, b) => b.points - a.points)[0];
     
     return (
-      <motion.div 
-        className="glass-card p-6 md:p-8 relative overflow-hidden"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+      <div
+        className="glass-card p-6 md:p-8 relative overflow-hidden animate-fade-in"
       >
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 pointer-events-none" />
         
@@ -151,17 +146,14 @@ const CountdownWidget = () => {
             </Link>
           )}
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   return (
     <Link to={`/race/${nextRace.id}`}>
-      <motion.div 
-        className="glass-card p-6 md:p-8 relative overflow-hidden group cursor-pointer hover:border-primary/50 transition-colors"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+      <div
+        className="glass-card p-6 md:p-8 relative overflow-hidden group cursor-pointer hover:border-primary/50 transition-colors animate-fade-in"
       >
         {/* Background glow effect */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 pointer-events-none" />
@@ -229,7 +221,7 @@ const CountdownWidget = () => {
             </div>
           </div>
         )}
-      </motion.div>
+      </div>
     </Link>
   );
 };

@@ -5,7 +5,6 @@ import { useParams, Link } from 'react-router-dom';
 import { useTeamProfile } from '@/hooks/useTeamProfile';
 import { useQuery } from '@tanstack/react-query';
 
-import { motion } from 'framer-motion';
 import { useState, useEffect, useMemo } from 'react';
 import { Trophy, Users, MapPin, Calendar, Wrench, User, Quote, Star, Target, Heart } from 'lucide-react';
 import Header from '@/components/Header';
@@ -147,10 +146,8 @@ const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { team
 
 
 const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClassBadge }: { team: Team; teamData: TeamData; profile: TeamProfileRow | null | undefined; isFavorite: boolean; toggleFavorite: () => void; getClassBadge: (c: string) => string }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="glass-card p-8 mb-8 relative overflow-hidden"
+  <div
+    className="glass-card p-8 mb-8 relative overflow-hidden animate-fade-in"
   >
     {/* Team Color Gradient */}
     <div
@@ -233,7 +230,7 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
         </div>
       </div>
     </div>
-  </motion.div>
+  </div>
 );
 
 const TeamProfile = () => {
@@ -450,34 +447,28 @@ const TeamProfile = () => {
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
         {/* Back Button */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="mb-6"
+        <div
+          className="mb-6 animate-fade-in-left"
         >
           <BackButton to="/teams" label="Back to Teams" />
-        </motion.div>
+        </div>
 
         <TeamHero team={team} teamData={teamData} profile={profile} isFavorite={isFavorite} toggleFavorite={toggleFavorite} getClassBadge={getClassBadge} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column - Team Info */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-1 space-y-6"
+          <div
+            className="lg:col-span-1 space-y-6 animate-fade-in"
+            style={{ animationDelay: '0.1s' }}
           >
             <TeamDetails teamDrivers={teamDrivers} dbDrivers={dbDrivers} dbDriversError={dbDriversError} isDriversLoading={isDriversLoading} teamData={teamData} profile={profile} />
             <TeamAchievements teamData={teamData} profile={profile} teamClass={team.class} teamPosition={team.position} />
-          </motion.div>
+          </div>
 
           {/* Right Column - About & Facts */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="lg:col-span-2 space-y-6"
+          <div
+            className="lg:col-span-2 space-y-6 animate-fade-in"
+            style={{ animationDelay: '0.2s' }}
           >
             {/* About */}
             <div className="glass-card p-6">
@@ -493,16 +484,14 @@ const TeamProfile = () => {
               </h2>
               <div className="space-y-3">
                 {teamData.facts.map((fact, index) => (
-                  <motion.div
+                  <div
                     key={index}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 + index * 0.1 }}
-                    className="flex items-start gap-3 p-4 rounded-lg bg-gradient-to-br from-primary/5 to-secondary/5 border border-border/50"
+                    className="flex items-start gap-3 p-4 rounded-lg bg-gradient-to-br from-primary/5 to-secondary/5 border border-border/50 animate-fade-in-left"
+                    style={{ animationDelay: `${0.3 + index * 0.1}s` }}
                   >
                     <Star className="w-4 h-4 text-wec-gold mt-0.5 shrink-0" />
                     <p className="text-muted-foreground">{fact}</p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -515,11 +504,10 @@ const TeamProfile = () => {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {(mappedDbDrivers.length > 0 ? mappedDbDrivers : teamDrivers).map((driver, index) => (
-                  <motion.div
+                  <div
                     key={driver?.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 + index * 0.1 }}
+                    className="animate-fade-in"
+                    style={{ animationDelay: `${0.4 + index * 0.1}s` }}
                   >
                     <Link 
                       to={driver?.id && !String(driver.id).startsWith('db-driver-') ? `/drivers/${driver.id}` : '/drivers'}
@@ -543,11 +531,11 @@ const TeamProfile = () => {
                         </div>
                       </div>
                     </Link>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </main>
     </div>

@@ -1,6 +1,5 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { Trophy, Users, User, Crown, Medal, Award, Lock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { AuthModal } from '@/components/AuthModal';
@@ -74,11 +73,9 @@ const StandingsWidget = () => {
 
   const EntryRow = ({ team, index }: { team: typeof teams[0]; index: number }) => (
     <Link to={`/teams/${team.id.replace('-2025', '')}`}>
-      <motion.div
-        className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors group tap-highlight"
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: index * 0.1 }}
+      <div
+        className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors group tap-highlight animate-fade-in-left"
+        style={{ animationDelay: `${index * 0.1}s` }}
       >
         <div className="flex items-center w-6">
           {getMedalIcon(index + 1) || (
@@ -112,7 +109,7 @@ const StandingsWidget = () => {
           <span className="text-xs text-muted-foreground ml-0.5">pts</span>
         </div>
         {AUTH_ENABLED && showAuthModal && <AuthModal featureName="Driver Profiles" onClose={() => setShowAuthModal(false)} />}
-    </motion.div>
+      </div>
     </Link>
   );
 
@@ -128,11 +125,9 @@ const StandingsWidget = () => {
 
     return (
       <div onClick={handleClick} className="cursor-pointer relative">
-        <motion.div
-          className={`flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors tap-highlight ${AUTH_ENABLED && !user ? 'opacity-80' : ''}`}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: index * 0.1 }}
+        <div
+          className={`flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors tap-highlight animate-fade-in-left ${AUTH_ENABLED && !user ? 'opacity-80' : ''}`}
+          style={{ animationDelay: `${index * 0.1}s` }}
         >
           <div className="flex items-center w-6">
             {getMedalIcon(index + 1) || (
@@ -144,7 +139,7 @@ const StandingsWidget = () => {
           <span className="text-sm">{driver.countryFlag}</span>
           <span className="flex-1 text-foreground text-sm truncate">{driver.displayName}</span>
           <span className="font-racing text-sm font-bold">{driver.points} <span className="text-xs text-muted-foreground">pts</span></span>
-        </motion.div>
+        </div>
         {AUTH_ENABLED && !user && (
           <div className="absolute top-2 right-2">
             <Lock className="w-3 h-3 text-zinc-400" />
@@ -155,11 +150,9 @@ const StandingsWidget = () => {
   };
 
   return (
-    <motion.div
-      className="glass-card p-5 col-span-full md:col-span-1"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.1 }}
+    <div
+      className="glass-card p-5 col-span-full md:col-span-1 animate-fade-in"
+      style={{ animationDelay: '0.1s' }}
     >
       <Tabs defaultValue="entries" className="w-full">
         <div className="flex items-center justify-between mb-4">
@@ -227,7 +220,7 @@ const StandingsWidget = () => {
       </Tabs>
 
 
-    </motion.div>
+    </div>
   );
 };
 

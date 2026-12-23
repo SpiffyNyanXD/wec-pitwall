@@ -1,6 +1,5 @@
 import { useParams } from 'react-router-dom';
 import NotFound from './NotFound';
-import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { toDate } from 'date-fns-tz';
 import { MapPin, Calendar, Clock, Trophy, Flag, Route, Timer, History } from 'lucide-react';
@@ -452,19 +451,15 @@ const RaceProfile = () => {
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 md:py-8 relative z-10">
         {/* Back Button */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="mb-6"
+        <div
+          className="mb-6 animate-fade-in-left"
         >
           <BackButton to="/schedule" label="Back to Schedule" />
-        </motion.div>
+        </div>
 
         {/* Race Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass-card p-6 md:p-8 mb-6"
+        <div
+          className="glass-card p-6 md:p-8 mb-6 animate-fade-in"
         >
           <div className="flex flex-col md:flex-row md:items-start gap-6">
             <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-muted/50 flex items-center justify-center text-5xl md:text-6xl shrink-0">
@@ -498,14 +493,13 @@ const RaceProfile = () => {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Circuit Info */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+          <div
+            className="animate-fade-in"
+            style={{ animationDelay: '0.1s' }}
           >
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
@@ -559,13 +553,12 @@ const RaceProfile = () => {
                 )}
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
 
           {/* Race Results (if completed) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
+          <div
+            className="animate-fade-in"
+            style={{ animationDelay: '0.2s' }}
           >
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
@@ -626,7 +619,6 @@ const RaceProfile = () => {
                 )}
               </CardContent>
             </Card>
-
             {!raceResult && classifiedResults.length > 0 && (
               <Card className="glass-card mt-4">
                 <CardHeader>
@@ -687,15 +679,13 @@ const RaceProfile = () => {
                   No classification has been published for this race yet.
                 </p>
               )}
-          </motion.div>
+          </div>
 
           {/* Full Results Table */}
           {raceResult && race.status === 'completed' && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="md:col-span-2"
+            <div
+              className="md:col-span-2 animate-fade-in"
+              style={{ animationDelay: '0.4s' }}
             >
               <Card className="glass-card border-glass-border">
                 <CardHeader>
@@ -802,16 +792,14 @@ const RaceProfile = () => {
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
           )}
 
           {/* Race Pace Analysis — shown only for completed races */}
           {race.status === 'completed' && raceResult && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="glass-card p-6 mt-6 md:col-span-2"
+            <div
+              className="glass-card p-6 mt-6 md:col-span-2 animate-fade-in"
+              style={{ animationDelay: '0.4s' }}
             >
               <h2 className="text-lg font-bold text-foreground mb-4">Race Pace Analysis</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -882,15 +870,14 @@ const RaceProfile = () => {
                   return <p className={`text-sm font-medium ${color}`}>{verdict}</p>;
                 })()}
               </div>
-            </motion.div>
+            </div>
           )}
 
           {/* Lap Records */}
           {circuit?.lapRecords && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25 }}
+            <div
+              className="animate-fade-in"
+              style={{ animationDelay: '0.25s' }}
             >
               <Card className="glass-card border-glass-border h-full">
                 <CardHeader>
@@ -941,15 +928,14 @@ const RaceProfile = () => {
                   )}
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
           )}
 
           {/* Notable Winners */}
           {circuit?.notableWinners && circuit.notableWinners.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
+            <div
+              className="animate-fade-in"
+              style={{ animationDelay: '0.3s' }}
             >
               <Card className="glass-card border-glass-border h-full">
                 <CardHeader>
@@ -969,16 +955,14 @@ const RaceProfile = () => {
                   </ul>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
           )}
 
           {/* Sessions (if available) */}
           {race.sessions && race.sessions.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 }}
-              className="md:col-span-2"
+            <div
+              className="md:col-span-2 animate-fade-in"
+              style={{ animationDelay: '0.35s' }}
             >
               <Card className="glass-card border-glass-border">
                 <CardHeader>
@@ -1012,7 +996,7 @@ const RaceProfile = () => {
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
+            </div>
           )}
         </div>
       </main>

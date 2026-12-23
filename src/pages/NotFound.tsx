@@ -1,6 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Home, Calendar, Trophy, ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
@@ -45,11 +44,8 @@ const NotFound = () => {
         <div className="grid gap-6 md:gap-10 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] items-start">
 
           {/* Telemetry panel */}
-          <motion.aside
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4 }}
-            className="glass-card p-5"
+          <aside
+            className="glass-card p-5 animate-fade-in-left"
             aria-label="Page status"
           >
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-4">
@@ -78,14 +74,12 @@ const NotFound = () => {
                 </div>
               ))}
             </dl>
-          </motion.aside>
+          </aside>
 
           {/* Off-track message */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="relative"
+          <div
+            className="relative animate-fade-in"
+            style={{ animationDelay: '0.05s' }}
           >
             <div className="relative inline-flex items-center mb-4">
               <div className="absolute -inset-x-5 -inset-y-1 -skew-x-12 bg-primary/10" aria-hidden="true" />
@@ -124,7 +118,7 @@ const NotFound = () => {
                 </Link>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
       </main>
     </div>
