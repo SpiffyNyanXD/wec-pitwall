@@ -1,11 +1,5 @@
-import { motion } from 'framer-motion';
-
 export const SkeletonBox = ({ className = '' }: { className?: string }) => (
-  <motion.div
-    className={`rounded-lg bg-muted/50 ${className}`}
-    animate={{ opacity: [0.5, 0.8, 0.5] }}
-    transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-  />
+  <div className={`rounded-lg bg-muted/50 animate-pulse ${className}`} />
 );
 
 export const CardSkeleton = () => (

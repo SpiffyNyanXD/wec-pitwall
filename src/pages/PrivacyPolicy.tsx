@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
 import { Link } from 'react-router-dom';
@@ -21,7 +20,7 @@ const PrivacyPolicy = () => {
       />
       <Header />
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-12">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+        <div className="animate-fade-in">
 
           {/* Title */}
           <div className="mb-10">
@@ -158,7 +157,7 @@ const PrivacyPolicy = () => {
             <p>To exercise these rights, please contact us at <a href="mailto:privacy@wecpitwall.com" className="text-primary hover:underline">privacy@wecpitwall.com</a> or visit your account Settings page.</p>
           </Section>
 
-        </motion.div>
+        </div>
       </main>
     </div>
   );

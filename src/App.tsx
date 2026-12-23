@@ -1,5 +1,6 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
-import { posthog } from '@/lib/posthog';
+import { capturePageview } from '@/lib/posthog';
+import { getStoredConsent } from '@/lib/consent';
 import { Toaster } from "@/components/ui/toaster";
 
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -75,7 +76,9 @@ const PageLoader = () => (
 const PageTracker = () => {
   const location = useLocation();
   useEffect(() => {
-    posthog.capture('$pageview');
+    if (getStoredConsent()?.status === 'accepted') {
+      capturePageview();
+    }
   }, [location]);
   return null;
 };

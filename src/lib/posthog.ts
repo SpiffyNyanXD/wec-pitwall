@@ -1,5 +1,4 @@
-import posthog from "posthog-js";
-import type { PostHogConfig } from "posthog-js";
+import type { PostHog, PostHogConfig } from "posthog-js";
 
 const posthogProjectToken =
   import.meta.env.VITE_POSTHOG_PROJECT_TOKEN || import.meta.env.VITE_POSTHOG_KEY;
@@ -13,10 +12,38 @@ const posthogConfig = {
   capture_pageleave: true,
 } satisfies Partial<PostHogConfig>;
 
-if (posthogProjectToken) {
-  posthog.init(posthogProjectToken, posthogConfig);
-} else if (import.meta.env.DEV) {
-  console.warn("PostHog is disabled because VITE_POSTHOG_PROJECT_TOKEN is not set.");
+let posthogInstance: PostHog | null = null;
+let initPromise: Promise<PostHog | null> | null = null;
+
+/**
+ * Dynamically imports and initializes PostHog only after explicit consent is granted.
+ */
+export async function initPostHog(): Promise<PostHog | null> {
+  if (!posthogProjectToken) {
+    return null;
+  }
+  if (posthogInstance) {
+    posthogInstance.opt_in_capturing();
+    return posthogInstance;
+  }
+  if (!initPromise) {
+    initPromise = import("posthog-js").then((mod) => {
+      const client = mod.default;
+      client.init(posthogProjectToken, posthogConfig);
+      client.opt_in_capturing();
+      posthogInstance = client;
+      return client;
+    });
+  }
+  return initPromise;
 }
 
-export { posthog };
+export function capturePageview(): void {
+  if (!posthogInstance) return;
+  posthogInstance.capture("$pageview");
+}
+
+export function optOutPostHog(): void {
+  if (!posthogInstance) return;
+  posthogInstance.opt_out_capturing();
+}

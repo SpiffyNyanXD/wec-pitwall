@@ -1,0 +1,31 @@
+{
+ "row_counts": {
+  "seasons": 1,
+  "manufacturers": 15,
+  "cars": 35,
+  "drivers": 102,
+  "driver_profiles": 65,
+  "race_results": 280,
+  "races": 8,
+  "points_scales": 40,
+  "profiles": 3,
+  "favorite_teams": 0,
+  "notification_subscriptions": 1,
+  "v_hypercar_drivers_standings": 17,
+  "v_hypercar_manufacturers_standings": 8,
+  "v_lmgt3_teams_standings": 18,
+  "v_lmgt3_drivers_standings": 18,
+  "v_car_season_stats": 35
+ },
+ "findings": [
+  {
+   "pass": 1,
+   "table": "manufacturers",
+   "row": "Lamborghini",
+   "field": "row",
+   "stored": "present, unused",
+   "correct": "unused manufacturer (no 2026 car)",
+   "source": "2026 entry list"
+  }
+ ]
+}

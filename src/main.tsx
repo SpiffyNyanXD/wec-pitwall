@@ -1,4 +1,3 @@
-import "./lib/posthog";
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { inject } from '@vercel/analytics';
 import React from 'react';
@@ -51,7 +50,7 @@ async function bootstrap() {
         React.createElement(QueryClientProvider, { client: queryClient },
           React.createElement(HelmetProvider, null,
             React.createElement(Sentry.ErrorBoundary, {
-              fallback: ({ error }) => React.createElement(ErrorFallback, { error })
+              fallback: ({ error }) => React.createElement(ErrorFallback, { error: error instanceof Error ? error : new Error(String(error)) })
             },
               React.createElement(BootErrorBoundary, null,
                 React.createElement(App, null)

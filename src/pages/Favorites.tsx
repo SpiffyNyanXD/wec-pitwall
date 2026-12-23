@@ -1,7 +1,6 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
 import SEOHead from "@/components/SEOHead";
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Heart, Star, LogIn, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -18,6 +17,13 @@ interface FavoriteTeam {
   car_class: string;
 }
 
+interface FavoriteCandidateTeam {
+  id: string;
+  name: string;
+  carNumber: string;
+  class: string;
+}
+
 const FavoritesPage = () => {
   const { user } = useAuth();
   const [favoriteTeams, setFavoriteTeams] = useState<FavoriteTeam[]>([]);
@@ -25,7 +31,7 @@ const FavoritesPage = () => {
 
   // We don't have a good mock for all teams right now since we deprecated the static array
   // So I'm providing an empty state placeholder
-  const teamsList: Record<string, unknown>[] = [];
+  const teamsList: FavoriteCandidateTeam[] = [];
 
   const loadFavorites = async () => {
     if ((AUTH_ENABLED && !user) || !supabase) {
@@ -52,7 +58,7 @@ const FavoritesPage = () => {
     }
   }, [user]);
 
-  const addFavorite = async (team: Record<string, unknown>) => {
+  const addFavorite = async (team: FavoriteCandidateTeam) => {
     if (AUTH_ENABLED && !user) {
       toast.error('Please sign in to add favorites');
       return;
@@ -114,10 +120,8 @@ const FavoritesPage = () => {
       <div className="min-h-screen bg-background">
         <Header />
         <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="max-w-md mx-auto text-center glass-card p-8"
+          <div
+            className="max-w-md mx-auto text-center glass-card p-8 animate-fade-in"
           >
             <Heart className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h2 className="text-xl mb-2">Sign In Required</h2>
@@ -130,7 +134,7 @@ const FavoritesPage = () => {
                 Sign In
               </Link>
             </Button>
-          </motion.div>
+          </div>
         </main>
       </div>
     );
@@ -142,9 +146,8 @@ const FavoritesPage = () => {
       <Header />
       
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
+          className="animate-fade-in"
         >
           <h1 className="text-3xl font-bold mb-2">Your Favorites</h1>
           <p className="text-muted-foreground mb-8">Select your favorite teams to follow</p>
@@ -187,10 +190,9 @@ const FavoritesPage = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {teamsList.map((team) => (
-                <motion.div
+                <div
                   key={team.id}
-                  className="glass-card p-4 flex items-center justify-between"
-                  whileHover={{ scale: 1.02 }}
+                  className="glass-card p-4 flex items-center justify-between transition-transform duration-200 hover:scale-[1.02]"
                 >
                   <div>
                     <div className="flex items-center gap-2 mb-1">
@@ -212,11 +214,11 @@ const FavoritesPage = () => {
                   >
                     <Heart className={`w-4 h-4 transition-colors ${isFavorite(team.id) ? "fill-wec-gold text-wec-gold" : ""}`} />
                   </Button>
-                </motion.div>
+                </div>
               ))}
             </div>
           )}
-        </motion.div>
+        </div>
       </main>
     </div>
   );
