@@ -29,3 +29,23 @@ describe('computeAllRaceStatuses', () => {
     expect(result.get('race-3')).toBe('next');
   });
 });
+
+describe('calendar badges without confirmed start times', () => {
+  const now = new Date('2027-04-25T12:00:00Z');
+  const race = { id: 'silverstone', scheduled_date: '2027-04-25', duration_hours: 6, status: 'scheduled' };
+  const options = { requireKnownStartForLive: true };
+
+  it('picks next without treating a date as a live start time', () => {
+    const later = { ...race, id: 'later', scheduled_date: '2027-05-15' };
+    const past = { ...race, id: 'past', scheduled_date: '2027-04-11' };
+    const result = computeAllRaceStatuses([past, race, later], now, options);
+    expect(result.get('past')).toBeUndefined();
+    expect(result.get('silverstone')).toBe('next');
+    expect(result.get('later')).toBe('upcoming');
+  });
+
+  it('shows live when the start time is confirmed', () => {
+    const result = computeAllRaceStatuses([{ ...race, start_time_utc: '11:30:00' }], now, options);
+    expect(result.get('silverstone')).toBe('live');
+  });
+});

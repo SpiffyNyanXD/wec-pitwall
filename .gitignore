@@ -25,6 +25,9 @@ dist-ssr
 .env
 coverage/
 
+# TypeScript build info
+*.tsbuildinfo
+
 # Local audit captures and database dumps - never commit these
 # (they can contain user rows and full table exports)
 audit-*/

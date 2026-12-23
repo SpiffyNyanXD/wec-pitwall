@@ -60,8 +60,9 @@
 - **Background**: True black (`#000000`).
 - **Primary Accent**: WEC Red (`#E8002D`).
 - **Fonts**:
-  - `Orbitron`: Strictly used for numbers, times, lap data, and race positions.
-  - `Inter` (sans-serif): Used for all other body text, headings, labels, and descriptions.
+  - `--font-racing`: `'IBM Plex Sans', sans-serif` for headings and `.font-display`.
+  - `--font-body`: `'IBM Plex Sans', sans-serif` for body text, labels, descriptions, and names.
+  - `--font-numeric`: `'IBM Plex Mono', ui-monospace, monospace` for numeric data; `.font-numeric` and the existing `.font-racing` utility enable tabular figures.
 - **UI Elements**: Glassmorphism cards (`glass-card`), gradient text (`text-gradient`), racing background gradients (`racing-gradient`), and ambient blue/red glows.
 
 ## API / Data Sources
