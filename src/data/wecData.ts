@@ -3974,11 +3974,6 @@ export const standings2024 = {
       { position: 2, drivers: 'Fuoco / Molina / Nielsen', team: 'Ferrari AF Corse #50', points: 142 },
       { position: 3, drivers: 'Buemi / Hartley / Hirakawa', team: 'Toyota Gazoo Racing #8', points: 135 },
     ],
-    teams: [
-      { position: 1, team: 'Ferrari AF Corse', points: 257 },
-      { position: 2, team: 'Porsche Penske Motorsport', points: 256 },
-      { position: 3, team: 'Toyota Gazoo Racing', points: 248 },
-    ],
     manufacturers: [
       { position: 1, manufacturer: 'Toyota',           points: 190 },
       { position: 2, manufacturer: 'Porsche',          points: 188 },

@@ -34,6 +34,7 @@ const SEASON_2026_ID = 'a1b2c3d4-0001-0001-0001-000000000001';
 
 const Standings = () => {
   const [selectedSeason, setSelectedSeason] = useState<SeasonYear>(2026);
+  const [hypercarTab, setHypercarTab] = useState<string>('drivers');
 
   const { drivers, teams, races, status } = SEASON_DATA[selectedSeason];
 
@@ -424,8 +425,9 @@ const Standings = () => {
   const historicData: HistoricSeasonStandings | null = selectedSeason === 2025 ? standings2025 : selectedSeason === 2024 ? standings2024 : null;
 
   // Helpers to check if we have data to display
+  const activeHypercarTab = isHistoric && hypercarTab === 'entries' ? 'drivers' : hypercarTab;
   const hasHypercarDrivers = isHistoric ? !!historicData?.hypercars?.drivers?.length : hypercarDrivers.length > 0;
-  const hasHypercarTeams = isHistoric ? !!historicData?.hypercars?.teams?.length : hypercarEntries.length > 0;
+  const hasHypercarTeams = !isHistoric && hypercarEntries.length > 0;
   const hasHypercarManufacturers = isHistoric ? !!historicData?.hypercars?.manufacturers?.length : manufacturersStandings.length > 0;
 
   const hasLmgt3Drivers = isHistoric ? !!historicData?.lmgt3?.drivers?.length : lmgt3Drivers.length > 0;
@@ -446,16 +448,18 @@ const Standings = () => {
           </Badge>
         </div>
 
-        <Tabs defaultValue="drivers" className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-3 mb-6">
+        <Tabs value={activeHypercarTab} onValueChange={setHypercarTab} className="w-full">
+          <TabsList className={`grid w-full mb-6 ${isHistoric ? 'max-w-xs grid-cols-2' : 'max-w-md grid-cols-3'}`}>
             <TabsTrigger value="drivers" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
               <User className="w-3 h-3" />
               Drivers
             </TabsTrigger>
-            <TabsTrigger value="entries" className="gap-2 text-xs font-bold">
-              <Users className="w-3 h-3" />
-              Entries
-            </TabsTrigger>
+            {!isHistoric && (
+              <TabsTrigger value="entries" className="gap-2 text-xs font-bold">
+                <Users className="w-3 h-3" />
+                Entries
+              </TabsTrigger>
+            )}
             <TabsTrigger value="manufacturers" className="gap-2 text-xs font-bold">
               <Factory className="w-3 h-3" />
               Manufacturers
@@ -507,36 +511,27 @@ const Standings = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="entries">
-            <div className="glass-card p-4 md:p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <Info className="w-4 h-4 text-muted-foreground" />
-                <span className="text-xs text-muted-foreground">
-                  {CHAMPIONSHIPS.HYPERCAR_TEAMS} • {POINTS_INFO.ENTRIES_INDEPENDENT}
-                </span>
-              </div>
-              {hasHypercarTeams ? (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                  {!isHistoric
-                    ? hypercarEntries.map((team, index) => (
-                        <EntryRow key={`${team.id}-${index}`} team={team} position={index + 1} />
-                      ))
-                    : (historicData?.hypercars?.teams ?? []).map((team, index) => (
-                        <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-muted-foreground w-4">{String(team.position)}</span>
-                            <span className="font-medium text-sm">{String(team.team)}</span>
-                          </div>
-                          <span className="font-racing text-lg">{String(team.points)} pts</span>
-                        </div>
-                      ))
-                  }
+          {!isHistoric && (
+            <TabsContent value="entries">
+              <div className="glass-card p-4 md:p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Info className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">
+                    {CHAMPIONSHIPS.HYPERCAR_TEAMS} • {POINTS_INFO.ENTRIES_INDEPENDENT}
+                  </span>
                 </div>
-              ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
-              )}
-            </div>
-          </TabsContent>
+                {hasHypercarTeams ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                    {hypercarEntries.map((team, index) => (
+                      <EntryRow key={`${team.id}-${index}`} team={team} position={index + 1} />
+                    ))}
+                  </div>
+                ) : (
+                  <StandingsEmptyState message="Standings are not available right now. Refresh to try again." />
+                )}
+              </div>
+            </TabsContent>
+          )}
 
           <TabsContent value="manufacturers">
             <div className="glass-card p-4 md:p-6">
