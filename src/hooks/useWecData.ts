@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { SeasonStats } from '@/types/wec';
 import {
+  mergeSplitHypercarDrivers,
   rankHypercarDriversByCountback,
   type HypercarDriverStandingRow,
 } from '@/utils/driverStandings';
@@ -275,7 +276,7 @@ export function useHypercarDriverStandings(seasonId: string | null) {
       const raceIds = (racesRes.data ?? []).map((r) => r.id);
       const driverIds = baseRows.map((r) => r.driver_id).filter((id): id is string => !!id);
       if (raceIds.length === 0 || driverIds.length === 0) {
-        return baseRows;
+        return mergeSplitHypercarDrivers(baseRows, [], new Map()).rows;
       }
 
       const [roundPointsRes, raceResultsRes, driversRes] = await Promise.all([
@@ -302,9 +303,15 @@ export function useHypercarDriverStandings(seasonId: string | null) {
         defaultCarMap.set(d.id, d.car_id);
       }
 
-      return rankHypercarDriversByCountback(
+      const merged = mergeSplitHypercarDrivers(
         baseRows,
         roundPointsRes.data ?? [],
+        defaultCarMap,
+      );
+
+      return rankHypercarDriversByCountback(
+        merged.rows,
+        merged.roundEntries,
         raceResultsRes.data ?? [],
         defaultCarMap,
       );
