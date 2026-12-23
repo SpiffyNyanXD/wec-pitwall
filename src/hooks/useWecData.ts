@@ -53,6 +53,7 @@ export function getStaleTimeForSeason(seasonId: string | null, defaultStaleTime:
 // Active season ID hook
 export function useActiveSeasonId() {
   const [seasonId, setSeasonId] = useState<string | null>(null);
+  const [year, setYear] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     supabase.from('seasons').select('id, year').eq('is_active', true).single()
@@ -60,11 +61,12 @@ export function useActiveSeasonId() {
         if (data) {
           seasonYearMap[data.id] = data.year;
           setSeasonId(data.id);
+          setYear(data.year);
         }
         setTimeout(() => setLoading(false), 0);
       });
   }, []);
-  return { seasonId, loading };
+  return { seasonId, year, loading };
 }
 
 // Season by year hook
@@ -189,6 +191,26 @@ export function useHypercarDriversStandings(seasonId: string | null) {
         .order('position');
       if (error) throw error;
       return (data ?? []).map((r) => ({ ...r, total_points: Number(r.total_points) }));
+    },
+    enabled: !!seasonId,
+    staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
+    gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
+  });
+  return { data, loading: isLoading, error: error?.message ?? null };
+}
+
+// Hypercar driver-level standings (one row per driver, from v_hypercar_driver_standings)
+export function useHypercarDriverStandings(seasonId: string | null) {
+  const { data = [], isLoading, error } = useQuery({
+    queryKey: ['hypercar-driver-standings', seasonId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('v_hypercar_driver_standings')
+        .select('*')
+        .eq('season_id', seasonId!)
+        .order('position');
+      if (error) throw error;
+      return (data ?? []).map((r: Record<string, unknown>) => ({ ...r, total_points: Number(r.total_points) }));
     },
     enabled: !!seasonId,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
