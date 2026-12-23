@@ -53,6 +53,7 @@ export function getStaleTimeForSeason(seasonId: string | null, defaultStaleTime:
 // Active season ID hook
 export function useActiveSeasonId() {
   const [seasonId, setSeasonId] = useState<string | null>(null);
+  const [year, setYear] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     supabase.from('seasons').select('id, year').eq('is_active', true).single()
@@ -60,11 +61,12 @@ export function useActiveSeasonId() {
         if (data) {
           seasonYearMap[data.id] = data.year;
           setSeasonId(data.id);
+          setYear(data.year);
         }
         setTimeout(() => setLoading(false), 0);
       });
   }, []);
-  return { seasonId, loading };
+  return { seasonId, year, loading };
 }
 
 // Season by year hook
@@ -422,6 +424,54 @@ export function useLastRace() {
       };
     },
     staleTime: 5 * 60 * 1000,
+  });
+
+  return { data, loading: isLoading, error: error?.message ?? null };
+}
+
+export interface SeasonCarRow {
+  id: string;
+  carNumber: string;
+  teamName: string;
+  category: string;
+  manufacturer: string;
+  color: string | null;
+  country: string | null;
+  model: string | null;
+  driverCount: number;
+}
+
+export function useSeasonCars(seasonId: string | null) {
+  const { data = [], isLoading, error } = useQuery({
+    queryKey: ['season-cars', seasonId],
+    queryFn: async (): Promise<SeasonCarRow[]> => {
+      const { data: rows, error: err } = await supabase
+        .from('cars')
+        .select('id, car_number, team_name, category, color, country, model, manufacturers(name), drivers(id)')
+        .eq('season_id', seasonId!)
+        .order('category')
+        .order('car_number');
+      if (err) throw err;
+
+      return (rows ?? []).map((row) => {
+        const mfr = row.manufacturers as { name?: string } | null;
+        const drv = row.drivers as Array<{ id: string }> | null;
+        return {
+          id: row.id,
+          carNumber: row.car_number,
+          teamName: row.team_name,
+          category: (row.category ?? '').toUpperCase(),
+          manufacturer: mfr?.name ?? '',
+          color: row.color ?? null,
+          country: row.country ?? null,
+          model: row.model ?? null,
+          driverCount: drv?.length ?? 0,
+        };
+      });
+    },
+    enabled: !!seasonId,
+    staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 6),
+    gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
   });
 
   return { data, loading: isLoading, error: error?.message ?? null };

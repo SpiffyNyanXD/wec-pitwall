@@ -7,7 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
 import BackButton from '@/components/BackButton';
-import { standings2024, standings2025, hypercars2026 } from '@/data/wecData';
+import { hypercars2026 } from '@/data/wecData';
+import { useSeasonByYear, useHypercarManufacturersStandings } from '@/hooks/useWecData';
 
 const manufacturerColors: Record<string, string> = {
   'Ferrari': '#DC0000',
@@ -29,13 +30,26 @@ const getPositionColor = (position: number) => {
 };
 
 const Manufacturers = () => {
-  const [activeSeason, setActiveSeason] = useState('2025');
+  const [activeSeason, setActiveSeason] = useState<'2026' | '2025' | '2024'>('2026');
+  const seasonYear = Number(activeSeason);
+  const { seasonId, loading: seasonLoading } = useSeasonByYear(seasonYear);
+  const {
+    data: dbStandings,
+    loading: standingsLoading,
+    error: standingsError,
+  } = useHypercarManufacturersStandings(seasonId);
 
-  const standingsData = activeSeason === '2025'
-    ? standings2025.hypercars.manufacturers
-    : standings2024.hypercars.manufacturers;
+  const isLoading = seasonLoading || standingsLoading;
 
-  const maxPoints = Math.max(...standingsData.map(m => m.points));
+  const standingsData = (dbStandings ?? []).map((row) => ({
+    manufacturer: row.manufacturer,
+    position: Number(row.position),
+    points: Number(row.total_points),
+  }));
+
+  const maxPoints = standingsData.length > 0
+    ? Math.max(...standingsData.map((m) => m.points), 1)
+    : 1;
 
   // Group 2026 cars by manufacturer
   const carsByManufacturer = hypercars2026.reduce((acc, car) => {
@@ -48,8 +62,7 @@ const Manufacturers = () => {
 
   return (
     <div className="min-h-screen pb-20 bg-background">
-
-            <SEOHead
+      <SEOHead
         title="WEC Manufacturers Championship 2026 | WEC Pitwall"
         description="2026 FIA WEC Manufacturers Championship — Toyota, Ferrari, BMW, Alpine, Aston Martin, Cadillac, Peugeot, Genesis."
         url="/manufacturers"
@@ -64,9 +77,7 @@ const Manufacturers = () => {
       <div className="relative pt-8 pb-8 overflow-hidden z-10">
         <div className="container relative z-10 px-4">
           <BackButton to="/standings" label="Back to Standings" />
-          <div
-            className="mt-6 animate-fade-in"
-          >
+          <div className="mt-6 animate-fade-in">
             <Badge variant="outline" className="mb-4 border-primary/50 text-primary uppercase tracking-widest bg-primary/10">
               <Car className="w-3 h-3 mr-2" />
               World Endurance Championship
@@ -85,10 +96,7 @@ const Manufacturers = () => {
         {/* Championship History Stats */}
         <section>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div
-              className="animate-fade-in"
-              style={{ animationDelay: '0.1s' }}
-            >
+            <div className="animate-fade-in" style={{ animationDelay: '0.1s' }}>
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
@@ -103,10 +111,7 @@ const Manufacturers = () => {
               </Card>
             </div>
 
-            <div
-              className="animate-fade-in"
-              style={{ animationDelay: '0.2s' }}
-            >
+            <div className="animate-fade-in" style={{ animationDelay: '0.2s' }}>
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
@@ -121,10 +126,7 @@ const Manufacturers = () => {
               </Card>
             </div>
 
-            <div
-              className="animate-fade-in"
-              style={{ animationDelay: '0.3s' }}
-            >
+            <div className="animate-fade-in" style={{ animationDelay: '0.3s' }}>
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
@@ -139,10 +141,7 @@ const Manufacturers = () => {
               </Card>
             </div>
 
-            <div
-              className="animate-fade-in"
-              style={{ animationDelay: '0.4s' }}
-            >
+            <div className="animate-fade-in" style={{ animationDelay: '0.4s' }}>
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
@@ -160,72 +159,94 @@ const Manufacturers = () => {
         </section>
 
         {/* Season Standings Section */}
-
         <AuthGate featureName="Historical Data">
           <section>
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold tracking-wide">
-              Championship Standings
-            </h2>
-            <Tabs value={activeSeason} onValueChange={setActiveSeason} className="w-[200px]">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="2024">2024</TabsTrigger>
-                <TabsTrigger value="2025">2025</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+              <h2 className="text-2xl font-bold tracking-wide">
+                Championship Standings
+              </h2>
+              <Tabs
+                value={activeSeason}
+                onValueChange={(val) => setActiveSeason(val as '2026' | '2025' | '2024')}
+                className="w-[260px]"
+              >
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="2026">2026</TabsTrigger>
+                  <TabsTrigger value="2025">2025</TabsTrigger>
+                  <TabsTrigger value="2024">2024</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
 
-          <Card className="glass-card">
-            <CardContent className="p-0">
-              <div className="divide-y divide-border/50">
-                {standingsData.map((manufacturer, index) => {
-                  const color = manufacturerColors[manufacturer.manufacturer] || '#666';
-                  const width = `${(manufacturer.points / maxPoints) * 100}%`;
-
-                  return (
-                    <div
-                      key={manufacturer.manufacturer}
-                      className="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center relative overflow-hidden group animate-fade-in-left"
-                      style={{ animationDelay: `${index * 0.05}s` }}
-                    >
-                      {/* Left accent border */}
-                      <div
-                        className="absolute left-0 top-0 bottom-0 w-1 opacity-50 group-hover:opacity-100 transition-opacity"
-                        style={{ backgroundColor: color }}
-                      />
-
-                      <div className="flex items-center gap-4 w-full sm:w-48 shrink-0">
-                        <div className={`text-2xl font-racing font-bold w-8 text-center ${getPositionColor(manufacturer.position)}`}>
-                          P{manufacturer.position}
-                        </div>
-                        <div className="text-xl font-bold tracking-wide flex items-center gap-2">
-                          {manufacturer.manufacturer}
-                          {manufacturer.manufacturer === 'Ferrari' && activeSeason === '2025' && (
-                            <span title="Champion" className="text-xl">🏆</span>
-                          )}
-                        </div>
+            <Card className="glass-card">
+              <CardContent className="p-0">
+                {isLoading ? (
+                  <div className="divide-y divide-border/50">
+                    {[...Array(8)].map((_, i) => (
+                      <div key={i} className="p-4 sm:p-6 flex items-center gap-4">
+                        <div className="h-7 w-10 rounded bg-muted animate-pulse" />
+                        <div className="h-6 w-32 rounded bg-muted animate-pulse" />
+                        <div className="flex-1 h-3 rounded-full bg-muted animate-pulse" />
+                        <div className="h-7 w-14 rounded bg-muted animate-pulse" />
                       </div>
+                    ))}
+                  </div>
+                ) : standingsError || standingsData.length === 0 ? (
+                  <div className="p-8 text-center text-sm text-muted-foreground">
+                    {standingsError
+                      ? `Unable to load ${activeSeason} manufacturer standings from the database.`
+                      : `No manufacturer standings have been published for the ${activeSeason} season.`}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border/50">
+                    {standingsData.map((manufacturer, index) => {
+                      const color = manufacturerColors[manufacturer.manufacturer] || '#666';
+                      const width = `${(manufacturer.points / maxPoints) * 100}%`;
 
-                      <div className="flex-1 w-full flex items-center gap-4">
-                        <div className="flex-1 h-3 rounded-full overflow-hidden relative" style={{ backgroundColor: `${color}33` }}>
+                      return (
+                        <div
+                          key={`${activeSeason}-${manufacturer.manufacturer}`}
+                          className="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center relative overflow-hidden group animate-fade-in-left"
+                          style={{ animationDelay: `${index * 0.05}s` }}
+                        >
+                          {/* Left accent border */}
                           <div
-                            className="absolute left-0 top-0 bottom-0 rounded-full origin-left animate-grow-x"
-                            style={{ backgroundColor: color, width, animationDelay: `${0.2 + index * 0.05}s` }}
+                            className="absolute left-0 top-0 bottom-0 w-1 opacity-50 group-hover:opacity-100 transition-opacity"
+                            style={{ backgroundColor: color }}
                           />
-                        </div>
-                        <div className="text-2xl font-bold w-16 text-right tabular-nums">
-                          {manufacturer.points}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        </section>
-        </AuthGate>
 
+                          <div className="flex items-center gap-4 w-full sm:w-52 shrink-0">
+                            <div className={`text-2xl font-racing font-bold w-8 text-center tabular-nums ${getPositionColor(manufacturer.position)}`}>
+                              P{manufacturer.position}
+                            </div>
+                            <div className="text-xl font-bold tracking-wide flex items-center gap-2">
+                              {manufacturer.manufacturer}
+                              {manufacturer.position === 1 && (
+                                <span title="Champion" className="text-xl">🏆</span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex-1 w-full flex items-center gap-4">
+                            <div className="flex-1 h-3 rounded-full overflow-hidden relative" style={{ backgroundColor: `${color}33` }}>
+                              <div
+                                className="absolute left-0 top-0 bottom-0 rounded-full origin-left animate-grow-x"
+                                style={{ backgroundColor: color, width, animationDelay: `${0.2 + index * 0.05}s` }}
+                              />
+                            </div>
+                            <div className="text-2xl font-bold w-16 text-right tabular-nums">
+                              {manufacturer.points}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </section>
+        </AuthGate>
 
         {/* 2026 Entry List Section */}
         <section>
