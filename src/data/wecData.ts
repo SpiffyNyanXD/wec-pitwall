@@ -2239,6 +2239,20 @@ const getTeamMap = (): Map<string, Team> => {
 
 export const getDriverById = (id: string): Driver | undefined => getDriverMap().get(id);
 
+export const getDriverSeason = (id: string): number | null => {
+  if (drivers2026.some(d => d.id === id)) return 2026;
+  if (drivers2025.some(d => d.id === id)) return 2025;
+  if (drivers2024.some(d => d.id === id)) return 2024;
+  return null;
+};
+
+export const getTeamSeason = (id: string): number | null => {
+  if (hypercars2026.some(t => t.id === id) || lmgt3Teams2026.some(t => t.id === id)) return 2026;
+  if (teams2025.some(t => t.id === id)) return 2025;
+  if (teams2024.some(t => t.id === id)) return 2024;
+  return null;
+};
+
 // The database stores only a driver's full name, so pages that read rosters from
 // it resolve the rest of the record here. Later seasons win, matching getDriverMap.
 let _driverNameMap: Map<string, Driver> | null = null;

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { toDate } from 'date-fns-tz';
 import { MapPin, Calendar, Clock, Trophy, Flag, Route, Timer, History } from 'lucide-react';
 import Header from '@/components/Header';
+import SEOHead from '@/components/SEOHead';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { RaceBadge } from '@/components/RaceBadge';
@@ -182,12 +183,6 @@ const RaceProfile = () => {
   const dbWinner = classifiedResults.find(
     row => row.category === 'Hypercar' && row.classified && row.finish_position === 1,
   );
-
-  useEffect(() => {
-    if (race) {
-      document.title = `${race.name} | Races | WEC Pitwall`;
-    }
-  }, [race]);
 
   const [raceStatuses, setRaceStatuses] = useState(() => computeAllRaceStatuses(racesForStatus));
 
@@ -448,6 +443,12 @@ const RaceProfile = () => {
       </div>
 
       <Header />
+
+      <SEOHead
+        title={`${race.name} (${race.season}) — WEC Pitwall`}
+        description={`${race.name} at ${race.circuit}: race results, classification and session times from the ${race.season} FIA WEC season.`}
+        url={`/race/${race.id}`}
+      />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 md:py-8 relative z-10">
         {/* Back Button */}

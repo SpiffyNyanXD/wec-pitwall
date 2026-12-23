@@ -5,7 +5,7 @@ import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
-import { getDriverById, getTeamById, type Driver, type Team } from '@/data/wecData';
+import { getDriverById, getTeamById, getDriverSeason, type Driver, type Team } from '@/data/wecData';
 import type { Database } from '@/integrations/supabase/types';
 import { useDriverProfile } from '@/hooks/useDriverProfile';
 import NotFound from './NotFound';
@@ -161,6 +161,7 @@ const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: DriverP
 const DriverProfile = () => {
   const { id } = useParams<{ id: string }>();
   const driver = getDriverById(id || '');
+  const driverSeason = driver ? getDriverSeason(driver.id) : null;
   const team = driver ? getTeamById(driver.teamId) : undefined;
 
   const { data: profile, isLoading: isProfileLoading } = useDriverProfile(driver?.name ?? '');
@@ -179,7 +180,7 @@ const DriverProfile = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title={`${driver.name} — WEC Pitwall`}
+        title={`${driver.name}${driverSeason ? ` (${driverSeason})` : ''} — WEC Pitwall`}
         description={`WEC career profile for ${driver.name}. ${profile?.bio?.slice(0, 120) ?? ''}`}
         url={`/drivers/${driver.id}`}
       />

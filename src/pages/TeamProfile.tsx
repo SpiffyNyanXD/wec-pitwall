@@ -12,7 +12,7 @@ import NotFound from './NotFound';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getTeamById, getDriverById, type Driver, type Team, getDriverByName } from '@/data/wecData';
+import { getTeamById, getDriverById, getTeamSeason, type Driver, type Team, getDriverByName } from '@/data/wecData';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -235,6 +235,7 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
 const TeamProfile = () => {
   const { id } = useParams<{ id: string }>();
   const team = getTeamById(id || '');
+  const teamSeason = team ? getTeamSeason(team.id) : null;
   const teamDrivers = useMemo(
     () => team?.drivers.map(dId => getDriverById(dId)).filter(Boolean) || [],
     [team]
@@ -429,8 +430,8 @@ const TeamProfile = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title={team.name}
-        description={`${team.name} — FIA WEC team profile, car entries and driver lineup.`}
+        title={`${team.name}${team.carNumber ? ` ${team.carNumber}` : ''}${teamSeason ? ` (${teamSeason})` : ''} — WEC Pitwall`}
+        description={`${team.name}${team.carNumber ? ` ${team.carNumber}` : ''} — FIA WEC team profile, car entries and driver lineup.`}
         url={`/teams/${team.id}`}
       />
       {/* Background effects */}
