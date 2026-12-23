@@ -35,7 +35,6 @@ export const CLASS_BADGES = {
 } as const;
 
 export const POINTS_INFO = {
-  DRIVERS_SHARED: 'Co-drivers share the points for the rounds they contested, so a driver who missed rounds carries a lower total',
   ENTRIES_INDEPENDENT: 'Each car entry scores independently',
   MANUFACTURERS_COMBINED: 'Both cars score for the manufacturer at every round',
   LMP2_NOTE: 'LMP2 competes only at the 24 Hours of Le Mans since 2024',
