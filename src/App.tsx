@@ -83,6 +83,34 @@ const PageTracker = () => {
   return null;
 };
 
+// React Router leaves the scroll offset alone on a client-side navigation, so a
+// long page hands its position to the next one and /privacy or /terms opened
+// mid-document. Reset to the top on every path change, but leave a hash target
+// alone: a link to /#section must still land on that section.
+const ScrollToTop = () => {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    const scrollToHashTarget = () => {
+      if (!hash) return false;
+      try {
+        const target = document.querySelector(hash);
+        if (target) {
+          target.scrollIntoView();
+          return true;
+        }
+      } catch {
+        // A malformed hash is not a valid selector; fall through to the top.
+      }
+      return false;
+    };
+
+    if (!scrollToHashTarget()) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return null;
+};
+
 const RouteWrapper = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
   // Pages render <Header />, whose desktop sidebar is fixed and 80px / 256px / 288px wide.
@@ -108,6 +136,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <ScrollToTop />
           <Suspense fallback={<PageLoader />}>
             <PageTracker />
             <RouteWrapper><Routes>
