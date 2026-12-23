@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
-import { posthog } from '@/lib/posthog';
+import {
+  CONSENT_EVENT,
+  clearConsent,
+  getStoredConsent,
+  loadThirdPartyTracking,
+  saveConsent,
+  type ConsentRecord,
+  type ConsentStatus,
+} from '@/lib/consent';
 
-export type ConsentStatus = 'accepted' | 'rejected' | 'pending' | 'blocked';
+export type { ConsentStatus };
 
 declare global {
   interface Window {
@@ -14,91 +22,63 @@ declare global {
   }
 }
 
-const CONSENT_KEY = 'wec_cookie_consent';
-const CONSENT_VERSION = '1';
-
-interface ConsentRecord {
-  status: 'accepted' | 'rejected';
-  version: string;
-  timestamp: number;
-}
-
 export function useCookieConsent() {
-  const [consent, setConsent] = useState<ConsentStatus>('pending');
-
-  function persistConsent(status: 'accepted' | 'rejected') {
-    try {
-      const record: ConsentRecord = {
-        status,
-        version: CONSENT_VERSION,
-        timestamp: Date.now(),
-      };
-      localStorage.setItem(CONSENT_KEY, JSON.stringify(record));
-    } catch {
-      // empty
-    }
-  }
+  const [record, setRecord] = useState<ConsentRecord | null>(() => getStoredConsent());
+  const consent: ConsentStatus = record?.status ?? 'pending';
 
   useEffect(() => {
-    // 1. Check localStorage first
-    try {
-      const stored = localStorage.getItem(CONSENT_KEY);
-      if (stored) {
-        // If it's a simple boolean from old version, clear it
-        if (stored === 'true' || stored === 'false') {
-          localStorage.removeItem(CONSENT_KEY);
-        } else {
-          const record: ConsentRecord = JSON.parse(stored);
-          if (record.version === CONSENT_VERSION) {
-            setConsent(record.status);
-            return;
-          }
-        }
+    const stored = getStoredConsent();
+    setRecord(stored);
+    if (stored?.status === 'accepted') {
+      loadThirdPartyTracking();
+    }
+
+    const handleChange = (event: Event) => {
+      const customEvent = event as CustomEvent<ConsentRecord | null>;
+      setRecord(customEvent.detail ?? getStoredConsent());
+    };
+
+    const handleStorage = () => {
+      const updated = getStoredConsent();
+      setRecord(updated);
+      if (updated?.status === 'accepted') {
+        loadThirdPartyTracking();
       }
-    } catch {
-      // localStorage unavailable
-          }
+    };
 
-    // 2. Check if Termly loaded successfully
-    const termlyLoaded = typeof window !== 'undefined' &&
-      typeof window.displayPreferenceModal === 'function';
-
-    if (!termlyLoaded) {
-      setConsent('blocked');
-      persistConsent('rejected');
-      return;
-    }
-
-    // 3. Termly loaded
-    const termlyConsent = window.Termly?.getConsentState?.();
-    if (termlyConsent === 'accepted') {
-      setConsent('accepted');
-      persistConsent('accepted');
-      posthog.opt_in_capturing();
-    } else if (termlyConsent === 'rejected') {
-      setConsent('rejected');
-      persistConsent('rejected');
-      posthog.opt_out_capturing();
-    }
+    window.addEventListener(CONSENT_EVENT, handleChange);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(CONSENT_EVENT, handleChange);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, []);
 
   function acceptAll() {
-    persistConsent('accepted');
-    setConsent('accepted');
-    posthog.opt_in_capturing();
-    try { window.Termly?.acceptAll?.(); } catch {
-      // empty
+    const saved = saveConsent('accepted');
+    setRecord(saved);
+    try {
+      window.Termly?.acceptAll?.();
+    } catch {
+      // Termly may not have finished loading yet
     }
   }
 
   function rejectAll() {
-    persistConsent('rejected');
-    setConsent('rejected');
-    posthog.opt_out_capturing();
-    try { window.Termly?.rejectAll?.(); } catch {
-      // empty
-    }
+    const saved = saveConsent('rejected');
+    setRecord(saved);
   }
 
-  return { consent, acceptAll, rejectAll };
+  function resetConsent() {
+    clearConsent();
+    setRecord(null);
+  }
+
+  return {
+    consent,
+    updatedAt: record?.timestamp ?? null,
+    acceptAll,
+    rejectAll,
+    resetConsent,
+  };
 }
