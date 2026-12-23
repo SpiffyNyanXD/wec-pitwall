@@ -9,9 +9,10 @@ import { drivers2024, drivers2025, teams2024, races2024, teams2025, races2025, r
 import { Link } from 'react-router-dom';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AuthGate } from '@/components/AuthGate';
-import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useHypercarManufacturersStandings, useHypercarTeamCupStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces, useSeasonByYear, useSeasonDrivers } from '@/hooks/useWecData';
+import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces, useSeasonByYear, useSeasonDrivers } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { SeasonYear } from '@/contexts/SeasonContext';
+import { resolveTeamHrefByCarNumber } from '@/lib/teamLookup';
 
 type SeasonStatus = 'completed' | 'in-progress' | 'upcoming';
 
@@ -50,7 +51,6 @@ const Standings = () => {
   const { data: dbHypercarDrivers } = useHypercarDriversStandings(standingsSeasonId);
   const { data: dbDriverStandings, loading: dbDriverStandingsLoading, error: dbDriverStandingsError } = useHypercarDriverStandings(standingsSeasonId);
   const { data: dbHypercarMfg, loading: dbHypercarMfgLoading, error: dbHypercarMfgError } = useHypercarManufacturersStandings(standingsSeasonId);
-  const { data: dbHypercarTeamCup, loading: dbHypercarTeamCupLoading, error: dbHypercarTeamCupError } = useHypercarTeamCupStandings(isHistoric ? historicSeasonId : null);
   const { data: dbLmgt3Drivers, loading: dbLmgt3DriversLoading, error: dbLmgt3DriversError } = useLmgt3DriversStandings(standingsSeasonId);
   const { data: dbLmgt3Teams, loading: dbLmgt3TeamsLoading, error: dbLmgt3TeamsError } = useLmgt3TeamsStandings(standingsSeasonId);
   // Crew per car, so the drivers tabs list drivers rather than team names
@@ -166,6 +166,7 @@ const Standings = () => {
 
   interface DriverRowItem {
     id: string;
+    href?: string;
     countryFlag: string;
     displayName: string;
     team: string;
@@ -179,7 +180,7 @@ const Standings = () => {
       style={{ animationDelay: `${position * 0.03}s` }}
     >
       <Link
-        to={`/drivers/${driver.id}`}
+        to={driver.href ?? `/drivers/${driver.id}`}
         className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
       >
         <div className="flex items-center gap-2 w-12">
@@ -338,37 +339,26 @@ const Standings = () => {
   }, [dbHypercarMfg, dbHypercarDrivers]);
 
   const hypercarEntries = useMemo(() => {
-    if (is2026) {
-      return (dbHypercarDrivers || [])
-        .map(d => ({
-          id: d.car_number,
-          name: d.team_name,
-          carNumber: d.car_number,
-          manufacturer: d.manufacturer,
-          points: d.total_points,
-          position: d.position,
-          color: '#E8002D',
-          class: 'HYPERCAR' as const,
-        }))
-        .sort((a, b) => b.points - a.points);
-    }
-    return (dbHypercarTeamCup || []).map(t => ({
-      id: t.car_number,
-      name: t.team_name,
-      carNumber: t.car_number,
-      manufacturer: t.manufacturer,
-      points: t.total_points,
-      position: t.position,
-      color: t.color,
-      class: 'HYPERCAR' as const,
-    }));
-  }, [is2026, dbHypercarDrivers, dbHypercarTeamCup]);
-
-  const hypercarTeamCupSourceUrl = dbHypercarTeamCup[0]?.source_url ?? null;
+    if (!is2026) return [];
+    return (dbHypercarDrivers || [])
+      .map(d => ({
+        id: d.car_number,
+        name: d.team_name,
+        carNumber: d.car_number,
+        manufacturer: d.manufacturer,
+        points: d.total_points,
+        position: d.position,
+        color: '#E8002D',
+        class: 'HYPERCAR' as const,
+      }))
+      .sort((a, b) => b.points - a.points);
+  }, [is2026, dbHypercarDrivers]);
 
   const lmgt3Drivers = useMemo(() => {
+    const teamPool = is2026 ? lmgt3Teams2026 : selectedSeason === 2025 ? teams2025 : teams2024;
     return (dbLmgt3Drivers || []).map(d => ({
       id: d.car_number,
+      href: resolveTeamHrefByCarNumber(d.car_number, teamPool, d.team_name),
       name: d.team_name,
       displayName: crews?.[d.car_number] ?? d.team_name,
       points: d.total_points,
@@ -378,7 +368,7 @@ const Standings = () => {
       carNumber: d.car_number,
       countryFlag: '🏁'
     }));
-  }, [dbLmgt3Drivers, crews]);
+  }, [is2026, selectedSeason, dbLmgt3Drivers, crews]);
 
   const lmgt3Teams = useMemo(() => {
     return (dbLmgt3Teams || []).map(t => ({
@@ -430,8 +420,9 @@ const Standings = () => {
   const historicData: HistoricSeasonStandings | null = selectedSeason === 2025 ? standings2025 : selectedSeason === 2024 ? standings2024 : null;
 
   // Helpers to check if we have data to display
+  const activeHypercarTab = isHistoric && hypercarTab === 'entries' ? 'drivers' : hypercarTab;
   const hasHypercarDrivers = hypercarDrivers.length > 0;
-  const hasHypercarTeams = hypercarEntries.length > 0;
+  const hasHypercarTeams = !isHistoric && hypercarEntries.length > 0;
   const hasHypercarManufacturers = manufacturersStandings.length > 0;
 
   const hasLmgt3Drivers = lmgt3Drivers.length > 0;
@@ -452,16 +443,18 @@ const Standings = () => {
           </Badge>
         </div>
 
-        <Tabs value={hypercarTab} onValueChange={setHypercarTab} className="w-full">
-          <TabsList className="grid w-full max-w-md grid-cols-3 mb-6">
-            <TabsTrigger value="drivers" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
+        <Tabs value={activeHypercarTab} onValueChange={setHypercarTab} className="w-full">
+          <TabsList className={`grid w-full mb-6 ${isHistoric ? 'max-w-xs grid-cols-2' : 'max-w-md grid-cols-3'}`}>
+            <TabsTrigger value="drivers" className="gap-2 text-xs font-bold">
               <User className="w-3 h-3" />
               Drivers
             </TabsTrigger>
-            <TabsTrigger value="entries" className="gap-2 text-xs font-bold">
-              <Users className="w-3 h-3" />
-              Entries
-            </TabsTrigger>
+            {!isHistoric && (
+              <TabsTrigger value="entries" className="gap-2 text-xs font-bold">
+                <Users className="w-3 h-3" />
+                Entries
+              </TabsTrigger>
+            )}
             <TabsTrigger value="manufacturers" className="gap-2 text-xs font-bold">
               <Factory className="w-3 h-3" />
               Manufacturers
@@ -502,53 +495,27 @@ const Standings = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="entries">
-            <div className="glass-card p-4 md:p-6">
-              <div className="flex items-center gap-2 mb-4 flex-wrap">
-                <Info className="w-4 h-4 text-muted-foreground" />
-                <span className="text-xs text-muted-foreground">
-                  {selectedSeason === 2024
-                    ? 'FIA Endurance Trophy for Hypercar Teams'
-                    : selectedSeason === 2025
-                      ? CHAMPIONSHIPS.HYPERCAR_TEAMS
-                      : `${CHAMPIONSHIPS.HYPERCAR_TEAMS} • ${POINTS_INFO.ENTRIES_INDEPENDENT}`}
-                </span>
-                {isHistoric && hypercarTeamCupSourceUrl && (
-                  <a
-                    href={hypercarTeamCupSourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs text-primary hover:underline"
-                  >
-                    Official FIA PDF
-                  </a>
+          {!isHistoric && (
+            <TabsContent value="entries">
+              <div className="glass-card p-4 md:p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Info className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">
+                    {CHAMPIONSHIPS.HYPERCAR_TEAMS} • {POINTS_INFO.ENTRIES_INDEPENDENT}
+                  </span>
+                </div>
+                {hasHypercarTeams ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                    {hypercarEntries.map((team, index) => (
+                      <EntryRow key={`${team.id}-${index}`} team={team} position={index + 1} />
+                    ))}
+                  </div>
+                ) : (
+                  <StandingsEmptyState message="Standings are not available right now. Refresh to try again." />
                 )}
               </div>
-              {hasHypercarTeams ? (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                  {hypercarEntries.map((team, index) => (
-                    <EntryRow
-                      key={`${team.id}-${index}`}
-                      team={team}
-                      position={is2026 ? index + 1 : team.position}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <StandingsEmptyState
-                  message={
-                    isHistoric
-                      ? historicSeasonLoading || dbHypercarTeamCupLoading
-                        ? 'Loading official Hypercar Teams standings...'
-                        : dbHypercarTeamCupError
-                          ? 'Official Hypercar Teams standings could not be loaded right now.'
-                          : 'Official Hypercar Teams standings are not currently readable from the public database API.'
-                      : 'Standings are not available right now. Refresh to try again.'
-                  }
-                />
-              )}
-            </div>
-          </TabsContent>
+            </TabsContent>
+          )}
 
           <TabsContent value="manufacturers">
             <div className="glass-card p-4 md:p-6">
@@ -596,11 +563,11 @@ const Standings = () => {
 
         <Tabs defaultValue="drivers" className="w-full">
           <TabsList className="grid w-full max-w-xs grid-cols-2 mb-6">
-            <TabsTrigger value="drivers" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
+            <TabsTrigger value="drivers" className="gap-2 text-xs font-bold">
               <User className="w-3 h-3" />
               Drivers
             </TabsTrigger>
-            <TabsTrigger value="teams" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
+            <TabsTrigger value="teams" className="gap-2 text-xs font-bold">
               <Users className="w-3 h-3" />
               Teams
             </TabsTrigger>
@@ -694,11 +661,11 @@ const Standings = () => {
           {hasLmp2Teams || hasLmp2Drivers ? (
             <Tabs defaultValue="teams" className="w-full">
               <TabsList className="grid w-full max-w-xs grid-cols-2 mb-4">
-                <TabsTrigger value="teams" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
+                <TabsTrigger value="teams" className="gap-2 text-xs font-bold">
                   <Users className="w-3 h-3" />
                   Teams
                 </TabsTrigger>
-                <TabsTrigger value="drivers" className="gap-2 text-xs font-bold min-h-[44px] md:min-h-0">
+                <TabsTrigger value="drivers" className="gap-2 text-xs font-bold">
                   <User className="w-3 h-3" />
                   Drivers
                 </TabsTrigger>
@@ -790,7 +757,7 @@ const Standings = () => {
               value={selectedSeason.toString()} 
               onValueChange={(val) => setSelectedSeason(parseInt(val) as SeasonYear)}
             >
-              <SelectTrigger className="w-[140px] bg-card border-border min-h-[44px] md:min-h-0">
+              <SelectTrigger className="w-[140px] bg-card border-border">
                 <Calendar className="w-4 h-4 mr-2" />
                 <SelectValue />
               </SelectTrigger>

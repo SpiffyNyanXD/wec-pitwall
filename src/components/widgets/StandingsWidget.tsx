@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link, useNavigate } from 'react-router-dom';
 import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useRaces } from '@/hooks/useWecData';
 import { Badge } from '@/components/ui/badge';
+import { resolveTeamHrefByLabel } from '@/lib/teamLookup';
 
 const StandingsWidget = () => {
   const [selectedSeason, setSelectedSeason] = useState<2025 | 2026>(2026);
@@ -67,6 +68,7 @@ const StandingsWidget = () => {
       if (!hasClassDrivers) {
         return (drivers as typeof standings2026.hypercars.drivers).map((d) => ({
           id: `${d.position}-${d.team}`,
+          href: resolveTeamHrefByLabel(d.team, teams),
           displayName: d.drivers,
           countryFlag: '🏁',
           points: d.points,
@@ -91,7 +93,7 @@ const StandingsWidget = () => {
         }))
         .sort((a, b) => b.points - a.points);
     };
-  }, [drivers]);
+  }, [drivers, teams]);
 
   const staticHypercarTeams = teams.filter(t => t.class === 'HYPERCAR').sort((a, b) => b.points - a.points);
   const hypercarTeams = is2026 ? dbEntries : staticHypercarTeams;
@@ -140,11 +142,11 @@ const StandingsWidget = () => {
     </Link>
   );
 
-  const DriverRow = ({ driver, index }: { driver: ReturnType<typeof getDriversStandings>[0]; index: number }) => {
+  const DriverRow = ({ driver, index }: { driver: ReturnType<typeof getDriversStandings>[0] & { href?: string }; index: number }) => {
     const handleClick = (e: React.MouseEvent) => {
       e.preventDefault();
       if (!AUTH_ENABLED || user) {
-        navigate(`/drivers/${driver.id.replace('-2025', '')}`);
+        navigate(driver.href ?? `/drivers/${driver.id.replace('-2025', '')}`);
       } else {
         setShowAuthModal(true);
       }
@@ -225,11 +227,11 @@ const StandingsWidget = () => {
         </div>
 
         <TabsList className="bg-muted/50 mb-4">
-          <TabsTrigger value="entries" className="text-xs min-h-[44px] md:min-h-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsTrigger value="entries" className="text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <Users className="w-3 h-3 mr-1" />
             Car Entries
           </TabsTrigger>
-          <TabsTrigger value="drivers" className="text-xs min-h-[44px] md:min-h-0 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsTrigger value="drivers" className="text-xs data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <User className="w-3 h-3 mr-1" />
             Drivers
           </TabsTrigger>
