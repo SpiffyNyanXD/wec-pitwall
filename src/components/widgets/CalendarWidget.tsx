@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Calendar, MapPin, Clock, CheckCircle, ChevronRight } from 'lucide-react';
+import { Calendar, MapPin, Clock, ChevronRight } from 'lucide-react';
 import { races2025 } from '@/data/wecData';
 import { computeAllRaceStatuses } from '@/utils/raceStatus';
 import { RaceBadge } from '@/components/RaceBadge';
@@ -126,9 +126,6 @@ const CalendarWidget = () => {
                   <Clock className="w-3 h-3" />
                   {race.duration}
                 </span>
-                {race.status === 'completed' && (
-                  <CheckCircle className="w-3 h-3 text-green-500" />
-                )}
               </div>
             </div>
           </Link>

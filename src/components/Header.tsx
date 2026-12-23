@@ -85,7 +85,7 @@ const Header = () => {
               </SheetHeader>
               
               <nav className="flex flex-col gap-2 mt-6">
-                {[...primaryNav, ...secondaryNav].map((item) => (
+                {[...primaryNav, ...secondaryNav, { to: '/settings', label: 'Settings', icon: Settings }].map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
@@ -101,8 +101,6 @@ const Header = () => {
                   </Link>
                 ))}
                 
-                <div className="my-4 border-t border-border/50" />
-                
                 {user && (
                   <Link
                     to="/favorites"
@@ -117,19 +115,6 @@ const Header = () => {
                     <span className="font-medium">Favorites</span>
                   </Link>
                 )}
-                
-                <Link
-                  to="/settings"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all min-h-[44px] ${
-                    isActive('/settings') 
-                      ? 'bg-primary/20 text-primary' 
-                      : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-                  }`}
-                >
-                  <Settings className="w-5 h-5" />
-                  <span className="font-medium">Settings</span>
-                </Link>
 
                 {!loading && AUTH_ENABLED && (
                   <>
@@ -293,7 +278,7 @@ const Header = () => {
         </div>
 
         <div className="flex-1 overflow-y-auto py-6 flex flex-col gap-2 px-3 lg:px-4">
-          {[...primaryNav, ...secondaryNav].map((item) => (
+          {[...primaryNav, ...secondaryNav, { to: '/settings', label: 'Settings', icon: Settings }].map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -309,8 +294,6 @@ const Header = () => {
             </Link>
           ))}
 
-          <div className="my-4 border-t border-border/50" />
-
           {user && (
             <Link
               to="/favorites"
@@ -325,19 +308,6 @@ const Header = () => {
               <span className="font-medium hidden lg:block whitespace-nowrap">Favorites</span>
             </Link>
           )}
-
-          <Link
-            to="/settings"
-            className={`flex items-center gap-3 px-3 py-3 rounded-lg transition-all min-h-[44px] md:min-h-0 ${
-              isActive('/settings')
-                ? 'bg-primary/20 text-primary'
-                : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-            }`}
-            title="Settings"
-          >
-            <Settings className="w-5 h-5 shrink-0" />
-            <span className="font-medium hidden lg:block whitespace-nowrap">Settings</span>
-          </Link>
         </div>
 
         {/* User / Sign In at bottom */}
