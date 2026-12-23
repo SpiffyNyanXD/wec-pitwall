@@ -1,4 +1,3 @@
-import "./lib/posthog";
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { inject } from '@vercel/analytics';
 import React from 'react';

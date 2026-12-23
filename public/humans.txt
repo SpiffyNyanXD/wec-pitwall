@@ -1,0 +1,8 @@
+/* TEAM */
+Creator: Anshul
+Site: https://wec-pitwall.vercel.app
+/* THANKS */
+FIA WEC, ACO, the teams and drivers.
+/* SITE */
+Standards: HTML5, CSS3
+Software: React, TypeScript, Vite, Tailwind CSS, Supabase, Vercel

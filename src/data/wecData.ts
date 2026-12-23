@@ -2237,7 +2237,65 @@ const getTeamMap = (): Map<string, Team> => {
   return _teamMap;
 };
 
-export const getDriverById = (id: string): Driver | undefined => getDriverMap().get(id);
+const slugifyName = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+// Team entries reference drivers by a full id ('mike-conway-2026'), by a bare
+// surname ('conway') or, in the 2026 rosters, by display name ('Mike Conway').
+// Resolve all three shapes so a roster never silently loses a driver.
+let _driverAliasMap: Map<string, Driver> | null = null;
+
+const getDriverAliasMap = (): Map<string, Driver> => {
+  if (!_driverAliasMap) {
+    const roster = [...drivers2024, ...drivers2025, ...drivers2026].filter(d => d?.name);
+    const surnameCount = new Map<string, number>();
+    const surnameOf = (d: Driver) => {
+      const parts = d.name.split(' ').filter(Boolean);
+      return slugifyName(parts[parts.length - 1] || '');
+    };
+    for (const d of roster) {
+      const surname = surnameOf(d);
+      if (surname) surnameCount.set(surname, (surnameCount.get(surname) || 0) + 1);
+    }
+    const bySurname = new Map<string, Driver>();
+    for (const d of roster) {
+      const surname = surnameOf(d);
+      // A surname shared by two drivers is ambiguous; leave it unresolved rather
+      // than guess which one a roster meant.
+      if (surname && surnameCount.get(surname) === 1) bySurname.set(surname, d);
+    }
+    const byName = new Map<string, Driver>();
+    for (const d of roster) byName.set(slugifyName(d.name), d);
+    _driverAliasMap = new Map([...bySurname, ...byName]);
+  }
+  return _driverAliasMap;
+};
+
+export const getDriverById = (id: string): Driver | undefined => {
+  const direct = getDriverMap().get(id);
+  if (direct) return direct;
+  if (!id) return undefined;
+  return getDriverAliasMap().get(slugifyName(id));
+};
+
+export const getDriverSeason = (id: string): number | null => {
+  if (drivers2026.some(d => d.id === id)) return 2026;
+  if (drivers2025.some(d => d.id === id)) return 2025;
+  if (drivers2024.some(d => d.id === id)) return 2024;
+  return null;
+};
+
+export const getTeamSeason = (id: string): number | null => {
+  if (hypercars2026.some(t => t.id === id) || lmgt3Teams2026.some(t => t.id === id)) return 2026;
+  if (teams2025.some(t => t.id === id)) return 2025;
+  if (teams2024.some(t => t.id === id)) return 2024;
+  return null;
+};
 
 // The database stores only a driver's full name, so pages that read rosters from
 // it resolve the rest of the record here. Later seasons win, matching getDriverMap.
@@ -3973,11 +4031,6 @@ export const standings2024 = {
       { position: 1, drivers: 'Lotterer / Estre / Vanthoor', team: 'Porsche Penske Motorsport #6', points: 152 },
       { position: 2, drivers: 'Fuoco / Molina / Nielsen', team: 'Ferrari AF Corse #50', points: 142 },
       { position: 3, drivers: 'Buemi / Hartley / Hirakawa', team: 'Toyota Gazoo Racing #8', points: 135 },
-    ],
-    teams: [
-      { position: 1, team: 'Ferrari AF Corse', points: 257 },
-      { position: 2, team: 'Porsche Penske Motorsport', points: 256 },
-      { position: 3, team: 'Toyota Gazoo Racing', points: 248 },
     ],
     manufacturers: [
       { position: 1, manufacturer: 'Toyota',           points: 190 },

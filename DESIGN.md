@@ -27,11 +27,9 @@ There is no `--success` token; anything that needs a success colour should use a
 Light mode is an override block, not a second palette: `.light` in `src/index.css` replaces 31 of the 42 tokens in `:root`, and the rest are inherited unchanged, so a component that reads a token `.light` does not set keeps the dark value. The tokens it does set resolve to page `#FAFAFA`, card `#FFFFFF`, muted surface `#E6EDF4`, heading and body text `#080C16`, muted text `#52637A`, border `#D7DFEA`, primary `#0B64F4`. Headings and body text both come from `--foreground`; there is no separate body colour token. Muted text on the muted surface must clear 4.5:1, and `#52637A` on `#E6EDF4` is 5.19:1.
 
 ## Typography
-
-Faces come from tokens: `--font-body: 'Inter', sans-serif` and `--font-racing: 'Orbitron', sans-serif`.
-
-- **Primary (UI/Body)**: Inter
-- **Numeric/Data (lap times, gaps, car numbers, countdowns)**: Orbitron ONLY. JetBrains Mono is not installed and is not in use.
+- **Headings/Display**: `--font-racing` uses `'IBM Plex Sans', sans-serif`; headings and `.font-display` use this stack.
+- **UI/Body**: `--font-body` uses `'IBM Plex Sans', sans-serif` for body text, labels, and descriptions.
+- **Numeric/Data (lap times, gaps, car numbers, countdowns)**: `--font-numeric` uses `'IBM Plex Mono', ui-monospace, monospace`; use `.font-numeric` or the existing `.font-racing` utility for figures. Both enable tabular figures.
 - **Rule**: Always use `tabular-nums` on numeric tables to prevent layout shifting.
 
 ## Layout
