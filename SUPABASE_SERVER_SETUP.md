@@ -1,96 +1,106 @@
-# Supabase Server Setup Guide
+# Supabase Setup
 
-This guide helps you set up Supabase server-side authentication and database operations for the wec-pitwall project.
+How Supabase is actually wired in this repo today. There is **no server-side Supabase SDK here**: no
+`@supabase/server` dependency, and no `src/lib/supabase.ts` or `src/lib/supabase-server.ts`. An earlier version of
+this file described those; they were never added to the codebase.
 
-## Installation
+## Client
 
-The `@supabase/server` package is already added to `package.json`. Install dependencies:
+Everything goes through one browser client:
 
-```bash
-npm install
-# or
-bun install
+```
+src/integrations/supabase/client.ts   # createClient, exports `supabase` or null
+src/integrations/supabase/types.ts    # generated Database types
 ```
 
-## Environment Variables
+`supabase` is `SupabaseClient | null`. It is null when either `VITE_SUPABASE_URL` or
+`VITE_SUPABASE_PUBLISHABLE_KEY` is empty; the auth feature flag does not affect it. Every call site has to handle
+null. Note that `tsconfig` sets `strictNullChecks: false`,
+which means the compiler will not catch a missing guard for you.
 
-Server-side Supabase credentials are configured in `.env.example`. Make sure to update your `.env` (local) file:
+```typescript
+import { supabase } from '@/integrations/supabase/client';
+
+if (!supabase) return;
+const { data, error } = await supabase.from('profiles').select('*');
+```
+
+## Environment variables
+
+Client-side only, all `VITE_`-prefixed, in `.env` locally and in the Vercel project settings:
 
 ```env
-# Server-side configuration
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SECRET_KEY=your_secret_key
-SUPABASE_PUBLISHABLE_KEY=your_publishable_key
-SUPABASE_JWKS_URL=https://your-project.supabase.co/auth/v1/.well-known/jwks.json
+VITE_SUPABASE_URL=your_supabase_url_here
+VITE_SUPABASE_PROJECT_ID=your_project_id_here
+VITE_SUPABASE_PUBLISHABLE_KEY=your_anon_key_here
 ```
 
-⚠️ **Security Warning**: Never commit `.env` files. Keep `SUPABASE_SECRET_KEY` private.
+`VITE_SUPABASE_PROJECT_ID` is present in `.env.example` for reference; the client itself only reads
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
-## Usage
+<!-- coderabbit-ai-generated:v1 -->
 
-### For Client-Side Operations (Browser)
+<!-- coderabbit-ai-generated-section:v1:5fa97fead4cebadceb755c1aff2bd32525e9d70c883a87b0ed75b5a4b342e542 -->
 
-Use the existing client from `src/lib/supabase.ts`:
+Vite reads both credentials from the root `.env` file when you run `npm run dev` or `npm run build`.
+Use your project's URL and publishable (or legacy anon) key. No shell exports are needed.
 
-```typescript
-import { supabase } from '@/lib/supabase';
+<!-- /coderabbit-ai-generated:v1 -->
 
-// Sign up
-const { data, error } = await supabase.auth.signUp({
-  email: 'user@example.com',
-  password: 'password123',
-});
+Never put a service-role key in a `VITE_` variable: those are compiled into the client bundle.
 
-// Sign in
-const { data, error } = await supabase.auth.signInWithPassword({
-  email: 'user@example.com',
-  password: 'password123',
-});
+## Database
+
+- Migrations: `supabase/migrations/`
+- Project config: `supabase/config.toml`
+- RLS is enabled on every public table; policies are part of the migrations.
+- The `handle_new_user` trigger creates a `profiles` row on signup.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f91b9e1d90c7aa422930028508b73ad7a73fe912f6c74e344f06b5aee80b2f7e -->
+
+### Username availability on a fresh database
+
+After applying the tracked schema migrations to a fresh Supabase project, run this once in its SQL Editor as the
+database owner. The Imola seed migration is not needed for this step.
+The migrations create `public.profiles` but omit its `username` column and the RPC used by
+`Auth.tsx` and `Settings.tsx`.
+
+```sql
+BEGIN;
+
+ALTER TABLE public.profiles ADD COLUMN username text;
+CREATE UNIQUE INDEX profiles_username_lower_idx ON public.profiles (lower(username));
+
+CREATE FUNCTION public.is_username_available(uname text)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT NOT EXISTS (
+    SELECT 1 FROM public.profiles WHERE lower(username) = lower(uname)
+  );
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.is_username_available(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_username_available(text) TO anon, authenticated;
+
+COMMIT;
 ```
 
-### For Server-Side Operations (Edge Functions, API Routes)
+The function checks across profiles and returns only a boolean. Profile row access stays governed by the
+existing RLS policies.
 
-Use the server utilities from `src/lib/supabase-server.ts`:
+<!-- /coderabbit-ai-generated:v1 -->
 
-```typescript
-import { createSupabaseServer, createSupabaseServerWithAuth } from '@/lib/supabase-server';
+## If server-side access is ever added
 
-// Admin operations (no user context required)
-const supabase = createSupabaseServer();
+That would need its own setup, and none of it exists yet:
 
-const { data, error } = await supabase
-  .from('users')
-  .select('*')
-  .eq('id', userId);
+- a server SDK (`@supabase/supabase-js` is already a dependency and can run on the server)
+- non-`VITE_` environment variables for the URL and a secret key, kept out of the client bundle
+- a runtime that can hold them, such as a Supabase Edge Function or an API route
 
-// User-authenticated operations (requires JWT token)
-const { data, error } = await createSupabaseServerWithAuth(userToken)
-  .from('profiles')
-  .select('*');
-```
-
-## Deployment to Vercel
-
-The environment variables are automatically available in Vercel deployments if configured in:
-1. **Project Settings** → **Environment Variables**
-2. Or via the Vercel CLI: `vercel env add SUPABASE_SECRET_KEY`
-
-## Project Structure
-
-- `src/lib/supabase.ts` - Client-side Supabase configuration
-- `src/lib/supabase-server.ts` - Server-side Supabase utilities
-- `.env.example` - Environment variable template
-- `supabase/` - Supabase migrations and configuration
-
-## Next Steps
-
-1. Update `.env` with your actual Supabase credentials
-2. Create Edge Functions in `supabase/functions/` for server-side logic
-3. Or create API routes for your backend operations
-4. Use the client/server utilities in your components and handlers
-
-## Resources
-
-- [Supabase Server Documentation](https://supabase.com/docs/guides/functions/quickstart)
-- [@supabase/server NPM](https://www.npmjs.com/package/@supabase/server)
-- [Vercel Deployment Guide](https://vercel.com/docs)
+Nothing in the current app requires this.

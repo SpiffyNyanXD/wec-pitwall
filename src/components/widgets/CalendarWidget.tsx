@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Calendar, MapPin, Clock, CheckCircle, ChevronRight } from 'lucide-react';
 import { races2025 } from '@/data/wecData';
 import { computeAllRaceStatuses } from '@/utils/raceStatus';
@@ -28,11 +27,9 @@ const CalendarWidget = () => {
 
   if (isRacesLoading) {
     return (
-      <motion.div
-        className="glass-card p-4 md:p-5 col-span-full md:col-span-1"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.3 }}
+      <div
+        className="glass-card p-4 md:p-5 col-span-full md:col-span-1 animate-fade-in"
+        style={{ animationDelay: '0.3s' }}
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
@@ -59,7 +56,7 @@ const CalendarWidget = () => {
             </div>
           ))}
         </div>
-      </motion.div>
+      </div>
     );
   }
 
@@ -77,11 +74,9 @@ const CalendarWidget = () => {
   );
 
   return (
-    <motion.div 
-      className="glass-card p-4 md:p-5 col-span-full md:col-span-1"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.3 }}
+    <div
+      className="glass-card p-4 md:p-5 col-span-full md:col-span-1 animate-fade-in"
+      style={{ animationDelay: '0.3s' }}
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
@@ -94,15 +89,13 @@ const CalendarWidget = () => {
       <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin">
         {currentSeasonRaces.slice(0, 5).map((race, index) => (
           <Link key={race.id} to={`/race/${race.id}`}>
-            <motion.div
-              className={`p-3 rounded-lg border transition-all cursor-pointer tap-highlight ${
+            <div
+              className={`p-3 rounded-lg border transition-all cursor-pointer tap-highlight animate-fade-in ${
                 race.status === 'completed' 
                   ? 'bg-muted/20 border-muted/30 opacity-60' 
                   : 'bg-muted/30 border-glass-border hover:border-primary/30'
               }`}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
+              style={{ animationDelay: `${index * 0.05}s` }}
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -137,11 +130,11 @@ const CalendarWidget = () => {
                   <CheckCircle className="w-3 h-3 text-green-500" />
                 )}
               </div>
-            </motion.div>
+            </div>
           </Link>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 };
 

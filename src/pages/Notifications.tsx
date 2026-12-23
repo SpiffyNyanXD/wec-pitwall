@@ -1,25 +1,17 @@
 import SEOHead from "@/components/SEOHead";
-import { useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Bell, BellOff } from 'lucide-react';
 import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
 
 const Notifications = () => {
-  useEffect(() => {
-    document.title = 'Notifications | WEC Pitwall';
-  }, []);
-
   return (
     <div className="min-h-screen bg-background">
       <SEOHead title="Notifications" url="/notifications" noIndex={true} />
       <Header />
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-12 px-4 relative z-10">
         <AuthGate featureName="Notifications">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="max-w-lg mx-auto"
+        <div
+          className="max-w-lg mx-auto animate-fade-in"
         >
           <div className="flex items-center gap-3 mb-8">
             <Bell className="w-6 h-6 text-primary" />
@@ -34,7 +26,7 @@ const Notifications = () => {
               Check back closer to race weekends.
             </p>
           </div>
-        </motion.div>
+        </div>
       </AuthGate>
       </main>
     </div>

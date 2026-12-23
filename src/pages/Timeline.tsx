@@ -1,6 +1,5 @@
 import SEOHead from "@/components/SEOHead";
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import { AuthGate } from '@/components/AuthGate';
@@ -19,6 +18,11 @@ const MANUFACTURER_COLORS: Record<string, string> = {
   'Peugeot': '#0066B1',
   'BMW': '#1E90FF',
 };
+
+function getWinningManufacturer(label?: string, fallback?: string) {
+  const manufacturer = label?.split(' ')[0];
+  return manufacturer && MANUFACTURER_COLORS[manufacturer] ? manufacturer : fallback;
+}
 
 const POINTS_SYSTEM = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
@@ -46,15 +50,15 @@ const Timeline = () => {
 
   const getManufacturerWins = () => {
     const wins: Record<string, { count: number, color: string }> = {};
-    completedRaces.forEach(race => {
+    seasonRaces.forEach(race => {
       const result = getRaceResult(race.id);
-      if (result && result.results.length > 0) {
-        const winner = result.results[0];
-        const manufacturer = winner.manufacturer;
+      const winner = result?.results[0];
+      const manufacturer = getWinningManufacturer(race.winner, winner?.manufacturer);
+      if (manufacturer) {
         if (!wins[manufacturer]) {
           wins[manufacturer] = {
             count: 0,
-            color: MANUFACTURER_COLORS[manufacturer] || winner.color || '#333'
+            color: MANUFACTURER_COLORS[manufacturer] || winner?.color || '#333'
           };
         }
         wins[manufacturer].count += 1;
@@ -64,7 +68,7 @@ const Timeline = () => {
   };
 
   const manufacturerWins = getManufacturerWins();
-  const totalWins = completedRaces.length;
+  const totalWins = manufacturerWins.reduce((sum, [, wins]) => sum + wins.count, 0);
 
   const getPointsProgression = () => {
     const progression: Record<string, { name: string, points: number[] }> = {};
@@ -132,10 +136,8 @@ const Timeline = () => {
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4 relative z-10">
         <AuthGate featureName="Historical Data">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+        <div
+          className="mb-8 animate-fade-in"
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <h1 className="text-3xl md:text-4xl font-bold">
@@ -152,7 +154,7 @@ const Timeline = () => {
               </TabsList>
             </Tabs>
           </div>
-        </motion.div>
+        </div>
 
         {/* Timeline Horizontal Scroll */}
         <div className="mb-12 relative">
@@ -160,17 +162,20 @@ const Timeline = () => {
             <div className="flex gap-4 min-w-max md:grid md:grid-cols-4 md:min-w-0 md:gap-6 items-start">
               {seasonRaces.map((race, index) => {
                 const result = getRaceResult(race.id);
+                // The verified race-level winner is authoritative; a stored classification is only
+                // shown when the round has one.
                 const winner = result?.results[0];
-                const isUpcoming = !result;
-                const winnerColor = winner ? (MANUFACTURER_COLORS[winner.manufacturer] || winner.color) : 'transparent';
+                const winnerLabel = race.winner ?? (winner ? `${winner.manufacturer} ${winner.carNumber}` : null);
+                const winnerTeam = race.winningTeam ?? winner?.team;
+                const isUpcoming = !result && !race.winner;
+                const winnerColor = MANUFACTURER_COLORS[getWinningManufacturer(race.winner, winner?.manufacturer) ?? '']
+                  || winner?.color || 'transparent';
 
                 return (
-                  <motion.div
+                  <div
                     key={race.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.08 }}
-                    className="relative w-[280px] md:w-auto shrink-0"
+                    className="relative w-[280px] md:w-auto shrink-0 animate-fade-in"
+                    style={{ animationDelay: `${index * 0.08}s` }}
                   >
                     {/* Connecting Line */}
                     {index < seasonRaces.length - 1 && (
@@ -202,15 +207,15 @@ const Timeline = () => {
                           ) : (
                             <div className="flex items-center gap-2">
                               <div className="w-3 h-3 rounded-full" style={{ backgroundColor: winnerColor }} />
-                              <span className="text-sm font-medium truncate">
-                                Winner: {winner?.carNumber}
+                              <span className="text-sm font-medium truncate" title={winnerTeam ?? undefined}>
+                                Winner: {winnerLabel}
                               </span>
                             </div>
                           )}
                         </div>
                       </div>
                     </Link>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
@@ -219,11 +224,9 @@ const Timeline = () => {
 
         {/* Manufacturer Dominance */}
         {totalWins > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="mb-12 glass-card p-6"
+          <div
+            className="mb-12 glass-card p-6 animate-fade-in"
+            style={{ animationDelay: '0.3s' }}
           >
             <h2 className="text-2xl font-bold mb-6">Manufacturer Dominance</h2>
             <div className="space-y-4">
@@ -231,12 +234,13 @@ const Timeline = () => {
                 <div key={manufacturer} className="flex items-center gap-4">
                   <div className="w-24 text-sm font-medium shrink-0">{manufacturer}</div>
                   <div className="flex-1 h-6 bg-muted rounded-sm overflow-hidden flex">
-                    <motion.div
-                      className="h-full"
-                      style={{ backgroundColor: data.color }}
-                      initial={{ width: 0 }}
-                      animate={{ width: `${(data.count / totalWins) * 100}%` }}
-                      transition={{ duration: 1, delay: 0.5 }}
+                    <div
+                      className="h-full origin-left animate-grow-x"
+                      style={{
+                        backgroundColor: data.color,
+                        width: `${(data.count / totalWins) * 100}%`,
+                        animationDelay: '0.5s',
+                      }}
                     />
                   </div>
                   <div className="w-16 text-sm text-muted-foreground text-right shrink-0">
@@ -245,16 +249,14 @@ const Timeline = () => {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Points Progression Table */}
         {completedRaces.length > 0 && pointsProgression.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="glass-card p-6 overflow-x-auto"
+          <div
+            className="glass-card p-6 overflow-x-auto animate-fade-in"
+            style={{ animationDelay: '0.4s' }}
           >
             <h2 className="text-2xl font-bold mb-6">Championship Progression (Top 5)</h2>
             <table className="w-full text-sm text-left">
@@ -285,7 +287,7 @@ const Timeline = () => {
                 ))}
               </tbody>
             </table>
-          </motion.div>
+          </div>
         )}
 
       </AuthGate>
