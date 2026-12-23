@@ -42,6 +42,101 @@ function compareCountbackDesc(a: number[], b: number[]): number {
 }
 
 /**
+ * Normalizes a driver name for grouping split multi-car rows within a season
+ * (strips diacritics, lowercases, and removes spaces/punctuation).
+ */
+export function normalizeDriverName(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function compareCarNumbers(a: string | null, b: string | null): number {
+  return (a ?? '').localeCompare(b ?? '', undefined, { numeric: true });
+}
+
+/**
+ * Merges Hypercar driver rows that share the same normalized driver name within
+ * a season (e.g. a driver who raced two different cars). Sums total_points,
+ * joins car numbers as "35/36", and remaps round entries to the canonical
+ * driver_id (preserving each entry's original car_id) so countback arrays are
+ * combined before ranking. Single-car drivers pass through unchanged.
+ */
+export function mergeSplitHypercarDrivers(
+  rows: HypercarDriverStandingRow[],
+  roundEntries: DriverRoundEntry[],
+  driverDefaultCarMap: Map<string, string>,
+): { rows: HypercarDriverStandingRow[]; roundEntries: DriverRoundEntry[] } {
+  const groups = new Map<string, HypercarDriverStandingRow[]>();
+  for (const row of rows) {
+    const normName = normalizeDriverName(row.driver_name ?? '');
+    const key = normName ? `${row.season_id ?? ''}::${normName}` : `${row.season_id ?? ''}::id:${row.driver_id ?? ''}`;
+    const list = groups.get(key) ?? [];
+    list.push(row);
+    groups.set(key, list);
+  }
+
+  const mergedRows: HypercarDriverStandingRow[] = [];
+  const driverIdToCanonical = new Map<string, string>();
+
+  for (const group of groups.values()) {
+    if (group.length === 1) {
+      mergedRows.push(group[0]);
+      continue;
+    }
+
+    // Prefer the highest-scoring row as canonical (tie-break: lowest car number)
+    const sorted = [...group].sort((a, b) => {
+      if (b.total_points !== a.total_points) return b.total_points - a.total_points;
+      return compareCarNumbers(a.car_number, b.car_number);
+    });
+    const canonical = sorted[0];
+    const totalPoints = group.reduce((sum, r) => sum + r.total_points, 0);
+    const anyRoundsScored = group.some((r) => r.rounds_scored !== null && r.rounds_scored !== undefined);
+    const roundsScored = anyRoundsScored
+      ? group.reduce((sum, r) => sum + (r.rounds_scored ?? 0), 0)
+      : null;
+
+    const uniqueCars = Array.from(
+      new Set(group.map((r) => r.car_number).filter((n): n is string => !!n)),
+    ).sort(compareCarNumbers);
+
+    if (canonical.driver_id) {
+      for (const r of group) {
+        if (r.driver_id) {
+          driverIdToCanonical.set(r.driver_id, canonical.driver_id);
+        }
+      }
+    }
+
+    mergedRows.push({
+      ...canonical,
+      car_number: uniqueCars.length > 0 ? uniqueCars.join('/') : canonical.car_number,
+      total_points: totalPoints,
+      rounds_scored: roundsScored,
+    });
+  }
+
+  if (driverIdToCanonical.size === 0) {
+    return { rows: mergedRows, roundEntries };
+  }
+
+  const mergedEntries: DriverRoundEntry[] = roundEntries.map((entry) => {
+    const canonicalId = driverIdToCanonical.get(entry.driver_id);
+    if (!canonicalId || canonicalId === entry.driver_id) return entry;
+    return {
+      ...entry,
+      driver_id: canonicalId,
+      car_id: entry.car_id ?? driverDefaultCarMap.get(entry.driver_id) ?? null,
+    };
+  });
+
+  return { rows: mergedRows, roundEntries: mergedEntries };
+}
+
+/**
  * Ranks individual Hypercar drivers using FIA WEC championship order:
  * 1. Total individual points (descending)
  * 2. Official countback: count of 1st places, 2nd places, ..., 20th places (descending)

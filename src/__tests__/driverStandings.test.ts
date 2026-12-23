@@ -1,4 +1,5 @@
 import {
+  mergeSplitHypercarDrivers,
   rankHypercarDriversByCountback,
   type DriverRoundEntry,
   type HypercarDriverStandingRow,
@@ -94,5 +95,45 @@ describe('rankHypercarDriversByCountback', () => {
     expect(byName.get('Alessandro Pier Guidi')).toMatchObject({ position: 8, total_points: 74 });
     expect(byName.get('Antonio Fuoco')).toMatchObject({ position: 9, total_points: 72 });
     expect(byName.get('Sheldon van der Linde')).toMatchObject({ position: 10, total_points: 71 });
+  });
+
+  it('merges split multi-car drivers within a season and combines countback arrays', () => {
+    const rows: HypercarDriverStandingRow[] = [
+      { ...makeRow('milesi-35', 'Charles MILESI', '35', 27), season_id: '2024' },
+      { ...makeRow('milesi-36', 'Charles MILESI', '36', 3), season_id: '2024' },
+      { ...makeRow('bourdais-2', 'Sébastien BOURDAIS', '2', 12), season_id: '2024' },
+      { ...makeRow('bourdais-3', 'Sébastien BOURDAIS', '3', 0), season_id: '2024' },
+      { ...makeRow('caldarelli-19', 'Andrea CALDARELLI', '19', 0), season_id: '2024' },
+      { ...makeRow('caldarelli-63', 'Andrea CALDARELLI', '63', 0), season_id: '2024' },
+      { ...makeRow('rival-30', 'Rival Driver', '99', 30), season_id: '2024' },
+      { ...makeRow('wehrlein-6', 'Pascal WEHRLEIN', '6', 2), season_id: '2025' },
+      { ...makeRow('wehrlein-4', 'Pascal WEHRLEIN', '4', 0), season_id: '2025' },
+    ];
+
+    const raceFinishes: RaceFinishEntry[] = [
+      // Milesi #35: 4th in r1; Milesi #36: 3rd in r2 -> combined best is a 3rd
+      { race_id: 'r1', car_id: 'c35', finish_position: 4 },
+      { race_id: 'r2', car_id: 'c36', finish_position: 3 },
+      // Rival at 30 pts with only a 4th in r1 -> combined countback puts Milesi ahead
+      { race_id: 'r1', car_id: 'c99', finish_position: 4 },
+    ];
+
+    const roundEntries: DriverRoundEntry[] = [
+      { driver_id: 'milesi-35', race_id: 'r1', car_id: 'c35' },
+      { driver_id: 'milesi-36', race_id: 'r2', car_id: null }, // uses defaultCarMap
+      { driver_id: 'rival-30', race_id: 'r1', car_id: 'c99' },
+    ];
+
+    const defaultCars = new Map<string, string>([['milesi-36', 'c36']]);
+    const merged = mergeSplitHypercarDrivers(rows, roundEntries, defaultCars);
+    const ranked = rankHypercarDriversByCountback(merged.rows, merged.roundEntries, raceFinishes, defaultCars);
+    const byName = new Map(ranked.map((r) => [r.driver_name, r]));
+
+    expect(ranked).toHaveLength(5);
+    expect(byName.get('Charles MILESI')).toMatchObject({ total_points: 30, car_number: '35/36', position: 1 });
+    expect(byName.get('Rival Driver')).toMatchObject({ total_points: 30, car_number: '99', position: 2 });
+    expect(byName.get('Sébastien BOURDAIS')).toMatchObject({ total_points: 12, car_number: '2/3' });
+    expect(byName.get('Pascal WEHRLEIN')).toMatchObject({ total_points: 2, car_number: '4/6' });
+    expect(byName.get('Andrea CALDARELLI')).toMatchObject({ total_points: 0, car_number: '19/63' });
   });
 });

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { SeasonStats } from '@/types/wec';
 import {
+  mergeSplitHypercarDrivers,
   rankHypercarDriversByCountback,
   type HypercarDriverStandingRow,
 } from '@/utils/driverStandings';
@@ -275,7 +276,7 @@ export function useHypercarDriverStandings(seasonId: string | null) {
       const raceIds = (racesRes.data ?? []).map((r) => r.id);
       const driverIds = baseRows.map((r) => r.driver_id).filter((id): id is string => !!id);
       if (raceIds.length === 0 || driverIds.length === 0) {
-        return baseRows;
+        return mergeSplitHypercarDrivers(baseRows, [], new Map()).rows;
       }
 
       const [roundPointsRes, raceResultsRes, driversRes] = await Promise.all([
@@ -302,9 +303,15 @@ export function useHypercarDriverStandings(seasonId: string | null) {
         defaultCarMap.set(d.id, d.car_id);
       }
 
-      return rankHypercarDriversByCountback(
+      const merged = mergeSplitHypercarDrivers(
         baseRows,
         roundPointsRes.data ?? [],
+        defaultCarMap,
+      );
+
+      return rankHypercarDriversByCountback(
+        merged.rows,
+        merged.roundEntries,
         raceResultsRes.data ?? [],
         defaultCarMap,
       );
@@ -328,6 +335,72 @@ export function useHypercarManufacturersStandings(seasonId: string | null) {
         .order('position');
       if (error) throw error;
       return (data ?? []).map((r) => ({ ...r, total_points: Number(r.total_points) }));
+    },
+    enabled: !!seasonId,
+    staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),
+    gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
+  });
+  return { data, loading: isLoading, error: error?.message ?? null };
+}
+
+export interface HypercarTeamCupStandingRow {
+  season_id: string;
+  car_number: string;
+  team_name: string;
+  manufacturer: string;
+  color: string;
+  total_points: number;
+  position: number;
+  source_document: string;
+  source_url: string;
+}
+
+// Official FIA Endurance Trophy / World Cup for Hypercar Teams (from championship_positions)
+export function useHypercarTeamCupStandings(seasonId: string | null) {
+  const { data = [], isLoading, error } = useQuery<HypercarTeamCupStandingRow[]>({
+    queryKey: ['hypercar-team-cup', seasonId],
+    queryFn: async () => {
+      const [positionsRes, carsRes] = await Promise.all([
+        supabase
+          .from('championship_positions')
+          .select('season_id, subject_key, position, points, source_document, source_url')
+          .eq('season_id', seasonId!)
+          .eq('category', 'Hypercar')
+          .eq('subject', 'team')
+          .order('position'),
+        supabase
+          .from('cars')
+          .select('car_number, team_name, color, manufacturers(name)')
+          .eq('season_id', seasonId!)
+          .eq('category', 'Hypercar'),
+      ]);
+      if (positionsRes.error) throw positionsRes.error;
+      if (carsRes.error) throw carsRes.error;
+
+      const carByNumber = new Map<string, { teamName: string; manufacturer: string; color: string }>();
+      for (const car of carsRes.data ?? []) {
+        const mfr = car.manufacturers as { name?: string } | null;
+        carByNumber.set(car.car_number, {
+          teamName: car.team_name,
+          manufacturer: mfr?.name ?? '',
+          color: car.color ?? '#E8002D',
+        });
+      }
+
+      return (positionsRes.data ?? []).map((row) => {
+        const car = carByNumber.get(row.subject_key);
+        return {
+          season_id: row.season_id,
+          car_number: row.subject_key,
+          team_name: car?.teamName ?? `Car #${row.subject_key}`,
+          manufacturer: car?.manufacturer ?? '',
+          color: car?.color ?? '#E8002D',
+          total_points: Number(row.points),
+          position: Number(row.position),
+          source_document: row.source_document,
+          source_url: row.source_url,
+        };
+      });
     },
     enabled: !!seasonId,
     staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 10),

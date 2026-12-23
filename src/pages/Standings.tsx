@@ -9,7 +9,7 @@ import { drivers2024, drivers2025, teams2024, races2024, teams2025, races2025, r
 import { Link } from 'react-router-dom';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AuthGate } from '@/components/AuthGate';
-import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces, useSeasonDrivers } from '@/hooks/useWecData';
+import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces, useSeasonByYear, useSeasonDrivers } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { SeasonYear } from '@/contexts/SeasonContext';
 import { resolveTeamHrefByCarNumber } from '@/lib/teamLookup';
@@ -37,35 +37,41 @@ const Standings = () => {
   const [selectedSeason, setSelectedSeason] = useState<SeasonYear>(2026);
   const [hypercarTab, setHypercarTab] = useState<string>('drivers');
 
-  const { drivers, teams, races, status } = SEASON_DATA[selectedSeason];
+  const { drivers, teams } = SEASON_DATA[selectedSeason];
 
-  // Use DB hooks for 2026
+  // Use DB hooks for 2024, 2025, and 2026 (keep 2026 ID resolution untouched)
   const is2026 = selectedSeason === 2026;
+  const isHistoric = selectedSeason < 2026;
   const { seasonId: activeSeasonId } = useActiveSeasonId();
-  const { data: dbRaces, loading: dbRacesLoading } = useRaces(is2026 ? activeSeasonId : null);
-  const { data: dbHypercarDrivers } = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: dbDriverStandings, error: dbDriverStandingsError } = useHypercarDriverStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: dbHypercarMfg } = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: dbLmgt3Drivers } = useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
-  const { data: dbLmgt3Teams } = useLmgt3TeamsStandings(is2026 ? SEASON_2026_ID : null);
-  // Crew per car, so the drivers tabs list drivers rather than team names
-  const { data: crews } = useSeasonDrivers(is2026 ? SEASON_2026_ID : null);
+  const { seasonId: historicSeasonId, loading: historicSeasonLoading } = useSeasonByYear(isHistoric ? selectedSeason : null);
+  const standingsSeasonId = is2026 ? SEASON_2026_ID : historicSeasonId;
+  const racesSeasonId = is2026 ? activeSeasonId : historicSeasonId;
 
-  // Rounds come from the same calendar the standings rows do. For 2026 that is the DB,
-  // so a finished season cannot be labelled in progress by a static status field.
-  const seasonRaces = is2026 ? (dbRaces ?? []) : races;
+  const { data: dbRaces, loading: dbRacesLoading } = useRaces(racesSeasonId);
+  const { data: dbHypercarDrivers } = useHypercarDriversStandings(standingsSeasonId);
+  const { data: dbDriverStandings, loading: dbDriverStandingsLoading, error: dbDriverStandingsError } = useHypercarDriverStandings(standingsSeasonId);
+  const { data: dbHypercarMfg, loading: dbHypercarMfgLoading, error: dbHypercarMfgError } = useHypercarManufacturersStandings(standingsSeasonId);
+  const { data: dbLmgt3Drivers, loading: dbLmgt3DriversLoading, error: dbLmgt3DriversError } = useLmgt3DriversStandings(standingsSeasonId);
+  const { data: dbLmgt3Teams, loading: dbLmgt3TeamsLoading, error: dbLmgt3TeamsError } = useLmgt3TeamsStandings(standingsSeasonId);
+  // Crew per car, so the drivers tabs list drivers rather than team names
+  const { data: crews } = useSeasonDrivers(standingsSeasonId);
+
+  // Rounds come from the same calendar the standings rows do. Historic seasons also
+  // store the Official Prologue with status='test', which is not a championship round.
+  const seasonRaces = is2026
+    ? (dbRaces ?? [])
+    : (dbRaces ?? []).filter(r => r.status !== 'test');
   const completedRounds = seasonRaces.filter(r => r.status === 'completed').length;
   const totalRounds = seasonRaces.length;
 
-  const seasonStatus: SeasonStatus = is2026
-    ? totalRounds === 0
+  const seasonStatus: SeasonStatus =
+    totalRounds === 0
       ? 'upcoming'
       : completedRounds === totalRounds
         ? 'completed'
         : completedRounds > 0
           ? 'in-progress'
-          : 'upcoming'
-    : status;
+          : 'upcoming';
 
   // Get status badge based on season status
   const getSeasonStatusBadge = () => {
@@ -132,13 +138,6 @@ const Standings = () => {
 
     return Object.entries(manufacturerPoints)
       .map(([name, data]) => ({ name, ...data }))
-      .sort((a, b) => b.points - a.points);
-  }, [teams]);
-
-  // Get car entries (teams) for Hypercar World Cup
-  const getHypercarEntries = useCallback(() => {
-    return teams
-      .filter(t => t.class === 'HYPERCAR')
       .sort((a, b) => b.points - a.points);
   }, [teams]);
 
@@ -210,7 +209,17 @@ const Standings = () => {
     </div>
   );
 
-  const EntryRow = ({ team, position }: { team: typeof teams[0]; position: number }) => (
+  interface EntryRowItem {
+    id: string;
+    name: string;
+    carNumber: string;
+    manufacturer: string;
+    points: number;
+    color: string;
+    chassis?: string;
+  }
+
+  const EntryRow = ({ team, position }: { team: EntryRowItem; position: number }) => (
     <div
       className="animate-fade-in-left"
       style={{ animationDelay: `${position * 0.03}s` }}
@@ -303,92 +312,76 @@ const Standings = () => {
   );
 
   const hypercarDrivers = useMemo(() => {
-    if (is2026) {
-      return (dbDriverStandings || []).map(d => ({
-        id: d.driver_id ?? d.driver_name,
-        name: d.driver_name,
-        displayName: d.driver_name,
-        points: d.total_points,
-        position: d.position,
-        teamId: d.car_number,
-        team: d.team_name,
-        carNumber: d.car_number,
-        countryFlag: '🏁'
-      }));
-    }
-    return getDriversStandings('HYPERCAR');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drivers, is2026, dbDriverStandings, getDriversStandings]);
+    return (dbDriverStandings || []).map(d => ({
+      id: d.driver_id ?? d.driver_name,
+      name: d.driver_name,
+      displayName: d.driver_name,
+      points: d.total_points,
+      position: d.position,
+      teamId: d.car_number,
+      team: d.team_name,
+      carNumber: d.car_number,
+      countryFlag: '🏁'
+    }));
+  }, [dbDriverStandings]);
 
   const manufacturersStandings = useMemo(() => {
-    if (is2026) {
-      return (dbHypercarMfg || []).map(m => ({
-        name: m.manufacturer,
-        points: m.total_points,
-        position: m.position,
-        color: '#E8002D',
-        country: '',
-        countryFlag: '🏁',
-        wins: 0,
-        entries: (dbHypercarDrivers || []).filter(d => d.manufacturer === m.manufacturer).length
-      }));
-    }
-    return getManufacturersStandings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teams, is2026, dbHypercarMfg, dbHypercarDrivers, getManufacturersStandings]);
+    return (dbHypercarMfg || []).map(m => ({
+      name: m.manufacturer,
+      points: m.total_points,
+      position: m.position,
+      color: '#E8002D',
+      country: '',
+      countryFlag: '🏁',
+      wins: 0,
+      entries: (dbHypercarDrivers || []).filter(d => d.manufacturer === m.manufacturer).length
+    }));
+  }, [dbHypercarMfg, dbHypercarDrivers]);
 
   const hypercarEntries = useMemo(() => {
-    if (is2026) {
-      return (dbHypercarDrivers || [])
-        .map(d => ({
-          id: d.car_number,
-          name: d.team_name,
-          carNumber: d.car_number,
-          manufacturer: d.manufacturer,
-          points: d.total_points,
-          position: d.position,
-          color: '#E8002D',
-          class: 'HYPERCAR' as const,
-        }))
-        .sort((a, b) => b.points - a.points);
-    }
-    return getHypercarEntries();
-  }, [is2026, dbHypercarDrivers, getHypercarEntries]);
-
-  const lmgt3Drivers = useMemo(() => {
-    if (is2026) {
-      return (dbLmgt3Drivers || []).map(d => ({
+    if (!is2026) return [];
+    return (dbHypercarDrivers || [])
+      .map(d => ({
         id: d.car_number,
-        href: resolveTeamHrefByCarNumber(d.car_number, lmgt3Teams2026, d.team_name),
         name: d.team_name,
-        displayName: crews?.[d.car_number] ?? d.team_name,
+        carNumber: d.car_number,
+        manufacturer: d.manufacturer,
         points: d.total_points,
         position: d.position,
-        teamId: d.car_number,
-        team: d.team_name,
-        carNumber: d.car_number,
-        countryFlag: '🏁'
-      }));
-    }
-    return getDriversStandings('LMGT3');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drivers, is2026, dbLmgt3Drivers, crews, getDriversStandings]);
+        color: '#E8002D',
+        class: 'HYPERCAR' as const,
+      }))
+      .sort((a, b) => b.points - a.points);
+  }, [is2026, dbHypercarDrivers]);
+
+  const lmgt3Drivers = useMemo(() => {
+    const teamPool = is2026 ? lmgt3Teams2026 : selectedSeason === 2025 ? teams2025 : teams2024;
+    return (dbLmgt3Drivers || []).map(d => ({
+      id: d.car_number,
+      href: resolveTeamHrefByCarNumber(d.car_number, teamPool, d.team_name),
+      name: d.team_name,
+      displayName: crews?.[d.car_number] ?? d.team_name,
+      points: d.total_points,
+      position: d.position,
+      teamId: d.car_number,
+      team: d.team_name,
+      carNumber: d.car_number,
+      countryFlag: '🏁'
+    }));
+  }, [is2026, selectedSeason, dbLmgt3Drivers, crews]);
 
   const lmgt3Teams = useMemo(() => {
-    if (is2026) {
-      return (dbLmgt3Teams || []).map(t => ({
-        id: t.car_number,
-        name: t.team_name,
-        carNumber: t.car_number,
-        manufacturer: '',
-        points: t.total_points,
-        position: t.position,
-        color: '#E8002D',
-        class: 'LMGT3' as const
-      }));
-    }
-    return teams.filter(t => t.class === 'LMGT3').sort((a, b) => b.points - a.points);
-  }, [teams, is2026, dbLmgt3Teams]);
+    return (dbLmgt3Teams || []).map(t => ({
+      id: t.car_number,
+      name: t.team_name,
+      carNumber: t.car_number,
+      manufacturer: '',
+      points: t.total_points,
+      position: t.position,
+      color: '#E8002D',
+      class: 'LMGT3' as const
+    }));
+  }, [dbLmgt3Teams]);
   const lmp2Drivers = useMemo(
     () => getDriversStandings('LMP2'),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -423,18 +416,17 @@ const Standings = () => {
     };
   }
 
-  // Data normalization for rendering
-  const isHistoric = selectedSeason < 2026;
+  // Historic static data retained only for Le Mans-only LMP2 (no DB standings view)
   const historicData: HistoricSeasonStandings | null = selectedSeason === 2025 ? standings2025 : selectedSeason === 2024 ? standings2024 : null;
 
   // Helpers to check if we have data to display
   const activeHypercarTab = isHistoric && hypercarTab === 'entries' ? 'drivers' : hypercarTab;
-  const hasHypercarDrivers = isHistoric ? !!historicData?.hypercars?.drivers?.length : hypercarDrivers.length > 0;
+  const hasHypercarDrivers = hypercarDrivers.length > 0;
   const hasHypercarTeams = !isHistoric && hypercarEntries.length > 0;
-  const hasHypercarManufacturers = isHistoric ? !!historicData?.hypercars?.manufacturers?.length : manufacturersStandings.length > 0;
+  const hasHypercarManufacturers = manufacturersStandings.length > 0;
 
-  const hasLmgt3Drivers = isHistoric ? !!historicData?.lmgt3?.drivers?.length : lmgt3Drivers.length > 0;
-  const hasLmgt3Teams = isHistoric ? !!historicData?.lmgt3?.teams?.length : lmgt3Teams.length > 0;
+  const hasLmgt3Drivers = lmgt3Drivers.length > 0;
+  const hasLmgt3Teams = lmgt3Teams.length > 0;
 
   const hasLmp2Drivers = isHistoric ? !!historicData?.lmp2?.drivers?.length : lmp2Drivers.length > 0;
   const hasLmp2Teams = isHistoric ? !!historicData?.lmp2?.teams?.length : lmp2Teams.length > 0;
@@ -479,30 +471,19 @@ const Standings = () => {
               </div>
               {hasHypercarDrivers ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                  {!isHistoric
-                    ? hypercarDrivers.map((driver, index) => (
-                        <DriverRow
-                          key={`${driver.id}-${index}`}
-                          driver={driver}
-                          position={Number(driver.position) || index + 1}
-                        />
-                      ))
-                    : (historicData?.hypercars?.drivers ?? []).map((driver, index) => (
-                        <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-muted-foreground w-4">{String(driver.position)}</span>
-                            <span className="font-medium text-sm">{String(driver.drivers)}</span>
-                          </div>
-                          <span className="font-racing text-lg">{String(driver.points)} pts</span>
-                        </div>
-                      ))
-                  }
+                  {hypercarDrivers.map((driver, index) => (
+                    <DriverRow
+                      key={`${driver.id}-${index}`}
+                      driver={driver}
+                      position={Number(driver.position) || index + 1}
+                    />
+                  ))}
                 </div>
               ) : (
                 <StandingsEmptyState
                   message={
-                    isHistoric
-                      ? EMPTY_STATES.NO_STANDINGS
+                    historicSeasonLoading || dbDriverStandingsLoading
+                      ? 'Loading driver standings...'
                       : dbDriverStandingsError
                         ? 'Driver standings are not available yet. The per-round points table has not been published.'
                         : seasonStatus === 'completed'
@@ -546,23 +527,24 @@ const Standings = () => {
               </div>
               {hasHypercarManufacturers ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                  {!isHistoric
-                    ? manufacturersStandings.map((manufacturer, index) => (
-                        <ManufacturerRow key={`${manufacturer.name}-${index}`} manufacturer={manufacturer} position={index + 1} />
-                      ))
-                    : (historicData?.hypercars?.manufacturers ?? []).map((manufacturer, index) => (
-                        <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-muted-foreground w-4">{String(manufacturer.position)}</span>
-                            <span className="font-medium text-sm">{String(manufacturer.manufacturer)}</span>
-                          </div>
-                          <span className="font-racing text-lg">{String(manufacturer.points)} pts</span>
-                        </div>
-                      ))
-                  }
+                  {manufacturersStandings.map((manufacturer, index) => (
+                    <ManufacturerRow
+                      key={`${manufacturer.name}-${index}`}
+                      manufacturer={manufacturer}
+                      position={is2026 ? index + 1 : Number(manufacturer.position) || index + 1}
+                    />
+                  ))}
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
+                <StandingsEmptyState
+                  message={
+                    historicSeasonLoading || dbHypercarMfgLoading
+                      ? 'Loading manufacturer standings...'
+                      : dbHypercarMfgError
+                        ? 'Manufacturer standings could not be loaded right now.'
+                        : 'No manufacturer standings are available for this season.'
+                  }
+                />
               )}
             </div>
           </TabsContent>
@@ -601,23 +583,24 @@ const Standings = () => {
               </div>
               {hasLmgt3Drivers ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                  {!isHistoric
-                    ? lmgt3Drivers.map((driver, index) => (
-                        <DriverRow key={`${driver.id}-${index}`} driver={driver} position={index + 1} />
-                      ))
-                    : (historicData?.lmgt3?.drivers ?? []).map((driver, index) => (
-                        <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-muted-foreground w-4">{String(driver.position)}</span>
-                            <span className="font-medium text-sm">{String(driver.drivers)}</span>
-                          </div>
-                          <span className="font-racing text-lg">{String(driver.points)} pts</span>
-                        </div>
-                      ))
-                  }
+                  {lmgt3Drivers.map((driver, index) => (
+                    <DriverRow
+                      key={`${driver.id}-${index}`}
+                      driver={driver}
+                      position={is2026 ? index + 1 : Number(driver.position) || index + 1}
+                    />
+                  ))}
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
+                <StandingsEmptyState
+                  message={
+                    historicSeasonLoading || dbLmgt3DriversLoading
+                      ? 'Loading LMGT3 driver standings...'
+                      : dbLmgt3DriversError
+                        ? 'LMGT3 driver standings could not be loaded right now.'
+                        : 'No LMGT3 driver standings are available for this season.'
+                  }
+                />
               )}
             </div>
           </TabsContent>
@@ -632,23 +615,24 @@ const Standings = () => {
               </div>
               {hasLmgt3Teams ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                  {!isHistoric
-                    ? lmgt3Teams.map((team, index) => (
-                        <EntryRow key={`${team.id}-${index}`} team={team} position={index + 1} />
-                      ))
-                    : (historicData?.lmgt3?.teams ?? []).map((team, index) => (
-                        <div key={`${index}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-muted-foreground w-4">{String(team.position)}</span>
-                            <span className="font-medium text-sm">{String(team.team)}</span>
-                          </div>
-                          <span className="font-racing text-lg">{String(team.points)} pts</span>
-                        </div>
-                      ))
-                  }
+                  {lmgt3Teams.map((team, index) => (
+                    <EntryRow
+                      key={`${team.id}-${index}`}
+                      team={team}
+                      position={is2026 ? index + 1 : Number(team.position) || index + 1}
+                    />
+                  ))}
                 </div>
               ) : (
-                <StandingsEmptyState message={isHistoric ? EMPTY_STATES.NO_STANDINGS : "Standings are not available right now. Refresh to try again."} />
+                <StandingsEmptyState
+                  message={
+                    historicSeasonLoading || dbLmgt3TeamsLoading
+                      ? 'Loading LMGT3 team standings...'
+                      : dbLmgt3TeamsError
+                        ? 'LMGT3 team standings could not be loaded right now.'
+                        : 'No LMGT3 team standings are available for this season.'
+                  }
+                />
               )}
             </div>
           </TabsContent>
@@ -790,7 +774,7 @@ const Standings = () => {
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
               {totalRounds > 0
                 ? `${completedRounds}/${totalRounds} Rounds`
-                : is2026 && dbRacesLoading
+                : (is2026 ? dbRacesLoading : historicSeasonLoading || dbRacesLoading)
                   ? 'Loading rounds'
                   : 'Rounds unavailable'}
             </Badge>
