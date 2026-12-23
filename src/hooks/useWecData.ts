@@ -487,6 +487,54 @@ export function useLastRace() {
   return { data, loading: isLoading, error: error?.message ?? null };
 }
 
+export interface SeasonCarRow {
+  id: string;
+  carNumber: string;
+  teamName: string;
+  category: string;
+  manufacturer: string;
+  color: string | null;
+  country: string | null;
+  model: string | null;
+  driverCount: number;
+}
+
+export function useSeasonCars(seasonId: string | null) {
+  const { data = [], isLoading, error } = useQuery({
+    queryKey: ['season-cars', seasonId],
+    queryFn: async (): Promise<SeasonCarRow[]> => {
+      const { data: rows, error: err } = await supabase
+        .from('cars')
+        .select('id, car_number, team_name, category, color, country, model, manufacturers(name), drivers(id)')
+        .eq('season_id', seasonId!)
+        .order('category')
+        .order('car_number');
+      if (err) throw err;
+
+      return (rows ?? []).map((row) => {
+        const mfr = row.manufacturers as { name?: string } | null;
+        const drv = row.drivers as Array<{ id: string }> | null;
+        return {
+          id: row.id,
+          carNumber: row.car_number,
+          teamName: row.team_name,
+          category: (row.category ?? '').toUpperCase(),
+          manufacturer: mfr?.name ?? '',
+          color: row.color ?? null,
+          country: row.country ?? null,
+          model: row.model ?? null,
+          driverCount: drv?.length ?? 0,
+        };
+      });
+    },
+    enabled: !!seasonId,
+    staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 6),
+    gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 24),
+  });
+
+  return { data, loading: isLoading, error: error?.message ?? null };
+}
+
 function getFlagEmoji(countryCode: string) {
   if (!countryCode) return '🏁';
   const codePoints = countryCode
