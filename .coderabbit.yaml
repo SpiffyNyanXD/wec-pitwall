@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+
+reviews:
+  # Balanced review depth.
+  profile: chill
+
+  # Keep the high-level summary in the PR walkthrough.
+  high_level_summary: true
+
+  # Say when a review was skipped and why, so a silent PR is visible.
+  review_status: true
+
+  # No decorative poem in the walkthrough.
+  poem: false
+
+  # Reviews are on demand: the cr-review label posts "@coderabbitai review"
+  # through .github/workflows/coderabbit-trigger.yml, so nothing is reviewed
+  # automatically when a PR opens or when it is pushed to.
+  auto_review:
+    enabled: false
+
+  # Skip lockfiles, build output and generated files.
+  path_filters:
+    - "!**/*.lock"
+    - "!**/*.lockb"
+    - "!**/package-lock.json"
+    - "!**/pnpm-lock.yaml"
+    - "!**/yarn.lock"
+    - "!**/bun.lockb"
+    - "!**/node_modules/**"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!**/coverage/**"
+    - "!**/*.min.js"
+    - "!**/*.snap"
+    - "!**/generated/**"

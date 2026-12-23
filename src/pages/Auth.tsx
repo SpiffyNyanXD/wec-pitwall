@@ -1,7 +1,6 @@
 import SEOHead from "@/components/SEOHead";
 import WecLogo from '@/components/WecLogo';
 import { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 import { z } from 'zod';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -64,13 +63,13 @@ const Auth = () => {
   const validateForm = () => {
     const emailResult = emailSchema.safeParse(email);
     if (!emailResult.success) {
-      toast.error(emailResult.error.errors[0].message);
+      toast.error(emailResult.error.issues[0].message);
       return false;
     }
 
     const passwordResult = passwordSchema.safeParse(password);
     if (!passwordResult.success) {
-      toast.error(passwordResult.error.errors[0].message);
+      toast.error(passwordResult.error.issues[0].message);
       return false;
     }
 
@@ -196,11 +195,8 @@ const Auth = () => {
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/10 rounded-full blur-3xl" />
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md relative z-10"
+      <div
+        className="w-full max-w-md relative z-10 animate-fade-in"
       >
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-2">
@@ -395,7 +391,7 @@ const Auth = () => {
           </Link>
           .
         </p>
-      </motion.div>
+      </div>
     </div>
   );
 };

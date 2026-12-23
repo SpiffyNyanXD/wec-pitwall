@@ -1,6 +1,5 @@
 import SEOHead from "@/components/SEOHead";
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -45,11 +44,8 @@ const Index = () => {
       
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 relative z-10">
         <h1 className="sr-only">WEC Pitwall Dashboard - FIA World Endurance Championship Companion</h1>
-        <motion.div 
+        <div
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
         >
           {/* Row 1: Countdown spans full width */}
           <div className="col-span-full">
@@ -91,7 +87,7 @@ const Index = () => {
           <div className="col-span-full md:col-span-1">
             <LastRaceWidget />
           </div>
-        </motion.div>
+        </div>
       </main>
       
       <Footer />

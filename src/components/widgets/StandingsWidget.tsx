@@ -1,12 +1,12 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { Trophy, Users, User, Crown, Medal, Award, Lock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { AuthModal } from '@/components/AuthModal';
 import { teams2024, drivers2024, teams2025, standings2025, standings2026, hypercars2026 } from '@/data/wecData';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link, useNavigate } from 'react-router-dom';
+import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useRaces } from '@/hooks/useWecData';
 import { Badge } from '@/components/ui/badge';
 
 const StandingsWidget = () => {
@@ -14,6 +14,30 @@ const StandingsWidget = () => {
   const { user } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const navigate = useNavigate();
+
+  // 2026 reads the database. The static arrays stay for the historical seasons and are
+  // never used to fill a hole the database left.
+  const is2026 = selectedSeason === 2026;
+  const { seasonId: activeSeasonId } = useActiveSeasonId();
+  const { data: dbCarStandings, loading: carStandingsLoading } = useHypercarDriversStandings(is2026 ? activeSeasonId : null);
+  const { data: dbDriverStandings, loading: driverStandingsLoading } = useHypercarDriverStandings(is2026 ? activeSeasonId : null);
+  const { data: dbRaces } = useRaces(is2026 ? activeSeasonId : null);
+  const completedRounds = (dbRaces ?? []).filter(r => r.status === 'completed').length;
+  const totalRounds = (dbRaces ?? []).length;
+
+  const dbEntries = useMemo(
+    () =>
+      (dbCarStandings ?? []).map(row => ({
+        id: `car-${row.car_number}`,
+        name: row.team_name,
+        carNumber: row.car_number,
+        manufacturer: row.manufacturer,
+        points: row.total_points,
+        color: '',
+        class: 'HYPERCAR' as const,
+      })),
+    [dbCarStandings]
+  );
 
   const teams = selectedSeason === 2026 ? hypercars2026 : (selectedSeason === 2025 ? teams2025 : teams2024);
   const drivers = selectedSeason === 2026 ? standings2026.hypercars.drivers : (selectedSeason === 2025 ? standings2025.hypercars.drivers : drivers2024);
@@ -39,7 +63,17 @@ const StandingsWidget = () => {
   // Get drivers grouped by crew (shared points)
   const getDriversStandings = useMemo(() => {
     return () => {
-      const hypercarDrivers = drivers.filter(d => d.class === 'HYPERCAR');
+      const hasClassDrivers = drivers.some((d): d is typeof drivers2024[number] => 'class' in d);
+      if (!hasClassDrivers) {
+        return (drivers as typeof standings2026.hypercars.drivers).map((d) => ({
+          id: `${d.position}-${d.team}`,
+          displayName: d.drivers,
+          countryFlag: '🏁',
+          points: d.points,
+        }));
+      }
+
+      const hypercarDrivers = drivers.filter((d): d is typeof drivers2024[number] => 'class' in d && d.class === 'HYPERCAR');
       const driverGroups: Record<string, typeof hypercarDrivers> = {};
 
       hypercarDrivers.forEach(driver => {
@@ -59,16 +93,16 @@ const StandingsWidget = () => {
     };
   }, [drivers]);
 
-  const hypercarTeams = teams.filter(t => t.class === 'HYPERCAR').sort((a, b) => b.points - a.points);
+  const staticHypercarTeams = teams.filter(t => t.class === 'HYPERCAR').sort((a, b) => b.points - a.points);
+  const hypercarTeams = is2026 ? dbEntries : staticHypercarTeams;
   const driversStandings = useMemo(() => getDriversStandings(), [getDriversStandings]);
 
   const EntryRow = ({ team, index }: { team: typeof teams[0]; index: number }) => (
-    <Link to={`/teams/${team.id.replace('-2025', '')}`}>
-      <motion.div
-        className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors group tap-highlight"
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: index * 0.1 }}
+    // A database entry has no team slug of its own, so it links to the full standings.
+    <Link to={team.id.startsWith('car-') ? '/standings' : `/teams/${team.id.replace('-2025', '')}`}>
+      <div
+        className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors group tap-highlight animate-fade-in-left"
+        style={{ animationDelay: `${index * 0.1}s` }}
       >
         <div className="flex items-center w-6">
           {getMedalIcon(index + 1) || (
@@ -79,8 +113,8 @@ const StandingsWidget = () => {
         </div>
 
         <div
-          className="w-1 h-6 rounded-full"
-          style={{ backgroundColor: team.color }}
+          className={`w-1 h-6 rounded-full ${team.color ? '' : 'bg-primary/40'}`}
+          style={team.color ? { backgroundColor: team.color } : undefined}
         />
 
         <div className="flex-1 min-w-0">
@@ -102,7 +136,7 @@ const StandingsWidget = () => {
           <span className="text-xs text-muted-foreground ml-0.5">pts</span>
         </div>
         {AUTH_ENABLED && showAuthModal && <AuthModal featureName="Driver Profiles" onClose={() => setShowAuthModal(false)} />}
-    </motion.div>
+      </div>
     </Link>
   );
 
@@ -118,11 +152,9 @@ const StandingsWidget = () => {
 
     return (
       <div onClick={handleClick} className="cursor-pointer relative">
-        <motion.div
-          className={`flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors tap-highlight ${AUTH_ENABLED && !user ? 'opacity-80' : ''}`}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: index * 0.1 }}
+        <div
+          className={`flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors tap-highlight animate-fade-in-left ${AUTH_ENABLED && !user ? 'opacity-80' : ''}`}
+          style={{ animationDelay: `${index * 0.1}s` }}
         >
           <div className="flex items-center w-6">
             {getMedalIcon(index + 1) || (
@@ -134,7 +166,7 @@ const StandingsWidget = () => {
           <span className="text-sm">{driver.countryFlag}</span>
           <span className="flex-1 text-foreground text-sm truncate">{driver.displayName}</span>
           <span className="font-racing text-sm font-bold">{driver.points} <span className="text-xs text-muted-foreground">pts</span></span>
-        </motion.div>
+        </div>
         {AUTH_ENABLED && !user && (
           <div className="absolute top-2 right-2">
             <Lock className="w-3 h-3 text-zinc-400" />
@@ -145,11 +177,9 @@ const StandingsWidget = () => {
   };
 
   return (
-    <motion.div
-      className="glass-card p-5 col-span-full md:col-span-1"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.1 }}
+    <div
+      className="glass-card p-5 col-span-full md:col-span-1 animate-fade-in"
+      style={{ animationDelay: '0.1s' }}
     >
       <Tabs defaultValue="entries" className="w-full">
         <div className="flex items-center justify-between mb-4">
@@ -184,8 +214,12 @@ const StandingsWidget = () => {
         </div>
 
         <div className="flex items-center justify-between mb-3">
-          <Badge variant="outline" className={`text-xs ${selectedSeason === 2026 ? 'bg-primary/20 text-primary border-primary/30' : 'bg-green-500/10 text-green-400 border-green-500/30'}`}>
-            {selectedSeason === 2026 ? 'Round 2 / 8' : `${selectedSeason} Season Complete`}
+          <Badge variant="outline" className={`text-xs ${is2026 ? 'bg-primary/20 text-primary border-primary/30' : 'bg-green-500/10 text-green-400 border-green-500/30'}`}>
+            {is2026
+              ? totalRounds > 0
+                ? `${completedRounds}/${totalRounds} Rounds`
+                : 'Rounds unavailable'
+              : `${selectedSeason} Season Complete`}
           </Badge>
           <Link to="/standings" className="text-xs text-primary hover:underline">All Championships</Link>
         </div>
@@ -205,17 +239,54 @@ const StandingsWidget = () => {
           {hypercarTeams.slice(0, 6).map((team, index) => (
             <EntryRow key={team.id} team={team} index={index} />
           ))}
+          {is2026 && carStandingsLoading && (
+            <div className="space-y-2 pt-2">
+              {[0, 1, 2].map(i => (
+                <div key={i} className="h-10 rounded bg-muted animate-pulse" />
+              ))}
+            </div>
+          )}
+          {is2026 && !carStandingsLoading && hypercarTeams.length === 0 && (
+            <p className="text-sm text-muted-foreground py-4 text-center">
+              No car entries could be loaded for this season.
+            </p>
+          )}
         </TabsContent>
 
         <TabsContent value="drivers" className="mt-0 space-y-1">
-          {driversStandings.slice(0, 6).map((driver, index) => (
-            <DriverRow key={driver.id} driver={driver} index={index} />
-          ))}
+          {is2026 ? (
+            <>
+              {(dbDriverStandings ?? []).slice(0, 6).map((row, index) => (
+                <div key={row.driver_id ?? row.driver_name} className="flex items-center gap-3 p-2.5 rounded-lg">
+                  <div className="flex items-center gap-1 w-10">
+                    {getMedalIcon(Number(row.position) || index + 1)}
+                    <span className={`font-racing text-sm ${getMedalColor(Number(row.position) || index + 1)}`}>
+                      {Number(row.position) || index + 1}
+                    </span>
+                  </div>
+                  <span className="flex-1 text-foreground text-sm truncate">{row.driver_name}</span>
+                  <span className="text-xs text-muted-foreground">#{row.car_number}</span>
+                  <span className="font-racing text-sm font-bold">
+                    {row.total_points} <span className="text-xs text-muted-foreground">pts</span>
+                  </span>
+                </div>
+              ))}
+              {!driverStandingsLoading && (dbDriverStandings ?? []).length === 0 && (
+                <p className="text-sm text-muted-foreground py-4 text-center">
+                  Driver-level standings are not available for this season yet.
+                </p>
+              )}
+            </>
+          ) : (
+            driversStandings.slice(0, 6).map((driver, index) => (
+              <DriverRow key={driver.id} driver={driver} index={index} />
+            ))
+          )}
         </TabsContent>
       </Tabs>
 
 
-    </motion.div>
+    </div>
   );
 };
 

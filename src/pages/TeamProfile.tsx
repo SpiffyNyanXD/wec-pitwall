@@ -5,7 +5,6 @@ import { useParams, Link } from 'react-router-dom';
 import { useTeamProfile } from '@/hooks/useTeamProfile';
 import { useQuery } from '@tanstack/react-query';
 
-import { motion } from 'framer-motion';
 import { useState, useEffect, useMemo } from 'react';
 import { Trophy, Users, MapPin, Calendar, Wrench, User, Quote, Star, Target, Heart } from 'lucide-react';
 import Header from '@/components/Header';
@@ -13,11 +12,10 @@ import NotFound from './NotFound';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getTeamById, getDriverById, getTeamSeason, type Driver, type Team } from '@/data/wecData';
+import { getTeamById, getDriverById, getTeamSeason, type Driver, type Team, getDriverByName } from '@/data/wecData';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { getFlagEmoji } from '@/lib/flagUtils';
 
 
 type TeamData = Pick<Team, 'chassis' | 'engine' | 'teamPrincipal' | 'base' | 'wecDebut'
@@ -25,7 +23,6 @@ type TeamData = Pick<Team, 'chassis' | 'engine' | 'teamPrincipal' | 'base' | 'we
 
 interface TeamProfileRow {
   principal: string | null;
-  founded_year: number | null;
   headquarters: string | null;
   total_le_mans_wins: number | null;
   total_wec_wins: number | null;
@@ -34,8 +31,9 @@ interface TeamProfileRow {
 
 interface TeamDriverRow {
   full_name: string;
-  nationality: string | null;
-  nationality_code: string | null;
+  // The drivers table stores only the name; nationality comes from the static record.
+  nationality?: string | null;
+  nationality_code?: string | null;
 }
 
 const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading, teamData, profile }: { teamDrivers: Driver[]; dbDrivers: TeamDriverRow[] | undefined; dbDriversError: Error | null; isDriversLoading: boolean; teamData: TeamData; profile: TeamProfileRow | null | undefined }) => (
@@ -62,7 +60,7 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
       ) : teamDrivers.map((driver) => (
         <Link
           key={driver?.id}
-          to={`/drivers/${driver?.id}`}
+          to={driver?.id && !String(driver.id).startsWith('db-driver-') ? `/drivers/${driver.id}` : '/drivers'}
           className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
         >
           <span className="text-2xl">{driver?.countryFlag}</span>
@@ -100,8 +98,8 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
       <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
         <Calendar className="w-5 h-5 text-muted-foreground" />
         <div>
-          <p className="font-medium text-foreground">{profile?.founded_year || teamData.wecDebut}</p>
-          <p className="text-xs text-muted-foreground">{profile?.founded_year ? 'Founded' : 'WEC Debut'}</p>
+          <p className="font-medium text-foreground">{teamData.wecDebut}</p>
+          <p className="text-xs text-muted-foreground">WEC Debut</p>
         </div>
       </div>
 
@@ -147,10 +145,8 @@ const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { team
 
 
 const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClassBadge }: { team: Team; teamData: TeamData; profile: TeamProfileRow | null | undefined; isFavorite: boolean; toggleFavorite: () => void; getClassBadge: (c: string) => string }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="glass-card p-8 mb-8 relative overflow-hidden"
+  <div
+    className="glass-card p-8 mb-8 relative overflow-hidden animate-fade-in"
   >
     {/* Team Color Gradient */}
     <div
@@ -233,7 +229,7 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
         </div>
       </div>
     </div>
-  </motion.div>
+  </div>
 );
 
 const TeamProfile = () => {
@@ -259,8 +255,6 @@ const TeamProfile = () => {
         .from('drivers' as never)
         .select(`
           full_name,
-          nationality,
-          nationality_code,
           cars!inner(team_name, car_number)
         `)
         .eq('cars.team_name', team.name)
@@ -283,14 +277,19 @@ const TeamProfile = () => {
   const mappedDbDrivers = useMemo(() => {
     if (!dbDrivers || dbDrivers.length === 0) return [];
 
-    return dbDrivers.map((d, index) => ({
-      id: `db-driver-${index}`,
-      name: d.full_name,
-      nationality: d.nationality || 'Unknown',
-      countryFlag: d.nationality_code ? getFlagEmoji(d.nationality_code) : '🏁',
-      championships: 0, // Not available in DB yet
-      leMansWins: 0, // Not available in DB yet
-    }));
+    return dbDrivers.map((d, index) => {
+      // drivers only stores full_name, so fill the rest of the card from the
+      // matching static record when there is one.
+      const known = getDriverByName(d.full_name);
+      return {
+        id: known?.id || `db-driver-${index}`,
+        name: d.full_name,
+        nationality: known?.nationality || 'Unknown',
+        countryFlag: known?.countryFlag || '🏁',
+        championships: null, // Not available in DB yet - render as em dash
+        leMansWins: null, // Not available in DB yet - render as em dash
+      };
+    });
   }, [dbDrivers]);
 
   const [isFavorite, setIsFavorite] = useState(false);
@@ -448,34 +447,28 @@ const TeamProfile = () => {
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
         {/* Back Button */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="mb-6"
+        <div
+          className="mb-6 animate-fade-in-left"
         >
           <BackButton to="/teams" label="Back to Teams" />
-        </motion.div>
+        </div>
 
         <TeamHero team={team} teamData={teamData} profile={profile} isFavorite={isFavorite} toggleFavorite={toggleFavorite} getClassBadge={getClassBadge} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column - Team Info */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="lg:col-span-1 space-y-6"
+          <div
+            className="lg:col-span-1 space-y-6 animate-fade-in"
+            style={{ animationDelay: '0.1s' }}
           >
             <TeamDetails teamDrivers={teamDrivers} dbDrivers={dbDrivers} dbDriversError={dbDriversError} isDriversLoading={isDriversLoading} teamData={teamData} profile={profile} />
             <TeamAchievements teamData={teamData} profile={profile} teamClass={team.class} teamPosition={team.position} />
-          </motion.div>
+          </div>
 
           {/* Right Column - About & Facts */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="lg:col-span-2 space-y-6"
+          <div
+            className="lg:col-span-2 space-y-6 animate-fade-in"
+            style={{ animationDelay: '0.2s' }}
           >
             {/* About */}
             <div className="glass-card p-6">
@@ -491,16 +484,14 @@ const TeamProfile = () => {
               </h2>
               <div className="space-y-3">
                 {teamData.facts.map((fact, index) => (
-                  <motion.div
+                  <div
                     key={index}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 + index * 0.1 }}
-                    className="flex items-start gap-3 p-4 rounded-lg bg-gradient-to-br from-primary/5 to-secondary/5 border border-border/50"
+                    className="flex items-start gap-3 p-4 rounded-lg bg-gradient-to-br from-primary/5 to-secondary/5 border border-border/50 animate-fade-in-left"
+                    style={{ animationDelay: `${0.3 + index * 0.1}s` }}
                   >
                     <Star className="w-4 h-4 text-wec-gold mt-0.5 shrink-0" />
                     <p className="text-muted-foreground">{fact}</p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -513,14 +504,13 @@ const TeamProfile = () => {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {(mappedDbDrivers.length > 0 ? mappedDbDrivers : teamDrivers).map((driver, index) => (
-                  <motion.div
+                  <div
                     key={driver?.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 + index * 0.1 }}
+                    className="animate-fade-in"
+                    style={{ animationDelay: `${0.4 + index * 0.1}s` }}
                   >
                     <Link 
-                      to={`/drivers/${driver?.id}`}
+                      to={driver?.id && !String(driver.id).startsWith('db-driver-') ? `/drivers/${driver.id}` : '/drivers'}
                       className="block p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors border border-border/50 hover:border-primary/50"
                     >
                       <div className="flex items-center gap-3 mb-3">
@@ -532,20 +522,20 @@ const TeamProfile = () => {
                       </div>
                       <div className="flex gap-4 text-sm">
                         <div>
-                          <span className="text-wec-gold font-bold">{driver?.championships}</span>
+                          <span className="text-wec-gold font-bold">{driver?.championships ?? '—'}</span>
                           <span className="text-muted-foreground ml-1">titles</span>
                         </div>
                         <div>
-                          <span className="text-secondary font-bold">{driver?.leMansWins}</span>
+                          <span className="text-secondary font-bold">{driver?.leMansWins ?? '—'}</span>
                           <span className="text-muted-foreground ml-1">Le Mans</span>
                         </div>
                       </div>
                     </Link>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </main>
     </div>

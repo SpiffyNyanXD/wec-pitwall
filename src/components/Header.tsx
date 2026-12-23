@@ -1,6 +1,5 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import WecLogo from '@/components/WecLogo';
 import { Users, Menu, Bell, Settings, LogIn, LogOut, Home, Trophy, Calendar, Car, Heart, MapPin, Milestone, Factory, ChevronDown, ArrowLeftRight } from 'lucide-react';
@@ -55,11 +54,8 @@ const Header = () => {
     <>
 
 
-    <motion.header 
+    <header
       className="md:hidden sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl"
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
     >
       <div className="container flex h-16 items-center justify-between px-4">
         <div className="flex items-center gap-4">
@@ -281,7 +277,7 @@ const Header = () => {
           )}
         </div>
       </div>
-    </motion.header>
+    </header>
 
       {/* Desktop Sidebar (>=768px) */}
       <div className="hidden md:flex fixed top-0 left-0 h-screen bg-background border-r border-border/50 z-40 flex-col transition-all duration-300 w-20 lg:w-64 3xl:w-72">

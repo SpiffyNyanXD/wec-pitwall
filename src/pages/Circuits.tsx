@@ -1,6 +1,5 @@
 import SEOHead from "@/components/SEOHead";
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { MapPin, Route, Calendar, Search, X } from 'lucide-react';
 import Header from '@/components/Header';
@@ -35,16 +34,14 @@ const Circuits = () => {
       <Header />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+        <div
+          className="mb-8 animate-fade-in"
         >
           <h1 className="text-3xl md:text-4xl font-bold mb-2">
             <span className="text-gradient">Circuits</span>
           </h1>
           <p className="text-muted-foreground">FIA World Endurance Championship venues</p>
-        </motion.div>
+        </div>
 
         <div className="relative mb-8 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -67,11 +64,10 @@ const Circuits = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCircuits.map((circuit, index) => (
-            <motion.div
+            <div
               key={circuit.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
+              className="animate-fade-in"
+              style={{ animationDelay: `${index * 0.05}s` }}
             >
               <Link
                 to={`/circuit/${circuit.id}`}
@@ -109,7 +105,7 @@ const Circuits = () => {
                   </div>
                 </div>
               </Link>
-            </motion.div>
+            </div>
           ))}
         </div>
 

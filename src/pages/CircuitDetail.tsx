@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import NotFound from './NotFound';
-import { motion } from 'framer-motion';
+import { useEffect } from 'react';
 import { MapPin, Route, Timer, Calendar, Info, History } from 'lucide-react';
 import Header from '@/components/Header';
 import SEOHead from '@/components/SEOHead';
@@ -25,6 +25,7 @@ const circuitSlugToDbName: Record<string, string> = {
   'bahrain': 'Bahrain',
   'barcelona': 'Barcelona',
   'monza': 'Monza',
+  'silverstone': 'Silverstone',
 }
 
 
@@ -33,7 +34,8 @@ const formatDateTime = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
-    year: 'numeric'
+    year: 'numeric',
+    timeZone: 'UTC',
   });
 };
 
@@ -48,11 +50,12 @@ const CircuitDetail = () => {
       const dbCircuitName = circuitSlugToDbName[circuit.id];
       if (!dbCircuitName) return null;
 
-      const { data, error } = await supabase
+      const query = supabase
         .from('races')
-        .select('name, scheduled_date, duration_hours, status, start_time_utc')
-        .ilike('circuit', `%${dbCircuitName}%`)
-        .maybeSingle();
+        .select('name, scheduled_date, duration_hours, status, start_time_utc');
+      const { data, error } = await (circuit.id === 'silverstone'
+        ? query.eq('circuit', dbCircuitName).neq('status', 'test').order('scheduled_date', { ascending: false }).limit(1)
+        : query.ilike('circuit', `%${dbCircuitName}%`)).maybeSingle();
       if (error) return null;
       return data;
     },
@@ -89,22 +92,18 @@ const CircuitDetail = () => {
       />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="mb-6"
+        <div
+          className="mb-6 animate-fade-in-left"
         >
           <nav className="text-sm text-zinc-400 mb-2">
             <Link to="/circuits" className="hover:text-primary transition-colors">Circuits</Link>
             {' › '}
             <span className="text-white">{circuit.shortName || circuit.name}</span>
           </nav>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass-card p-6 md:p-8 mb-8"
+        <div
+          className="glass-card p-6 md:p-8 mb-8 animate-fade-in"
         >
           <div className="flex flex-col md:flex-row gap-6 items-start">
             <div className="w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-muted/50 flex items-center justify-center text-6xl md:text-7xl shrink-0">
@@ -128,13 +127,12 @@ const CircuitDetail = () => {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+          <div
+            className="animate-fade-in"
+            style={{ animationDelay: '0.1s' }}
           >
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
@@ -189,7 +187,7 @@ const CircuitDetail = () => {
                   )}
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground flex items-center gap-2">
-                      <Timer className="w-4 h-4" /> Lap Record
+                      <Timer className="w-4 h-4" /> {circuit.id === 'silverstone' ? 'WEC Race Lap Record' : 'Lap Record'}
                     </span>
                     {circuit.lapRecordTime ? (
                       <div className="flex flex-col items-end">
@@ -212,18 +210,17 @@ const CircuitDetail = () => {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
+          <div
+            className="animate-fade-in"
+            style={{ animationDelay: '0.2s' }}
           >
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Calendar className="w-5 h-5 text-secondary" />
-                  2026 WEC RACE
+                  {race ? `${race.scheduled_date.slice(0, 4)} WEC RACE` : 'WEC RACE'}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -243,7 +240,7 @@ const CircuitDetail = () => {
                 )}
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
         </div>
       </main>
     </div>

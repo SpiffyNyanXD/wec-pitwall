@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { LucideIcon } from 'lucide-react';
 
 interface EmptyStateProps {
@@ -12,10 +11,8 @@ interface EmptyStateProps {
 }
 
 const EmptyState = ({ icon: Icon, title, description, action }: EmptyStateProps) => (
-  <motion.div
-    initial={{ opacity: 0, y: 10 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="glass-card p-8 text-center"
+  <div
+    className="glass-card p-8 text-center animate-fade-in"
   >
     <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center mx-auto mb-4">
       <Icon className="w-6 h-6 text-muted-foreground" />
@@ -32,7 +29,7 @@ const EmptyState = ({ icon: Icon, title, description, action }: EmptyStateProps)
         {action.label}
       </button>
     )}
-  </motion.div>
+  </div>
 );
 
 export default EmptyState;
