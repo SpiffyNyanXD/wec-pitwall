@@ -10,7 +10,7 @@ interface Props {
 export function AuthGate({ children, featureName }: Props) {
   const { user, loading } = useAuth()
   if (!AUTH_ENABLED) return <>{children}</>
-  if (loading) return <div className="animate-pulse h-48 bg-zinc-800 rounded-xl" />
+  if (loading) return <div className="animate-pulse h-48 bg-muted rounded-xl" />
   if (!user) return <AuthModal featureName={featureName} />
   return <>{children}</>
 }
