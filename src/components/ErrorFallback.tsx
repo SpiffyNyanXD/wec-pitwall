@@ -6,7 +6,7 @@ interface ErrorFallbackProps {
 
 const ErrorFallback = ({ error }: ErrorFallbackProps) => {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4 relative overflow-hidden">
       {/* Background effects */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-red-600/10 rounded-full blur-[100px]" />
@@ -24,7 +24,7 @@ const ErrorFallback = ({ error }: ErrorFallbackProps) => {
           Pit Lane Closed
         </h1>
 
-        <p className="text-zinc-400 text-lg">
+        <p className="text-muted-foreground text-lg">
           We hit a mechanical issue. Our engineers are looking at the telemetry.
         </p>
 
@@ -39,9 +39,9 @@ const ErrorFallback = ({ error }: ErrorFallbackProps) => {
         </div>
 
         {import.meta.env.DEV && error && (
-          <div className="mt-12 text-left bg-black/50 p-6 rounded-xl border border-white/10 overflow-auto max-h-64">
+          <div className="mt-12 text-left bg-muted/50 p-6 rounded-xl border border-border overflow-auto max-h-64">
             <p className="text-red-400 font-mono text-sm mb-2 font-bold">Debug Info:</p>
-            <pre className="text-xs text-zinc-500 font-mono whitespace-pre-wrap">
+            <pre className="text-xs text-muted-foreground font-mono whitespace-pre-wrap">
               {error.stack || error.message || String(error)}
             </pre>
           </div>
