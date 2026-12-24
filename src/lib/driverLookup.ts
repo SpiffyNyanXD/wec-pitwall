@@ -101,10 +101,15 @@ export const resolveDriverFromDbRow = (
     teamId: '',
     carNumber: formattedCarNumber ?? '',
     class: mapCarClass(car?.category),
+    points: 0,
+    position: 0,
     dateOfBirth: '',
     placeOfBirth: '',
+    biography: '',
     careerHighlights: [],
+    facts: [],
     championships: 0,
     leMansWins: 0,
+    wecWins: 0,
   };
 };

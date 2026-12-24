@@ -20,6 +20,7 @@ const SEASON_DATA: Record<SeasonYear, { drivers: typeof drivers2024; teams: type
   2024: { drivers: drivers2024, teams: teams2024, races: races2024, status: 'completed' },
   2025: { drivers: drivers2025, teams: teams2025, races: races2025, status: 'completed' },
   2026: { drivers: [], teams: [...hypercars2026, ...lmgt3Teams2026], races: races2026, status: 'completed' },
+  2027: { drivers: [], teams: [], races: [], status: 'upcoming' },
 };
 
 

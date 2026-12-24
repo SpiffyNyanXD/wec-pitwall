@@ -95,7 +95,7 @@ const Schedule = () => {
    * that is not part of the championship) or a postponed round. Only a test
    * event reads as the Prologue; anything else without a round is still TBC.
    */
-  const roundLabel = (race: Record<string, unknown>) => {
+  const roundLabel = (race: RaceCardItem) => {
     if (race.round !== null && race.round !== undefined) return `Round ${race.round}`;
     return race.status === 'test' ? 'Prologue: not a round' : 'Postponed — TBC';
   };
@@ -282,7 +282,7 @@ const Schedule = () => {
                 </p>
                 <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
                   {mappedRaces2027.map((race, index) => (
-                    <RaceCard key={race.id} race={race as unknown as Record<string, unknown>} index={index} linked={false} />
+                    <RaceCard key={race.id} race={race} index={index} linked={false} />
                   ))}
                 </div>
               </>

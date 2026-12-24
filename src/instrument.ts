@@ -5,7 +5,6 @@ Sentry.init({
   environment: import.meta.env.MODE,
 
   sendDefaultPii: false,
-  enableLogs: true,
 
   integrations: [
     Sentry.browserTracingIntegration(),
