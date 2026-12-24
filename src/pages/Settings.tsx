@@ -39,11 +39,10 @@ const SettingsPage = () => {
   const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
   const { timeFormat, setTimeFormat } = useTimeFormat();
   const { theme, resolvedTheme, setTheme } = useTheme();
-  // next-themes only knows the stored choice after mount, so the first render
-  // would highlight nothing. System is the default, so hold that until then.
-  const [themeMounted, setThemeMounted] = useState(false);
-  useEffect(() => setThemeMounted(true), []);
-  const activeTheme = themeMounted ? (theme ?? 'system') : 'system';
+  // next-themes reads the stored choice synchronously on first render, so this
+  // is already the real value; the fallback only covers the undefined state a
+  // provider-less render would hand back.
+  const activeTheme = theme ?? 'system';
   const [notifications, setNotifications] = useState({
     raceStartAlerts: true,
     favoriteTeamAlerts: true,
