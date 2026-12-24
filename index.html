@@ -8,7 +8,8 @@
     <meta name="application-name" content="WEC Pitwall" />
     <meta name="apple-mobile-web-app-title" content="WEC Pitwall" />
     <meta name="description" data-shell content="Independent analytics companion for the FIA World Endurance Championship: 2024–2026 standings, results, driver and team profiles, circuits and Le Mans history." />
-    <meta name="theme-color" content="#E8002D" />
+    <meta name="theme-color" content="#E8002D" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
@@ -79,6 +80,24 @@
         }
       ]
     }
+    </script>
+    <!-- Theme before first paint. next-themes applies its class from a script
+         rendered inside the React tree, which runs after the first paint, so a
+         device in light mode would show the dark default (:root) first. This
+         mirrors next-themes exactly: storage key "theme", values
+         system|light|dark, class "light"/"dark" on <html>. -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var dark = stored === 'dark' || ((!stored || stored === 'system') &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(dark ? 'dark' : 'light');
+          root.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
     </script>
   </head>
 
