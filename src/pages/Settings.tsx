@@ -1,7 +1,7 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
 import SEOHead from "@/components/SEOHead";
 import { useState, useEffect, useRef } from 'react';
-import { Settings, Bell, Heart, User, ChevronRight, LogIn } from 'lucide-react';
+import { Settings, Bell, Heart, User, ChevronRight, LogIn, Monitor, Sun, Moon, Palette } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import { Switch } from '@/components/ui/switch';
@@ -38,7 +38,12 @@ const SettingsPage = () => {
   const [savingProfile, setSavingProfile] = useState(false);
   const usernameCheckTimer = useRef<NodeJS.Timeout | null>(null);
   const { timeFormat, setTimeFormat } = useTimeFormat();
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  // next-themes only knows the stored choice after mount, so the first render
+  // would highlight nothing. System is the default, so hold that until then.
+  const [themeMounted, setThemeMounted] = useState(false);
+  useEffect(() => setThemeMounted(true), []);
+  const activeTheme = themeMounted ? (theme ?? 'system') : 'system';
   const [notifications, setNotifications] = useState({
     raceStartAlerts: true,
     favoriteTeamAlerts: true,
@@ -377,25 +382,42 @@ const SettingsPage = () => {
             </p>
           </div>
 
-          {/* Theme */}
+          {/* Appearance */}
           <div className="glass-card p-6 mb-6">
-            <h3 className="text-lg font-bold mb-4">Theme</h3>
-            <div className="flex gap-3">
-              <Button
-                variant={theme === 'dark' ? 'default' : 'outline'}
-                onClick={() => setTheme('dark')}
-                className="flex-1"
-              >
-                Dark
-              </Button>
-              <Button
-                variant={theme === 'light' ? 'default' : 'outline'}
-                onClick={() => setTheme('light')}
-                className="flex-1"
-              >
-                Light
-              </Button>
+            <div className="flex items-center gap-3 mb-2">
+              <Palette className="w-5 h-5 text-primary" />
+              <h2 className="text-lg">Appearance</h2>
             </div>
+            <p className="text-sm text-muted-foreground mb-4">
+              System follows your device's light or dark setting and changes with it.
+            </p>
+            <div role="radiogroup" aria-label="Colour theme" className="grid grid-cols-3 gap-2">
+              {([
+                { value: 'system', label: 'System', Icon: Monitor },
+                { value: 'light', label: 'Light', Icon: Sun },
+                { value: 'dark', label: 'Dark', Icon: Moon },
+              ] as const).map(({ value, label, Icon }) => {
+                const selected = activeTheme === value;
+                return (
+                  <Button
+                    key={value}
+                    role="radio"
+                    aria-checked={selected}
+                    variant={selected ? 'default' : 'outline'}
+                    onClick={() => setTheme(value)}
+                    className="flex-1 gap-2"
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                    {label}
+                  </Button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-muted-foreground mt-3" aria-live="polite">
+              {activeTheme === 'system'
+                ? `Using your device setting, currently ${resolvedTheme ?? 'light'}.`
+                : `Always ${activeTheme}, whatever your device is set to.`}
+            </p>
           </div>
 
           {/* Notification Settings */}
