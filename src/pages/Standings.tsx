@@ -81,7 +81,7 @@ const Standings = () => {
     switch (seasonStatus) {
       case 'completed':
         return (
-          <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30">
+          <Badge variant="outline" className="bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/30">
             {SEASON_STATUS.COMPLETED}
           </Badge>
         );
@@ -557,9 +557,9 @@ const Standings = () => {
       {/* LMGT3 Championship */}
       <div className="mb-10">
         <div className="flex items-center gap-3 mb-6">
-          <Trophy className="w-6 h-6 text-green-400" />
+          <Trophy className="w-6 h-6 text-green-700 dark:text-green-400" />
           <h2 className="text-2xl font-bold">LMGT3</h2>
-          <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
+          <Badge className="bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30">
             {CLASS_BADGES.LMGT3}
           </Badge>
         </div>
@@ -648,7 +648,7 @@ const Standings = () => {
         <div className="flex items-center gap-3 mb-6">
           <Trophy className="w-6 h-6 text-blue-400" />
           <h2 className="text-2xl font-bold">LMP2</h2>
-          <Badge className="bg-amber-500/20 text-amber-400 border-amber-500/30">
+          <Badge className="bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/30">
             {CLASS_BADGES.LMP2}
           </Badge>
         </div>
