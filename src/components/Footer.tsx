@@ -20,7 +20,7 @@ const Footer = () => {
             <Link to="/data-request" className="hover:text-foreground transition-colors tap-highlight whitespace-nowrap">Data Request</Link>
             <Link to="/cookie-preferences" className="text-muted-foreground hover:text-foreground transition-colors tap-highlight whitespace-nowrap">
               Consent Preferences
-              {consent === 'blocked' && <span className="ml-1 text-xs opacity-50">(blocked)</span>}
+              {consent === 'rejected' && <span className="ml-1 text-xs opacity-50">(blocked)</span>}
             </Link>
           </div>
         </div>
