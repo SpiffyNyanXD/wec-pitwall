@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "jest",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",
@@ -80,6 +81,7 @@
     "@babel/preset-typescript": "^7.28.5",
     "@codecov/vite-plugin": "^1.9.1",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "@sentry/vite-plugin": "^11.29.0",
     "@tailwindcss/typography": "^0.5.16",
     "@testing-library/jest-dom": "^6.9.1",
