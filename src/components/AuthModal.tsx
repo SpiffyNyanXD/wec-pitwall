@@ -25,11 +25,11 @@ export function AuthModal({ featureName, onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center">
-      <div className="max-w-md w-full mx-4 bg-[#0a0a0a] rounded-2xl p-8 border border-zinc-700 relative shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center">
+      <div className="max-w-md w-full mx-4 bg-card text-card-foreground rounded-2xl p-8 border border-border relative shadow-2xl">
         <button
           onClick={handleClose}
-          className="absolute top-4 right-4 text-zinc-400 hover:text-white transition-colors"
+          className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
           aria-label="Close"
         >
           <X className="w-5 h-5" />
@@ -40,24 +40,24 @@ export function AuthModal({ featureName, onClose }: Props) {
             <WecLogo className="w-16 h-16" />
           </div>
 
-          <h2 className="text-2xl font-bold text-white mb-2 font-body">
+          <h2 className="text-2xl font-bold text-foreground mb-2 font-body">
             {featureName ? `Sign in to access ${featureName}` : 'Sign in to continue'}
           </h2>
 
-          <p className="text-zinc-400 mb-8 font-body">
+          <p className="text-muted-foreground mb-8 font-body">
             Access Driver Comparison, Championship Battle, historical data and more.
           </p>
 
           <div className="w-full space-y-3">
             <button
               onClick={() => navigate('/auth')}
-              className="w-full bg-[#E8002D] text-white py-3 px-4 rounded-lg font-semibold hover:bg-[#d00028] transition-colors font-body"
+              className="w-full bg-secondary text-secondary-foreground py-3 px-4 rounded-lg font-semibold hover:bg-secondary/90 transition-colors font-body"
             >
               Sign In
             </button>
             <button
               onClick={() => navigate('/auth')}
-              className="w-full bg-transparent border border-white text-white py-3 px-4 rounded-lg font-semibold hover:bg-white/10 transition-colors font-body"
+              className="w-full bg-transparent border border-border text-foreground py-3 px-4 rounded-lg font-semibold hover:bg-muted transition-colors font-body"
             >
               Create Account
             </button>
