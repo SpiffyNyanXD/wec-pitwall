@@ -38,7 +38,7 @@ const MANUFACTURER_COLORS: Record<string, string> = {
 
 const getClassBadge = (carClass: string) => {
   switch (carClass) {
-    case 'HYPERCAR': return 'bg-wec-red/20 text-wec-red border-wec-red/30';
+    case 'HYPERCAR': return 'bg-wec-red/20 text-wec-red-ink border-wec-red/30';
     case 'LMP2': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
     case 'LMGT3': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
     default: return 'bg-muted text-muted-foreground';
@@ -106,8 +106,8 @@ const TeamCard = ({ team, index }: TeamCardProps) => {
         {/* Car Number */}
         <div className="flex flex-col items-center gap-2">
           <div
-            className="w-16 h-16 rounded-xl flex items-center justify-center text-xl font-racing font-bold shrink-0 tabular-nums"
-            style={{ background: `${team.color}30`, color: team.color }}
+            className="w-16 h-16 rounded-xl flex items-center justify-center text-xl font-racing font-bold shrink-0 tabular-nums text-foreground"
+            style={{ background: `${team.color}30` }}
           >
             {formatCarNumber(team.carNumber)}
           </div>

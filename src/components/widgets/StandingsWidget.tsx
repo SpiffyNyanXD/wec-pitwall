@@ -171,7 +171,7 @@ const StandingsWidget = () => {
         </div>
         {AUTH_ENABLED && !user && (
           <div className="absolute top-2 right-2">
-            <Lock className="w-3 h-3 text-zinc-400" />
+            <Lock className="w-3 h-3 text-muted-foreground" />
           </div>
         )}
       </div>

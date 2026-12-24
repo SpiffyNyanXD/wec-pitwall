@@ -284,7 +284,7 @@ const Manufacturers = () => {
                             className="absolute inset-0 opacity-20"
                             style={{ backgroundColor: car.color }}
                           />
-                          <span className="font-racing text-lg font-bold relative z-10" style={{ color: car.color }}>
+                          <span className="font-racing text-lg font-bold relative z-10 text-foreground">
                             {car.carNumber}
                           </span>
                         </div>

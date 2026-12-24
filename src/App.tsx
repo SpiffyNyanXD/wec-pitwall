@@ -129,7 +129,13 @@ const RouteWrapper = ({ children }: { children: React.ReactNode }) => {
 const App = () => (
       <>
       <CookieConsentListener />
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        enableColorScheme
+        disableTransitionOnChange
+      >
       <AuthProvider>
         <SeasonProvider>
         <TooltipProvider>

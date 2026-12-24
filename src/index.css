@@ -57,6 +57,10 @@
     --wec-blue: 217 91% 60%;
     --wec-red: 0 84% 60%;
     --wec-gold: 45 93% 58%;
+    --wec-gold-ink: 45 93% 58%;
+    --primary-ink: 217 91% 60%;
+    --wec-red-ink: 0 84% 60%;
+    --destructive-solid: 0 72% 42%;
     --wec-silver: 210 10% 70%;
     --wec-bronze: 30 60% 50%;
     
@@ -73,6 +77,9 @@
     --font-racing: 'IBM Plex Sans', sans-serif;
     --font-body: 'IBM Plex Sans', sans-serif;
     --font-numeric: 'IBM Plex Mono', ui-monospace, monospace;
+
+    /* Legal-page link colour: brand red, lightened in dark mode. */
+    --legal-link: 0 84% 60%;
 
     --sidebar-background: 222 47% 8%;
     --sidebar-foreground: 210 40% 98%;
@@ -95,6 +102,10 @@
     --border: 222 30% 18%;
     --glass: 222 47% 10%;
     --glass-border: 222 30% 20%;
+
+    --legal-link: 0 84% 66%;
+    /* A red that clears 4.5:1 as text on the dark card. */
+    --destructive: 0 84% 66%;
   }
 
   .light {
@@ -119,8 +130,16 @@
 
     /* Light mode specific tokens overrides */
     --wec-blue: 217 91% 50%;
+    /* Destructive text and destructive buttons need a darker red on the light
+       surface to clear 4.5:1. */
+    --destructive: 0 72% 42%;
+    --legal-link: 349 100% 45%;
     --wec-red: 0 84% 50%;
     --wec-gold: 45 93% 45%;
+    --wec-gold-ink: 32 85% 30%;
+    --primary-ink: 221 83% 45%;
+    --wec-red-ink: 0 72% 40%;
+    --destructive-solid: 0 72% 40%;
     --wec-silver: 210 10% 50%;
     --wec-bronze: 30 60% 40%;
 
@@ -209,6 +228,22 @@
     background-clip: text;
   }
 
+  /* Gold text on a light card needs a darker cut than the medal gold. */
+  .text-gold-ink {
+    color: hsl(var(--wec-gold-ink));
+  }
+
+  /* Primary text on a primary tint: one step darker in light mode so a 12px
+     badge clears 4.5:1. */
+  .text-primary-ink {
+    color: hsl(var(--primary-ink));
+  }
+
+  /* Brand red as text on a red tint. */
+  .text-wec-red-ink {
+    color: hsl(var(--wec-red-ink));
+  }
+
   .glow-blue {
     box-shadow: 0 0 20px hsl(var(--wec-blue) / 0.4);
   }
@@ -271,8 +306,8 @@
 
   .legal-content [data-custom-class='body_text'],
   .legal-content .terms-body {
-    color: var(--foreground) !important;
-    opacity: 0.85;
+    color: hsl(var(--body)) !important;
+    opacity: 1;
   }
 
   .legal-content [data-custom-class='title'],
@@ -280,12 +315,54 @@
   .legal-content [data-custom-class='heading_2'],
   .legal-content .terms-body h1,
   .legal-content .terms-body h2 {
-    color: var(--foreground) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+
+  /* Cookie Policy and Terms ship their own <style> block and inline styles
+     with light-mode hex colours (#000000, #595959, #8b93a7, #19243c) that
+     carry !important. These selectors out-specify those, so the legal copy
+     follows the theme instead of staying black on a dark page. */
+  .legal-content [data-custom-class='subtitle'],
+  .legal-content [data-custom-class='subtitle'] * {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  .legal-content [data-custom-class='body_text'] *,
+  .legal-content [data-custom-class='body_text'] th,
+  .legal-content [data-custom-class='body_text'] td {
+    color: hsl(var(--body)) !important;
+  }
+
+  .legal-content [data-custom-class='title'] *,
+  .legal-content [data-custom-class='heading_1'] *,
+  .legal-content [data-custom-class='heading_2'] * {
+    color: hsl(var(--foreground)) !important;
+  }
+
+  /* The Cookie Policy table writes its colours as inline styles, some in hex
+     and some as rgb(), which beat any inherited colour. Restate them on the
+     theme tokens. */
+  .legal-content [style*='color: #8b93a7'],
+  .legal-content [style*='color: #595959'],
+  .legal-content [style*='color: #19243c'],
+  .legal-content [style*='color: #000000'],
+  .legal-content [style*='color: rgb(139, 147, 167)'],
+  .legal-content [style*='color: rgb(89, 89, 89)'],
+  .legal-content [style*='color: rgb(25, 36, 60)'],
+  .legal-content [style*='color: rgb(0, 0, 0)'] {
+    color: hsl(var(--body)) !important;
+  }
+
+  .legal-content [style*='border: 1px solid #e6e6e6'],
+  .legal-content [style*='border-bottom: 1px solid #e6e6e6'] {
+    border-color: hsl(var(--border)) !important;
   }
 
   .legal-content [data-custom-class='link'] a,
   .legal-content a {
-    color: #E8002D !important;
+    /* Brand red in light mode; a lighter cut in dark so the link keeps its
+       4.5:1 against the dark page. */
+    color: hsl(var(--legal-link)) !important;
   }
 
   /* Remove hardcoded backgrounds */
