@@ -476,7 +476,7 @@ const TeamProfile = () => {
             {/* About */}
             <div className="glass-card p-6">
               <h2 className="text-lg font-bold mb-4">About</h2>
-              <p className="text-muted-foreground leading-relaxed text-zinc-300 font-sans">{profile?.bio || teamData.about}</p>
+              <p className="text-muted-foreground leading-relaxed font-sans">{profile?.bio || teamData.about}</p>
             </div>
 
             {/* Team Facts */}
