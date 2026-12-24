@@ -1,5 +1,5 @@
 import SEOHead from "@/components/SEOHead";
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Trophy, Users, MapPin, Search, X, Calendar } from 'lucide-react';
 import Header from '@/components/Header';
@@ -8,13 +8,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTeamProfile } from '@/hooks/useTeamProfile';
 import {
-  useActiveSeasonId,
   useSeasonByYear,
   useSeasonCars,
   useHypercarDriversStandings,
   useLmgt3TeamsStandings,
 } from '@/hooks/useWecData';
-import { SeasonYear } from '@/contexts/SeasonContext';
+import { useSeason, type SeasonYear } from '@/contexts/SeasonContext';
 import { teams2024, teams2025, hypercars2026, lmgt3Teams2026 } from '@/data/wecData';
 
 const MANUFACTURER_COLORS: Record<string, string> = {
@@ -179,17 +178,11 @@ const TeamCard = ({ team, index }: TeamCardProps) => {
 };
 
 const Teams = () => {
-  const { year: activeYear } = useActiveSeasonId();
-  const [selectedSeason, setSelectedSeason] = useState<SeasonYear>(2026);
-  const [hasUserPicked, setHasUserPicked] = useState(false);
+  const { currentSeason, setCurrentSeason } = useSeason();
+  // 2027 is selectable here even though it is not the active season.
+  const selectedSeason: SeasonYear = currentSeason;
   const [activeFilter, setActiveFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
-
-  useEffect(() => {
-    if (!hasUserPicked && activeYear && (activeYear === 2024 || activeYear === 2025 || activeYear === 2026 || activeYear === 2027)) {
-      setSelectedSeason(activeYear);
-    }
-  }, [activeYear, hasUserPicked]);
 
   // 2027 is not the active season yet, so fetch it explicitly by year like /schedule does.
   const is2027 = selectedSeason === 2027;
@@ -199,7 +192,6 @@ const Teams = () => {
   );
   const seasonId = is2027 ? season2027Id : selectedSeasonId;
   const seasonLoading = is2027 ? season2027Loading : selectedSeasonLoading;
-
   const { data: seasonCars, loading: carsLoading, error: carsError } = useSeasonCars(seasonId);
   const { data: hcStandings, loading: hcLoading } = useHypercarDriversStandings(is2027 ? null : seasonId);
   const { data: lmgt3Standings, loading: lmgt3Loading } = useLmgt3TeamsStandings(is2027 ? null : seasonId);
@@ -284,8 +276,7 @@ const Teams = () => {
     : hypercars;
 
   const handleSeasonChange = (val: string) => {
-    setHasUserPicked(true);
-    setSelectedSeason(parseInt(val, 10) as SeasonYear);
+    setCurrentSeason(parseInt(val, 10) as SeasonYear);
     setActiveFilter('All');
   };
 

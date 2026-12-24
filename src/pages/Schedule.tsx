@@ -9,7 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { races2024, races2025, races2026 } from '@/data/wecData';
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AuthGate } from "@/components/AuthGate";
-import { useActiveSeasonId, useRaces, useSeasonByYear } from '@/hooks/useWecData';
+import { useRaces, useSeasonByYear } from '@/hooks/useWecData';
+import { useSeason, type SeasonYear } from '@/contexts/SeasonContext';
 import { RaceCardSkeleton } from '@/components/PageSkeleton';
 
 /**
@@ -17,8 +18,9 @@ import { RaceCardSkeleton } from '@/components/PageSkeleton';
  * season's database races (or static fallback) with historical calendars.
  */
 const Schedule = () => {
-  const { seasonId, loading: seasonLoading } = useActiveSeasonId();
-  const { data: dbRaces2026, loading: racesLoading, error: racesError } = useRaces(seasonId);
+  const { currentSeason, setCurrentSeason } = useSeason();
+  const { seasonId: season2026Id, loading: seasonLoading } = useSeasonByYear(2026);
+  const { data: dbRaces2026, loading: racesLoading, error: racesError } = useRaces(season2026Id);
   // 2027 is not the active season yet, so it is fetched by year rather than by
   // the active-season id.
   const { seasonId: season2027Id, loading: season2027Loading, error: season2027Error } = useSeasonByYear(2027);
@@ -250,7 +252,11 @@ const Schedule = () => {
           <p className="text-sm md:text-base text-muted-foreground">FIA World Endurance Championship</p>
         </div>
 
-        <Tabs defaultValue="2027" className="w-full">
+        <Tabs
+          value={String(currentSeason)}
+          onValueChange={(val) => setCurrentSeason(Number(val) as SeasonYear)}
+          className="w-full"
+        >
           <TabsList className="grid w-full max-w-xs md:max-w-md grid-cols-4 mb-6 md:mb-8">
             <TabsTrigger value="2027" className="text-sm md:text-base">2027</TabsTrigger>
             <TabsTrigger value="2026" className="text-sm md:text-base">2026</TabsTrigger>
