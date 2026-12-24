@@ -95,10 +95,10 @@ const CircuitDetail = () => {
         <div
           className="mb-6 animate-fade-in-left"
         >
-          <nav className="text-sm text-zinc-400 mb-2">
+          <nav className="text-sm text-muted-foreground mb-2">
             <Link to="/circuits" className="hover:text-primary transition-colors">Circuits</Link>
             {' › '}
-            <span className="text-white">{circuit.shortName || circuit.name}</span>
+            <span className="text-foreground">{circuit.shortName || circuit.name}</span>
           </nav>
         </div>
 
