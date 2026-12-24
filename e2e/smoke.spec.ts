@@ -188,8 +188,9 @@ test.describe('Content and live-bug smoke checks', () => {
 
     const championRow = page.locator('main a[href^="/drivers/"]').first();
     await expect(championRow, 'Expected at least one Hypercar driver standing row on /standings').toBeVisible();
-    // Target the points span directly because adjacent car number + points merge in textContent ("8115pts").
-    await expect(championRow.locator('span.font-racing').first()).toHaveText('115');
+    // The row's first font-racing span is the position ("1"); the points span is the bold, foreground-coloured
+    // one, so target that instead of relying on span order.
+    await expect(championRow.locator('span.font-racing.text-foreground')).toHaveText('115');
   });
 
   test('no uncaught page errors and no console errors on load on / and /schedule', async ({ page }) => {
