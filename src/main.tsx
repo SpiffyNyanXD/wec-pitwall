@@ -32,7 +32,7 @@ async function bootstrap() {
     const Sentry = await import("@sentry/react");
     const { default: App } = await import("./App.tsx");
     const { HelmetProvider } = await import('react-helmet-async');
-    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+    const { QueryClient, QueryClientProvider, hydrate } = await import('@tanstack/react-query');
 
     const queryClient = new QueryClient({
       defaultOptions: {
@@ -44,6 +44,15 @@ async function bootstrap() {
         },
       },
     });
+
+    const queryStateEl = document.getElementById('__WEC_QUERY_STATE__');
+    if (queryStateEl?.textContent) {
+      try {
+        hydrate(queryClient, JSON.parse(queryStateEl.textContent));
+      } catch {
+        // Ignore malformed inline state; queries will refetch cleanly on the client.
+      }
+    }
 
     createRoot(document.getElementById("root")!).render(
       React.createElement(React.StrictMode, null,
