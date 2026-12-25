@@ -126,32 +126,22 @@ const RouteWrapper = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export const AppProviders = ({ children }: { children: React.ReactNode }) => (
-  <>
-    <CookieConsentListener />
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      enableColorScheme
-      disableTransitionOnChange
-    >
+const App = () => (
+      <>
+      <CookieConsentListener />
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        enableColorScheme
+        disableTransitionOnChange
+      >
       <AuthProvider>
         <SeasonProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            {children}
-          </TooltipProvider>
-        </SeasonProvider>
-      </AuthProvider>
-    </ThemeProvider>
-    <SpeedInsights />
-  </>
-);
-
-export const AppRoutes = () => (
-  <>
+        <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
           <ScrollToTop />
           <Suspense fallback={<PageLoader />}>
             <PageTracker />
@@ -225,15 +215,15 @@ export const AppRoutes = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes></RouteWrapper>
           </Suspense>
-  </>
-);
+        </BrowserRouter>
+        </TooltipProvider>
+        </SeasonProvider>
+      </AuthProvider>
+    </ThemeProvider>
 
-const App = () => (
-  <AppProviders>
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
-  </AppProviders>
+    <SpeedInsights />
+    </>
+
 );
 
 export default App;
