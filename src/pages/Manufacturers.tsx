@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import CountryFlag from '@/components/CountryFlag';
 import { useState } from 'react';
 import { Trophy, Calendar, Car, Shield, Milestone, Flag } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -293,7 +294,7 @@ const Manufacturers = () => {
                           <p className="text-xs text-muted-foreground mt-0.5">{car.manufacturer}</p>
                           <div className="flex items-center gap-2 mt-1">
                             <span className="text-xs text-muted-foreground">{car.class}</span>
-                            <span className="text-xs">{car.countryFlag}</span>
+                            <CountryFlag flag={car.countryFlag} size="sm" />
                           </div>
                         </div>
                       </CardContent>

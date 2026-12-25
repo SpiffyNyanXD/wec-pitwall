@@ -14,7 +14,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { useDriverProfile } from '@/hooks/useDriverProfile';
 import NotFound from './NotFound';
-import { getFlagEmoji } from '@/lib/flagUtils';
+import { flagToCode } from '@/lib/countryFlags';
 import {
   CANONICAL_DRIVER_REDIRECTS,
   isDriverUuid,
@@ -45,7 +45,7 @@ const DriverHero = ({ driver, profile, age, team }: { driver: Driver; profile: D
       />
       <div className="relative flex flex-col md:flex-row gap-8 items-start">
         <div className="w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-6xl md:text-7xl shrink-0">
-          <CountryFlag code={profile?.nationality_code} flag={driver.countryFlag} size="lg" />
+          <CountryFlag code={profile?.nationality_code} flag={driver.countryFlag} size="xl" />
         </div>
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-3 mb-3">
@@ -236,7 +236,7 @@ const DriverProfile = () => {
   });
 
   const driver =
-    staticDriver ?? (dbDriverRow ? resolveDriverFromDbRow(dbDriverRow, getFlagEmoji) : undefined);
+    staticDriver ?? (dbDriverRow ? resolveDriverFromDbRow(dbDriverRow, (code: string) => flagToCode(code) ?? code) : undefined);
   const canonicalId = driver ? resolveCanonicalDriverSlug(driver.id) : undefined;
   const driverSeason = driver ? (getDriverSeason(driver.id) ?? (driver.id === 'deletraz-2024' ? 2024 : null)) : null;
   const team = driver?.teamId ? getTeamById(driver.teamId) : undefined;
@@ -375,7 +375,7 @@ const DriverProfile = () => {
                     <p className="font-bold text-foreground hover:text-primary transition-colors">
                       {[carNumber, driver.team, driver.class].filter(Boolean).join(' · ')}
                     </p>
-                    <p className="text-xs text-muted-foreground mt-1">{team.countryFlag} {team.country} &middot; {team.manufacturer}</p>
+                    <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1"><CountryFlag flag={team.countryFlag} size="sm" /> {team.country} &middot; {team.manufacturer}</p>
                   </Link>
                 ) : (
                   <div

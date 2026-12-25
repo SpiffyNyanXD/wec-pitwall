@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import CountryFlag from '@/components/CountryFlag';
 import { useEffect, useMemo, useState } from 'react';
 import { Calendar, MapPin, Clock, Trophy, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -128,7 +129,7 @@ const Schedule = () => {
           {/* Round & Flag */}
           <div className="flex items-center gap-3 md:w-32">
             <div className="w-11 h-11 md:w-12 md:h-12 rounded-xl bg-muted/50 flex items-center justify-center shrink-0">
-              <span className="text-2xl">{(race.flag as string) ?? '🏁'}</span>
+              <CountryFlag flag={race.flag as string} size="lg" />
             </div>
             <div className="md:hidden flex-1 min-w-0">
               <p className="text-xs text-muted-foreground uppercase tracking-wider">

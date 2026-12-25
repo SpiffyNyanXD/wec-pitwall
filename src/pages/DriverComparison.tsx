@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import CountryFlag from '@/components/CountryFlag';
 import { useQuery } from '@tanstack/react-query';
 import { AuthGate } from "@/components/AuthGate";
 import Header from '@/components/Header';
@@ -229,7 +230,7 @@ const DriverComparison = () => {
                 <p className="font-racing text-lg font-bold text-primary">{driver1.carNumber}</p>
                 <p className="font-bold text-foreground text-sm mt-1">{driver1.name}</p>
                 <p className="text-xs text-muted-foreground">{driver1.team}</p>
-                <p className="text-lg mt-1">{driver1.countryFlag}</p>
+                <p className="mt-1"><CountryFlag flag={driver1.countryFlag} size="md" /></p>
               </div>
               <div className="p-4 text-center flex items-center justify-center">
                 <span className="text-2xl font-black text-muted-foreground/30">VS</span>
@@ -238,7 +239,7 @@ const DriverComparison = () => {
                 <p className="font-racing text-lg font-bold text-primary">{driver2.carNumber}</p>
                 <p className="font-bold text-foreground text-sm mt-1">{driver2.name}</p>
                 <p className="text-xs text-muted-foreground">{driver2.team}</p>
-                <p className="text-lg mt-1">{driver2.countryFlag}</p>
+                <p className="mt-1"><CountryFlag flag={driver2.countryFlag} size="md" /></p>
               </div>
             </div>
 

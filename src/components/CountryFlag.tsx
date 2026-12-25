@@ -1,31 +1,42 @@
-import { useState } from 'react';
-import { flagToCode } from '@/lib/countryFlags';
+import { useEffect, useState } from 'react';
+import { countryNameFor, flagToCode } from '@/lib/countryFlags';
 
 type CountryFlagProps = {
-  /** ISO 3166-1 alpha-2 code, when the row has one. */
+  /** ISO 3166-1 alpha-2 (or alpha-3) code, when the row has one. */
   code?: string | null;
-  /** Emoji flag, which the static data and getFlagEmoji still use. */
+  /** Emoji flag or country code, which the static data and getFlagEmoji still use. */
   flag?: string | null;
-  /** Country name for the alt text and tooltip. */
+  /** Country name for the alt text and tooltip; falls back to a lookup by code. */
   label?: string | null;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 };
 
+/** Every size is an exact 3:2 box, the aspect ratio of the bundled 513x342 SVGs. */
 const SIZE_CLASSES: Record<NonNullable<CountryFlagProps['size']>, string> = {
   sm: 'h-4 w-6',
   md: 'h-6 w-9',
-  lg: 'h-12 w-20',
+  lg: 'h-12 w-[4.5rem]',
+  xl: 'h-12 w-[4.5rem] md:h-20 md:w-[7.5rem]',
 };
 
 const CountryFlag = ({ code, flag, label, size = 'sm', className = '' }: CountryFlagProps) => {
-  const [failed, setFailed] = useState(false);
   const resolved = flagToCode(code) ?? flagToCode(flag);
-  const fallback = flag?.trim() || '—';
+  const src = resolved ? `/flags/${resolved}.svg` : null;
 
-  if (!resolved || failed) {
+  // Track the failed source rather than a boolean: when the prop changes to a flag that
+  // does exist, the image must be attempted again instead of staying on the emoji.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  useEffect(() => {
+    setFailedSrc(null);
+  }, [src]);
+
+  const fallback = flag?.trim() || '🏁';
+  const name = label?.trim() || countryNameFor(resolved) || resolved || undefined;
+
+  if (!src || failedSrc === src) {
     return (
-      <span className={`inline-block leading-none ${className}`} aria-label={label ?? undefined}>
+      <span className={`inline-block leading-none ${className}`} aria-label={name}>
         {fallback}
       </span>
     );
@@ -33,13 +44,11 @@ const CountryFlag = ({ code, flag, label, size = 'sm', className = '' }: Country
 
   return (
     <img
-      src={`/flags/${resolved}.svg`}
-      alt={label ?? resolved}
-      title={label ?? resolved}
-      width={24}
-      height={16}
+      src={src}
+      alt={name ?? resolved ?? ''}
+      title={name ?? resolved ?? ''}
       loading="lazy"
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src)}
       className={`inline-block rounded-sm object-cover align-middle ${SIZE_CLASSES[size]} ${className}`}
     />
   );

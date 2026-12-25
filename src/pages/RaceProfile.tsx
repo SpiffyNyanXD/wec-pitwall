@@ -530,8 +530,8 @@ const RaceProfile = () => {
           className="glass-card p-6 md:p-8 mb-6 animate-fade-in"
         >
           <div className="flex flex-col md:flex-row md:items-start gap-6">
-            <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-muted/50 flex items-center justify-center text-5xl md:text-6xl shrink-0">
-              <CountryFlag flag={race.flag} size="lg" />
+            <div className="rounded-2xl bg-muted/50 flex items-center justify-center p-2 shrink-0">
+              <CountryFlag flag={race.flag} size="xl" />
             </div>
             
             <div className="flex-1">

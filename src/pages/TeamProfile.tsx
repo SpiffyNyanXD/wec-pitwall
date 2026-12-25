@@ -1,4 +1,5 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
+import CountryFlag from '@/components/CountryFlag';
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { useParams, Link } from 'react-router-dom';
@@ -75,7 +76,7 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
             to={href}
             className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
           >
-            <span className="text-2xl">{driver?.countryFlag}</span>
+            <CountryFlag flag={driver?.countryFlag} size="md" />
             <div>
               <p className="font-medium text-foreground">{driver?.name}</p>
               <p className="text-xs text-muted-foreground">Driver</p>
@@ -86,7 +87,7 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
             key={driver?.id}
             className="flex items-center gap-3 p-3 rounded-lg bg-muted/30"
           >
-            <span className="text-2xl">{driver?.countryFlag}</span>
+            <CountryFlag flag={driver?.countryFlag} size="md" />
             <div>
               <p className="font-medium text-foreground">{driver?.name}</p>
               <p className="text-xs text-muted-foreground">Driver</p>
@@ -207,7 +208,7 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
                   Le Mans 24h Only
                 </Badge>
               )}
-              <span className="text-2xl">{team.countryFlag}</span>
+              <CountryFlag flag={team.countryFlag} size="md" />
             </div>
 
             <Button
@@ -574,7 +575,7 @@ const TeamProfile = () => {
                   const cardInner = (
                     <>
                       <div className="flex items-center gap-3 mb-3">
-                        <span className="text-3xl">{driver?.countryFlag}</span>
+                        <CountryFlag flag={driver?.countryFlag} size="lg" />
                         <div>
                           <p className="font-bold text-foreground">{driver?.name}</p>
                           <p className="text-xs text-muted-foreground">{driver?.nationality}</p>
