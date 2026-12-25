@@ -15,7 +15,8 @@ import { circuits } from '@/data/wecData';
 
 
 const circuitSlugToDbName: Record<string, string> = {
-  'imola': 'Imola',
+  'qatar': 'Lusail',
+  'imola': 'Enzo e Dino Ferrari',
   'spa': 'Spa',
   'le-mans': 'Sarthe',
   'sao-paulo': 'Interlagos',
@@ -50,14 +51,15 @@ const CircuitDetail = () => {
       const dbCircuitName = circuitSlugToDbName[circuit.id];
       if (!dbCircuitName) return null;
 
-      const query = supabase
+      const { data, error } = await supabase
         .from('races')
-        .select('name, scheduled_date, duration_hours, status, start_time_utc');
-      const { data, error } = await (circuit.id === 'silverstone'
-        ? query.eq('circuit', dbCircuitName).neq('status', 'test').order('scheduled_date', { ascending: false }).limit(1)
-        : query.ilike('circuit', `%${dbCircuitName}%`)).maybeSingle();
+        .select('name, scheduled_date, duration_hours, status, start_time_utc')
+        .ilike('circuit', `%${dbCircuitName}%`)
+        .neq('status', 'test')
+        .order('scheduled_date', { ascending: false })
+        .limit(1);
       if (error) return null;
-      return data;
+      return data?.[0] ?? null;
     },
     staleTime: 1000 * 60 * 5,
     enabled: !!circuit?.id && !!supabase

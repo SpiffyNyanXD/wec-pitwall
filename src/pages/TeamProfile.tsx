@@ -3,6 +3,7 @@ import SEOHead from "@/components/SEOHead";
 import { useParams, Link } from 'react-router-dom';
 
 import { useTeamProfile } from '@/hooks/useTeamProfile';
+import { useSeasonByYear } from '@/hooks/useWecData';
 import { useQuery } from '@tanstack/react-query';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -247,19 +248,20 @@ const TeamProfile = () => {
   const profile = profileData as unknown as TeamProfileRow | null | undefined;
 
   // Use DB drivers instead of static data for current drivers list
+  const { seasonId: teamSeasonId } = useSeasonByYear(teamSeason);
+  const normalizedCarNumber = team?.carNumber.replace(/^#+/, '') ?? '';
   const { data: dbDrivers, error: dbDriversError, isLoading: isDriversLoading } = useQuery({
-    queryKey: ['team-drivers', team?.name],
+    queryKey: ['team-drivers', team?.name, teamSeasonId, normalizedCarNumber],
     queryFn: async () => {
-      if (!supabase || !team?.name) return [];
+      if (!supabase || !team?.name || !teamSeasonId) return [];
       const { data, error } = await supabase
         .from('drivers' as never)
         .select(`
           full_name,
-          cars!inner(team_name, car_number)
+          cars!inner(team_name, car_number, season_id)
         `)
-        // Car number is the stable identity; the team name is only a case-insensitive
-        // guard so the same number in another season cannot pull in the wrong crew.
-        .eq('cars.car_number', team.carNumber)
+        .eq('cars.season_id', teamSeasonId)
+        .eq('cars.car_number', normalizedCarNumber)
         .ilike('cars.team_name', team.name)
         .overrideTypes<TeamDriverRow[], { merge: false }>();
 
@@ -272,7 +274,7 @@ const TeamProfile = () => {
       }
       return data || [];
     },
-    enabled: !!team?.name && !!supabase,
+    enabled: !!team?.name && !!teamSeasonId && !!supabase,
     staleTime: 5 * 60 * 1000
   });
 
