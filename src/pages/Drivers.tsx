@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import CountryFlag from '@/components/CountryFlag';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Trophy, Flag, Medal, ChevronRight, Search, X } from 'lucide-react';
@@ -7,7 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import { drivers2024, drivers2026, getDriversByClass } from '@/data/wecData';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDriverProfile } from '@/hooks/useDriverProfile';
-import { getFlagEmoji } from '@/lib/flagUtils';
 import { resolveCanonicalDriverHref, resolveCanonicalDriverSlug } from '@/lib/driverLookup';
 
 
@@ -34,7 +34,7 @@ const Drivers = () => {
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-2xl font-racing">
-                {profile?.nationality_code ? getFlagEmoji(profile.nationality_code) : driver.countryFlag}
+                <CountryFlag code={profile?.nationality_code} flag={driver.countryFlag} size="md" />
               </div>
               <div>
                 <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">

@@ -1,3 +1,4 @@
+import CountryFlag from '@/components/CountryFlag';
 import { AUTH_ENABLED } from '@/lib/featureFlags';
 import { useState, useMemo } from 'react';
 import { Trophy, Users, User, Crown, Medal, Award, Lock } from 'lucide-react';
@@ -166,7 +167,7 @@ const StandingsWidget = () => {
               </span>
             )}
           </div>
-          <span className="text-sm">{driver.countryFlag}</span>
+          <CountryFlag flag={driver.countryFlag} size="sm" />
           <span className="flex-1 text-foreground text-sm truncate">{driver.displayName}</span>
           <span className="font-racing text-sm font-bold">{driver.points} <span className="text-xs text-muted-foreground">pts</span></span>
         </div>

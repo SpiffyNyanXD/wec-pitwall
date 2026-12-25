@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import CountryFlag from '@/components/CountryFlag';
 import NotFound from './NotFound';
 import { useEffect, useState } from 'react';
 import { toDate } from 'date-fns-tz';
@@ -530,7 +531,7 @@ const RaceProfile = () => {
         >
           <div className="flex flex-col md:flex-row md:items-start gap-6">
             <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-muted/50 flex items-center justify-center text-5xl md:text-6xl shrink-0">
-              {race.flag}
+              <CountryFlag flag={race.flag} size="lg" />
             </div>
             
             <div className="flex-1">
@@ -863,7 +864,7 @@ const RaceProfile = () => {
                             {/* Team + Drivers */}
                             <td className="py-3 px-2">
                               <div className="flex items-center gap-2">
-                                <span className="text-sm">{result.flag}</span>
+                                <CountryFlag flag={result.flag} />
                                 <div>
                                   <p className="font-medium text-foreground text-sm leading-tight">
                                     {(() => {

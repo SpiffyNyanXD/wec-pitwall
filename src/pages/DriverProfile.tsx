@@ -1,4 +1,5 @@
 import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import CountryFlag from '@/components/CountryFlag';
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -44,7 +45,7 @@ const DriverHero = ({ driver, profile, age, team }: { driver: Driver; profile: D
       />
       <div className="relative flex flex-col md:flex-row gap-8 items-start">
         <div className="w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-6xl md:text-7xl shrink-0">
-          {profile?.nationality_code ? getFlagEmoji(profile.nationality_code) : driver.countryFlag}
+          <CountryFlag code={profile?.nationality_code} flag={driver.countryFlag} size="lg" />
         </div>
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-3 mb-3">

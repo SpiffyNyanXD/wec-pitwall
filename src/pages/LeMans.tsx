@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import CountryFlag from '@/components/CountryFlag';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, Clock, Trophy, MapPin, Flag, ChevronRight } from 'lucide-react';
@@ -304,7 +305,7 @@ const LeMans = () => {
                       </h2>
                       <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                         <span className="flex items-center gap-1.5">
-                          <span className="text-lg">{nextRace.flag}</span>
+                          <CountryFlag flag={nextRace.flag} />
                           {nextRace.circuit}
                         </span>
                         <span className="flex items-center gap-1.5">

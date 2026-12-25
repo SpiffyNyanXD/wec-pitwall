@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import CountryFlag from '@/components/CountryFlag';
 import { Calendar, MapPin, Clock, ChevronRight } from 'lucide-react';
 import { races2025 } from '@/data/wecData';
 import { computeAllRaceStatuses } from '@/utils/raceStatus';
@@ -99,7 +100,7 @@ const CalendarWidget = () => {
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <span className="text-lg shrink-0">{race.flag ?? '🏁'}</span>
+                  <CountryFlag flag={race.flag} className="shrink-0" />
                   <div className="min-w-0 flex-1">
                     <h4 className="font-medium text-foreground text-sm truncate">{race.name}</h4>
                     <p className="text-xs text-muted-foreground flex items-center gap-1">
