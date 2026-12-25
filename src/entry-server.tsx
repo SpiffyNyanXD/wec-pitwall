@@ -179,9 +179,10 @@ export async function prefetchSharedData(): Promise<SharedPrefetchResult> {
       for (const [slug, dbName] of Object.entries(circuitSlugToDbName)) {
         const match = [...allRacesRes.data]
           .filter((r) => r.status !== 'test' && (r.circuit ?? '').toLowerCase().includes(dbName.toLowerCase()))
-          .sort((a, b) => String(b.scheduled_date).localeCompare(String(a.scheduled_date)))[0];
+          .sort((a, b) => String(b.scheduled_date ?? '').localeCompare(String(a.scheduled_date ?? '')))[0];
         if (match) {
           racesByCircuitSlug.set(slug, {
+            id: match.id,
             name: match.name,
             scheduled_date: match.scheduled_date,
             duration_hours: match.duration_hours,
@@ -358,8 +359,9 @@ export function buildRouteQueryClient(url: string, shared: SharedPrefetchResult)
   const driverMatch = url.match(/^\/drivers\/([^/]+)$/);
   if (driverMatch) {
     const id = driverMatch[1];
+    const lookupId = id === 'deletraz-2024' ? 'deletraz' : id;
     const allDrivers = [...drivers2026, ...drivers2025, ...drivers2024];
-    const driver = allDrivers.find((d) => d.id === id);
+    const driver = allDrivers.find((d) => d.id === lookupId);
     if (driver) {
       const profile = shared.driverProfilesByName.get(driver.name.toLowerCase());
       if (profile) {

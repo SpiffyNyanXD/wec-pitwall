@@ -153,10 +153,11 @@ function collectRoutes(serverMod, shared) {
   for (const driver of [
     ...(serverMod.drivers2026 ?? []),
     ...(serverMod.drivers2025 ?? []),
-    ...(serverMod.drivers2024 ?? []),
   ]) {
     if (driver?.id) routes.add(`/drivers/${driver.id}`);
   }
+  // 2024-only driver (Louis Delétraz) served under canonical year-suffixed slug
+  routes.add('/drivers/deletraz-2024');
 
   for (const team of [
     ...(serverMod.hypercars2026 ?? []),

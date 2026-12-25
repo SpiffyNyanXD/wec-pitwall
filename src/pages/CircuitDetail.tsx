@@ -11,7 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 
 
-import { circuits } from '@/data/wecData';
+import { circuits, hypercars2026 } from '@/data/wecData';
 
 
 const circuitSlugToDbName: Record<string, string> = {
@@ -51,15 +51,14 @@ const CircuitDetail = () => {
       const dbCircuitName = circuitSlugToDbName[circuit.id];
       if (!dbCircuitName) return null;
 
-      const { data, error } = await supabase
+      const query = supabase
         .from('races')
-        .select('name, scheduled_date, duration_hours, status, start_time_utc')
-        .ilike('circuit', `%${dbCircuitName}%`)
-        .neq('status', 'test')
-        .order('scheduled_date', { ascending: false })
-        .limit(1);
+        .select('id, name, scheduled_date, duration_hours, status, start_time_utc');
+      const { data, error } = await (circuit.id === 'silverstone'
+        ? query.eq('circuit', dbCircuitName).neq('status', 'test').order('scheduled_date', { ascending: false }).limit(1)
+        : query.ilike('circuit', `%${dbCircuitName}%`).neq('status', 'test').order('scheduled_date', { ascending: false }).limit(1)).maybeSingle();
       if (error) return null;
-      return data?.[0] ?? null;
+      return data ?? null;
     },
     staleTime: 1000 * 60 * 5,
     enabled: !!circuit?.id && !!supabase
@@ -228,14 +227,25 @@ const CircuitDetail = () => {
               <CardContent>
                 {race ? (
                   <div className="space-y-4">
-                    <p className="font-bold text-lg text-foreground">{race.name}</p>
+                    <Link
+                      to={`/race/${race.id}`}
+                      className="font-bold text-lg text-foreground hover:text-primary transition-colors inline-block"
+                    >
+                      {race.name}
+                    </Link>
                     <div className="flex flex-col space-y-2 text-muted-foreground">
                       <p>Date: {formatDateTime(race.scheduled_date)}</p>
-                      <p>Duration: {race.duration_hours} hours</p>
+                      {race.duration_hours && <p>Duration: {race.duration_hours} hours</p>}
                       <div className="flex items-center gap-2 mt-2">
                         Status: {getStatusBadge(race.status)}
                       </div>
                     </div>
+                    <Link
+                      to={`/race/${race.id}`}
+                      className="inline-flex items-center text-sm font-medium text-primary hover:underline"
+                    >
+                      View race details →
+                    </Link>
                   </div>
                 ) : (
                   <p className="text-muted-foreground">Race information not available yet.</p>
@@ -244,6 +254,39 @@ const CircuitDetail = () => {
             </Card>
           </div>
         </div>
+
+        <Card className="glass-card border-glass-border mt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between gap-2 text-lg">
+              <span>WEC Hypercar Teams</span>
+              <Link to="/teams" className="text-sm font-medium text-primary hover:underline">
+                All teams →
+              </Link>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {hypercars2026.map((team) => (
+                <Link
+                  key={team.id}
+                  to={`/teams/${team.id}`}
+                  className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 border border-border/50 hover:border-primary/50 transition-colors"
+                >
+                  <span
+                    className="font-racing text-sm font-bold px-2 py-1 rounded shrink-0"
+                    style={{ backgroundColor: `${team.color}25`, color: team.color }}
+                  >
+                    {team.carNumber}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">{team.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">{team.manufacturer}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </main>
     </div>
   );

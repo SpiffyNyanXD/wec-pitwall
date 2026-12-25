@@ -1,5 +1,6 @@
 import { AUTH_ENABLED } from '@/lib/featureFlags';
-import SEOHead from "@/components/SEOHead";
+import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { useParams, Link } from 'react-router-dom';
 
 import { useTeamProfile } from '@/hooks/useTeamProfile';
@@ -14,6 +15,7 @@ import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getTeamById, getDriverById, getTeamSeason, type Driver, type Team, getDriverByName } from '@/data/wecData';
+import { resolveCanonicalDriverHref, resolveCanonicalDriverHrefByName, resolveCanonicalDriverSlug } from '@/lib/driverLookup';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -53,24 +55,45 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
         <div className="p-3 rounded-lg bg-muted/30">
           <p className="text-xs text-muted-foreground mb-2">2026 Drivers</p>
           <div className="space-y-1">
-            {dbDrivers.map((d, i) => (
-              <p key={i} className="font-medium text-foreground text-sm">{d.full_name}</p>
-            ))}
+            {dbDrivers.map((d, i) => {
+              const href = resolveCanonicalDriverHrefByName(d.full_name);
+              return href ? (
+                <Link key={i} to={href} className="block font-medium text-foreground text-sm hover:text-primary transition-colors">
+                  {d.full_name}
+                </Link>
+              ) : (
+                <p key={i} className="font-medium text-foreground text-sm">{d.full_name}</p>
+              );
+            })}
           </div>
         </div>
-      ) : teamDrivers.map((driver) => (
-        <Link
-          key={driver?.id}
-          to={driver?.id && !String(driver.id).startsWith('db-driver-') ? `/drivers/${driver.id}` : '/drivers'}
-          className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
-        >
-          <span className="text-2xl">{driver?.countryFlag}</span>
-          <div>
-            <p className="font-medium text-foreground">{driver?.name}</p>
-            <p className="text-xs text-muted-foreground">Driver</p>
+      ) : teamDrivers.map((driver) => {
+        const href = driver?.id ? resolveCanonicalDriverHref(driver.id) : undefined;
+        return href ? (
+          <Link
+            key={driver.id}
+            to={href}
+            className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
+          >
+            <span className="text-2xl">{driver?.countryFlag}</span>
+            <div>
+              <p className="font-medium text-foreground">{driver?.name}</p>
+              <p className="text-xs text-muted-foreground">Driver</p>
+            </div>
+          </Link>
+        ) : (
+          <div
+            key={driver?.id}
+            className="flex items-center gap-3 p-3 rounded-lg bg-muted/30"
+          >
+            <span className="text-2xl">{driver?.countryFlag}</span>
+            <div>
+              <p className="font-medium text-foreground">{driver?.name}</p>
+              <p className="text-xs text-muted-foreground">Driver</p>
+            </div>
           </div>
-        </Link>
-      ))}
+        );
+      })}
 
       <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30">
         <Wrench className="w-5 h-5 text-muted-foreground" />
@@ -432,13 +455,49 @@ const TeamProfile = () => {
     ],
   };
 
+  const teamTitle = `${team.name}${team.carNumber ? ` ${team.carNumber}` : ''}${teamSeason ? ` (${teamSeason})` : ''} — WEC Pitwall`;
+  const teamDescription = `${team.name}${team.carNumber ? ` ${team.carNumber}` : ''} — FIA WEC team profile, car entries and driver lineup.`;
+  const rosterForSchema = (mappedDbDrivers.length > 0 ? mappedDbDrivers : teamDrivers)
+    .filter((d): d is NonNullable<typeof d> => Boolean(d?.name))
+    .map((d) => {
+      const slug = d.id && !String(d.id).startsWith('db-driver-') ? resolveCanonicalDriverSlug(d.id) : undefined;
+      return {
+        '@type': 'Person',
+        name: d.name,
+        ...(slug ? { url: `${BASE_URL}/drivers/${slug}` } : {}),
+      };
+    });
+  const sportsTeamJsonLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'SportsTeam',
+    name: team.name,
+    url: `${BASE_URL}/teams/${team.id}`,
+    sport: 'Endurance Racing',
+    description: profile?.bio || teamData.about || teamDescription,
+    ...(profile?.headquarters || teamData.base
+      ? {
+          location: {
+            '@type': 'Place',
+            name: profile?.headquarters || teamData.base,
+          },
+        }
+      : {}),
+    ...(rosterForSchema.length > 0 ? { athlete: rosterForSchema } : {}),
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title={`${team.name}${team.carNumber ? ` ${team.carNumber}` : ''}${teamSeason ? ` (${teamSeason})` : ''} — WEC Pitwall`}
-        description={`${team.name}${team.carNumber ? ` ${team.carNumber}` : ''} — FIA WEC team profile, car entries and driver lineup.`}
+        title={teamTitle}
+        description={teamDescription}
         url={`/teams/${team.id}`}
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Teams', url: '/teams' },
+          { name: team.name, url: `/teams/${team.id}` },
+        ]}
       />
+      <JsonLd data={sportsTeamJsonLd} />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div 
@@ -508,16 +567,12 @@ const TeamProfile = () => {
                 Current Drivers
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {(mappedDbDrivers.length > 0 ? mappedDbDrivers : teamDrivers).map((driver, index) => (
-                  <div
-                    key={driver?.id}
-                    className="animate-fade-in"
-                    style={{ animationDelay: `${0.4 + index * 0.1}s` }}
-                  >
-                    <Link 
-                      to={driver?.id && !String(driver.id).startsWith('db-driver-') ? `/drivers/${driver.id}` : '/drivers'}
-                      className="block p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors border border-border/50 hover:border-primary/50"
-                    >
+                {(mappedDbDrivers.length > 0 ? mappedDbDrivers : teamDrivers).map((driver, index) => {
+                  const canonicalHref = driver?.id && !String(driver.id).startsWith('db-driver-')
+                    ? resolveCanonicalDriverHref(driver.id)
+                    : resolveCanonicalDriverHrefByName(driver?.name);
+                  const cardInner = (
+                    <>
                       <div className="flex items-center gap-3 mb-3">
                         <span className="text-3xl">{driver?.countryFlag}</span>
                         <div>
@@ -535,9 +590,29 @@ const TeamProfile = () => {
                           <span className="text-muted-foreground ml-1">Le Mans</span>
                         </div>
                       </div>
-                    </Link>
-                  </div>
-                ))}
+                    </>
+                  );
+                  return (
+                    <div
+                      key={driver?.id}
+                      className="animate-fade-in"
+                      style={{ animationDelay: `${0.4 + index * 0.1}s` }}
+                    >
+                      {canonicalHref ? (
+                        <Link
+                          to={canonicalHref}
+                          className="block p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors border border-border/50 hover:border-primary/50"
+                        >
+                          {cardInner}
+                        </Link>
+                      ) : (
+                        <div className="block p-4 rounded-lg bg-muted/30 border border-border/50">
+                          {cardInner}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

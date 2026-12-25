@@ -8,6 +8,7 @@ import { drivers2024, drivers2026, getDriversByClass } from '@/data/wecData';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDriverProfile } from '@/hooks/useDriverProfile';
 import { getFlagEmoji } from '@/lib/flagUtils';
+import { resolveCanonicalDriverHref, resolveCanonicalDriverSlug } from '@/lib/driverLookup';
 
 
 const Drivers = () => {
@@ -26,16 +27,10 @@ const Drivers = () => {
 
   const DriverCard = ({ driver, index }: { driver: typeof drivers2024[0]; index: number }) => {
     const { data: profile } = useDriverProfile(driver.name);
+    const canonicalHref = resolveCanonicalDriverHref(driver.id);
 
-    return (
-      <div
-        className="animate-fade-in"
-        style={{ animationDelay: `${index * 0.05}s` }}
-      >
-        <Link
-          to={`/drivers/${driver.id}`}
-          className="group glass-card p-5 flex flex-col gap-4 hover:border-primary/50 transition-all duration-300 h-full"
-        >
+    const cardBody = (
+      <div className={`group glass-card p-5 flex flex-col gap-4 transition-all duration-300 h-full ${canonicalHref ? 'hover:border-primary/50' : ''}`}>
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/30 to-secondary/30 flex items-center justify-center text-2xl font-racing">
@@ -88,9 +83,19 @@ const Drivers = () => {
               <span className="text-xs text-muted-foreground">|</span>
               <span className="text-sm text-muted-foreground">{driver.nationality}</span>
             </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+            {canonicalHref && (
+              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+            )}
           </div>
-        </Link>
+      </div>
+    );
+
+    return (
+      <div
+        className="animate-fade-in"
+        style={{ animationDelay: `${index * 0.05}s` }}
+      >
+        {canonicalHref ? <Link to={canonicalHref}>{cardBody}</Link> : cardBody}
       </div>
     );
   };
@@ -163,10 +168,13 @@ const Drivers = () => {
                 ? [...drivers2026.filter(d => d.class === 'LMGT3'), ...getDriversByClass('LMGT3')]
                 : getDriversByClass(carClass);
             const seenDrivers = new Set<string>();
+            const seenSlugs = new Set<string>();
             const allClassDrivers = mergedDrivers.filter((d) => {
-              const key = normalize(d.name.trim());
-              if (seenDrivers.has(key)) return false;
-              seenDrivers.add(key);
+              const nameKey = normalize(d.name.trim());
+              const slugKey = resolveCanonicalDriverSlug(d.id) ?? d.id;
+              if (seenDrivers.has(nameKey) || seenSlugs.has(slugKey)) return false;
+              seenDrivers.add(nameKey);
+              seenSlugs.add(slugKey);
               return true;
             });
 

@@ -1,9 +1,1765 @@
 {
   "cleanUrls": true,
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/drivers/buemi",
+      "destination": "/drivers/sebastien-buemi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/hartley",
+      "destination": "/drivers/brendon-hartley-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/hirakawa",
+      "destination": "/drivers/ryo-hirakawa-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/estre",
+      "destination": "/drivers/estre-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/lotterer",
+      "destination": "/drivers/andre-lotterer-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/vanthoor",
+      "destination": "/drivers/vanthoor-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/fuoco",
+      "destination": "/drivers/antonio-fuoco-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/molina",
+      "destination": "/drivers/miguel-molina-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/nielsen",
+      "destination": "/drivers/nicklas-nielsen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/nato",
+      "destination": "/drivers/norman-nato-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/deletraz",
+      "destination": "/drivers/deletraz-2024",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/sorensen",
+      "destination": "/drivers/marco-srensen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000001",
+      "destination": "/drivers/harry-tincknell-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000002",
+      "destination": "/drivers/marco-srensen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000011",
+      "destination": "/drivers/antonio-felix-da-costa-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000010",
+      "destination": "/drivers/norman-nato-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000009",
+      "destination": "/drivers/will-stevens-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000014",
+      "destination": "/drivers/dries-vanthoor-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000012",
+      "destination": "/drivers/kevin-magnussen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000013",
+      "destination": "/drivers/raffaele-marciello-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000015",
+      "destination": "/drivers/andre-lotterer-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000016",
+      "destination": "/drivers/luis-felipe-derani-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000017",
+      "destination": "/drivers/mathys-jaubert-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000020",
+      "destination": "/drivers/daniel-juncadella-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000018",
+      "destination": "/drivers/mathieu-jaminet-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000019",
+      "destination": "/drivers/paul-loup-chatin-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000022",
+      "destination": "/drivers/rene-rast-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000021",
+      "destination": "/drivers/robin-frijns-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000023",
+      "destination": "/drivers/sheldon-van-der-linde-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000025",
+      "destination": "/drivers/earl-bamber-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000024",
+      "destination": "/drivers/jack-aitken-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000027",
+      "destination": "/drivers/nicklas-nielsen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000028",
+      "destination": "/drivers/antonio-giovinazzi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000030",
+      "destination": "/drivers/malthe-jakobsen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000029",
+      "destination": "/drivers/jensen-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000032",
+      "destination": "/drivers/logan-sargeant-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000033",
+      "destination": "/drivers/sebastian-priaulx-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000003",
+      "destination": "/drivers/kamui-kobayashi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000005",
+      "destination": "/drivers/estre-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000004",
+      "destination": "/drivers/nyck-de-vries-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000007",
+      "destination": "/drivers/brendon-hartley-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000008",
+      "destination": "/drivers/ryo-hirakawa-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000006",
+      "destination": "/drivers/sebastien-buemi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000034",
+      "destination": "/drivers/philip-hanson-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000036",
+      "destination": "/drivers/alex-lynn-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000035",
+      "destination": "/drivers/vanthoor-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000041",
+      "destination": "/drivers/charlie-eastwood-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000044",
+      "destination": "/drivers/alessio-rovera-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000042",
+      "destination": "/drivers/francois-heriau-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000043",
+      "destination": "/drivers/simon-mann-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000045",
+      "destination": "/drivers/gray-newell-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000046",
+      "destination": "/drivers/ian-james-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000038",
+      "destination": "/drivers/james-cottingham-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000039",
+      "destination": "/drivers/jonny-edgar-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000049",
+      "destination": "/drivers/davide-rigon-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000048",
+      "destination": "/drivers/francesco-castellacci-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000047",
+      "destination": "/drivers/thomas-flohr-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000050",
+      "destination": "/drivers/thomas-fleming-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000052",
+      "destination": "/drivers/maxime-martin-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000053",
+      "destination": "/drivers/timur-boguslavskiy-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000054",
+      "destination": "/drivers/anthony-mcintosh-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000056",
+      "destination": "/drivers/parker-thompson-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000058",
+      "destination": "/drivers/ben-tuck-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000059",
+      "destination": "/drivers/tom-van-rompuy-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000060",
+      "destination": "/drivers/johannes-zelger-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000062",
+      "destination": "/drivers/lin-hodenius-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000061",
+      "destination": "/drivers/matteo-cressoni-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000065",
+      "destination": "/drivers/giammarco-levorato-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40000004-0000-0000-0000-000000000067",
+      "destination": "/drivers/richard-lietz-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/4c5a3869-4dce-4768-b8b9-8b0b336d99db",
+      "destination": "/drivers/harry-tincknell-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/4ab6794f-09c3-42f8-8076-cd63d44fb9da",
+      "destination": "/drivers/ross-gunn-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/29811bad-4ab9-4f51-b23b-d3588d26be2d",
+      "destination": "/drivers/tom-gamble-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/19484041-e3c1-4bea-88d8-4e7624240168",
+      "destination": "/drivers/alex-riberas-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/00bf254f-0569-4930-9c42-4aadb47b53d2",
+      "destination": "/drivers/marco-srensen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/e2a3c58f-4000-4daa-a8b3-a06edce2cb82",
+      "destination": "/drivers/deangelis-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/64b90d15-a390-4a89-8ac8-b7d4169cad6c",
+      "destination": "/drivers/alex-lynn-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b7f1c2d3-4a5b-4c6d-8e7f-9a0b1c2d3e41",
+      "destination": "/drivers/deletraz-2024",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/07269f4e-7c5d-448b-a35b-8c3df6cdac27",
+      "destination": "/drivers/norman-nato-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f9667aa9-35db-4684-a0b5-4e296ffb7ad5",
+      "destination": "/drivers/will-stevens-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/acdb7dd4-0205-4846-852b-e8491f5cb915",
+      "destination": "/drivers/dries-vanthoor-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/e41d729b-5560-4f34-b326-7b8120f99ce2",
+      "destination": "/drivers/kevin-magnussen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/e421c2b9-e125-4729-9ee9-3d4bb4cd0461",
+      "destination": "/drivers/raffaele-marciello-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/813af6a5-8167-438d-b3ee-62d916cad84f",
+      "destination": "/drivers/andre-lotterer-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/82dfb003-8a0f-470f-9a37-4c658d482f8f",
+      "destination": "/drivers/luis-felipe-derani-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/9552c863-8fbe-4989-a60b-5aea6bef9243",
+      "destination": "/drivers/mathys-jaubert-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d02d3393-c805-4dce-825f-4638937fdc57",
+      "destination": "/drivers/daniel-juncadella-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/e32cccd8-f5ba-4f6d-a7f1-9046134a2827",
+      "destination": "/drivers/mathieu-jaminet-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/1b0936b4-ba15-4123-9492-98345ab84d59",
+      "destination": "/drivers/paul-loup-chatin-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/4de3ad25-b769-47f9-bf41-513c8c17c3a9",
+      "destination": "/drivers/rene-rast-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8b7beded-d32d-4810-83ca-f0960f3f2ede",
+      "destination": "/drivers/robin-frijns-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/57024eb8-440b-4566-9a15-0b114b8b153f",
+      "destination": "/drivers/sheldon-van-der-linde-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5b35fdc4-97ff-4ddf-8cbb-502481afd9c0",
+      "destination": "/drivers/antonio-felix-da-costa-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/bb171894-be5f-4a22-9ae3-01cbbf2c5a83",
+      "destination": "/drivers/charles-milesi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/9a52190a-76ef-437a-ab83-cd0da3842f26",
+      "destination": "/drivers/ferdinand-habsburg-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/236fe286-7862-471a-84cf-84bf07238705",
+      "destination": "/drivers/frederic-makowiecki-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/fe9ac533-fb5d-4234-9f74-267e976b1835",
+      "destination": "/drivers/jules-gounon-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b75db284-098c-4e90-b4e9-8c2fec9a00e6",
+      "destination": "/drivers/victor-martins-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8512749b-8add-42e8-8742-e0fbfa632841",
+      "destination": "/drivers/earl-bamber-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/01623c94-d1c0-4b29-a13e-6611ebf0ce7f",
+      "destination": "/drivers/jack-aitken-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/25795839-0a42-4d1d-9842-2acf0d51e18e",
+      "destination": "/drivers/sebastien-bourdais-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/6b235e77-b242-416d-bf42-41afc5e282f6",
+      "destination": "/drivers/antonio-fuoco-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/11f5595e-385d-4d21-8874-2f998a8be5f1",
+      "destination": "/drivers/miguel-molina-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/a31b871c-0a33-4a62-a511-190df1fef158",
+      "destination": "/drivers/nicklas-nielsen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/6c53529a-6993-448d-876b-d037602c8ea6",
+      "destination": "/drivers/alessandro-pier-guidi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/95efee38-bcde-427a-bacd-d6736fe6977e",
+      "destination": "/drivers/antonio-giovinazzi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d2591025-9b63-445f-8102-21dee86726f0",
+      "destination": "/drivers/james-calado-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/ed7dbe09-4b0d-4126-971d-55b81f5d0989",
+      "destination": "/drivers/kamui-kobayashi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f1705496-852e-498b-ab44-ead011198bbe",
+      "destination": "/drivers/mike-conway-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3e21bb49-fb90-4851-8955-ef4045ffd6c7",
+      "destination": "/drivers/nyck-de-vries-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/1f1f5305-ea42-47fc-b5fc-c8c9ea9bba9c",
+      "destination": "/drivers/brendon-hartley-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/563e6c85-da29-4158-857f-9f89a3808001",
+      "destination": "/drivers/ryo-hirakawa-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/540732f2-4de5-4584-8134-b4f1e4fba662",
+      "destination": "/drivers/sebastien-buemi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/09718486-6341-495d-997a-dff9bdbcb49b",
+      "destination": "/drivers/philip-hanson-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/0654bdfb-4500-4b51-bf5d-2dc36af79826",
+      "destination": "/drivers/robert-kubica-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8b18dbf1-39c9-4ddd-90e1-f455f968d37c",
+      "destination": "/drivers/yifei-ye-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5f157453-f65d-4962-8824-f5145dd199e7",
+      "destination": "/drivers/nick-cassidy-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d2fb42e4-cd95-41c8-83c5-f854994e042a",
+      "destination": "/drivers/paul-di-resta-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/51398060-4342-42bf-80db-f0d9bf25adbd",
+      "destination": "/drivers/stoffel-vandoorne-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/92cd13ab-720f-4151-af5e-536f2580431c",
+      "destination": "/drivers/loic-duval-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8a91c96c-0823-409f-b1b9-f5f07f3043dc",
+      "destination": "/drivers/malthe-jakobsen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/58884314-0c96-4af3-b350-4fbb99eb5737",
+      "destination": "/drivers/theo-pourchaire-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f5c4e49e-dcd4-45a0-96fa-9ed57485401c",
+      "destination": "/drivers/antares-au-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c53dce6e-3b4b-409b-aa2d-404e65642c8d",
+      "destination": "/drivers/marvin-kirchhofer-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/4c89c946-24b2-4e48-89dc-9238a9f78940",
+      "destination": "/drivers/thomas-fleming-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/6ab90e14-8f36-4756-aab7-3ffcd37e774d",
+      "destination": "/drivers/alessio-rovera-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/e26c3dbb-c7b0-40e3-8e9e-e2c8cd0d863a",
+      "destination": "/drivers/francois-heriau-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/50ffe20f-69c0-4f9a-b9df-121c46563e5b",
+      "destination": "/drivers/simon-mann-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/e716f53f-231e-4b1e-959d-8b13c418edb3",
+      "destination": "/drivers/eduardo-barrichello-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/2cb22611-1597-4c33-96bf-729a5abee368",
+      "destination": "/drivers/gray-newell-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/700ab95f-a206-435e-9232-cd3d0597874b",
+      "destination": "/drivers/jonny-adam-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/631a772a-6ef6-4252-a82b-0d69147ce052",
+      "destination": "/drivers/ian-james-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d73a8a99-705e-4d39-aed7-bb6a5542e211",
+      "destination": "/drivers/mattia-drudi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/26e99fe2-0b27-495f-8b53-f90ff50076a9",
+      "destination": "/drivers/zacharie-robichon-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/52738450-e241-4495-929f-1f87fae54f9a",
+      "destination": "/drivers/augusto-farfus-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5545e999-aeb5-4aa8-be57-f868267eef3d",
+      "destination": "/drivers/darren-leung-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d4b090e1-d8c7-42d6-a58a-3a9e4d9d9240",
+      "destination": "/drivers/sean-gelael-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f03ca1c4-7b17-44fb-8066-d7e535731fe5",
+      "destination": "/drivers/ben-keating-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/1d41149c-360e-4fbe-9387-f961635d142e",
+      "destination": "/drivers/jonny-edgar-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/747d904d-3bd7-4b16-9c67-f7bd776850d8",
+      "destination": "/drivers/nicky-catsburg-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/476e9f45-afe6-4ab1-b074-04f2dc0e7603",
+      "destination": "/drivers/charlie-eastwood-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c825dab1-bf4e-4ae3-b7a7-9daf65c2404b",
+      "destination": "/drivers/peter-dempsey-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/6e990beb-6e64-4ab0-8d96-bcc5d62105e6",
+      "destination": "/drivers/salih-yoluc-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/bfa128d5-3d7e-43f4-b6a0-e5c30d95cdcf",
+      "destination": "/drivers/davide-rigon-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/758efc51-ae40-403b-b6e7-8849a26b54a7",
+      "destination": "/drivers/francesco-castellacci-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/df4e5c77-c54f-4203-bf73-0113b56aa696",
+      "destination": "/drivers/thomas-flohr-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8c7ccffe-fb12-4088-8c47-449e5fe949c8",
+      "destination": "/drivers/alexander-west-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/a9b7add3-3334-475d-8b17-2a474551003f",
+      "destination": "/drivers/benjamin-goethe-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/731473fa-969c-42f4-801c-4e2fc94fa3a4",
+      "destination": "/drivers/finn-gehrsitz-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/1a32f6fa-e223-44d8-9266-1100e1bafce7",
+      "destination": "/drivers/martin-berry-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/4db4d808-7fcd-4817-8413-4cb3cebdd0d4",
+      "destination": "/drivers/maxime-martin-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/21b5e5c1-1f6d-4b84-901e-46520f27c167",
+      "destination": "/drivers/rui-andrade-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/1ff6a5e6-52bb-42df-bdc0-8a7c4e9bdb4a",
+      "destination": "/drivers/anthony-mcintosh-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/6c380004-6d3b-4b5e-97ef-189fcc466fe2",
+      "destination": "/drivers/daniel-harper-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f8c632ce-0663-43b9-b005-3e4295b4a316",
+      "destination": "/drivers/parker-thompson-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/44b836a4-926c-48ad-86e1-777a562bfc7b",
+      "destination": "/drivers/ben-tuck-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/04550c9c-3d7f-4851-b2c1-9f9bc712975b",
+      "destination": "/drivers/eric-powell-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8db2ec70-7ff2-47e1-b22a-074a2e2da9cf",
+      "destination": "/drivers/sebastian-priaulx-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3f65896c-53de-4eed-9654-26b251b83968",
+      "destination": "/drivers/esteban-masson-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/55ba3fe6-80a6-4e44-879c-89fb62a05b5c",
+      "destination": "/drivers/hadrien-david-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5059d201-fae3-4b74-bde6-bfcf2b052af3",
+      "destination": "/drivers/tom-van-rompuy-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7ee16f23-5327-46c0-b2a3-7fa0d380e5f8",
+      "destination": "/drivers/johannes-zelger-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b878bf24-124a-4106-9af7-101abcb3396e",
+      "destination": "/drivers/lin-hodenius-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3c41e265-07b9-4226-8117-04489bc8ffc6",
+      "destination": "/drivers/matteo-cressoni-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/ce5cb466-0345-4dfc-8c57-6fa8d3e949a7",
+      "destination": "/drivers/clemens-schmid-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f0d236c6-a33d-475d-82b1-72a628591259",
+      "destination": "/drivers/jose-maria-lopez-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/a3a3d0cf-feb0-48ba-972f-96b800ee8a05",
+      "destination": "/drivers/petru-umbrarescu-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/eadf3afe-d55d-4fa2-8d8f-0b6c826e8ebf",
+      "destination": "/drivers/giammarco-levorato-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b5ff861d-fcb4-441a-afbd-4d9875f9a251",
+      "destination": "/drivers/logan-sargeant-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/70ed5180-6be6-406d-a36a-975148ce5c02",
+      "destination": "/drivers/stefano-gattuso-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c18bf5b2-7647-481d-8476-e1e6d84f9580",
+      "destination": "/drivers/ayhancan-guven-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d030ad8f-eb8c-4ffa-9d63-3723949429fc",
+      "destination": "/drivers/james-cottingham-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/fe76456c-bfd7-4982-838a-ec7a9c482e95",
+      "destination": "/drivers/timur-boguslavskiy-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/82908bbe-187a-4dcd-9cde-63dc85b7b8c8",
+      "destination": "/drivers/riccardo-pera-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f84f6ed5-2a86-499a-8e24-9d9fa78e67d1",
+      "destination": "/drivers/richard-lietz-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/22f5682a-100c-4ba9-840e-daab7699ff95",
+      "destination": "/drivers/yasser-shahin-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/02df8017-3894-511e-86ca-36e67e12e558",
+      "destination": "/drivers/tincknell-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/2f1380a8-41fb-557b-a269-09a79180cda1",
+      "destination": "/drivers/gunn-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/eab89014-d3a1-50b2-88e6-1028a94e1c29",
+      "destination": "/drivers/gamble-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3e0399fc-14e9-500c-9dfa-d4a47c9cc870",
+      "destination": "/drivers/riberas-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3cee4ad2-0f21-533f-a68f-d654ec3cf003",
+      "destination": "/drivers/deangelis-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/75b84b1b-b1d1-5fdb-b4fc-9efe003ce8c8",
+      "destination": "/drivers/lynn-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/e990350d-62c6-55c3-917c-057b8e093f86",
+      "destination": "/drivers/nato-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/0e223e49-1ad3-5360-8882-fcaeecb5228e",
+      "destination": "/drivers/stevens-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c2977d04-a6f5-58f1-9f5d-483ee67dd5f5",
+      "destination": "/drivers/vanthoor-dries-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/575ebe2a-b94e-5911-a621-6d9762950970",
+      "destination": "/drivers/magnussen-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/399875fe-98f2-5cec-8a5f-053b47bd38a0",
+      "destination": "/drivers/marciello-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/18308c70-3e68-52ba-a91e-3ee563e47adb",
+      "destination": "/drivers/rast-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/05c0b9ba-51bc-5517-b542-f4d95597f890",
+      "destination": "/drivers/frijns-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c92480c8-e493-541b-821a-90cf1048d8a8",
+      "destination": "/drivers/vanderlinde-s-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/707628b9-7aab-5703-9cfc-eca0ffd28412",
+      "destination": "/drivers/jack-aitken-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5c70ab66-a33a-527b-8b86-e6e35d89c382",
+      "destination": "/drivers/milesi-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b98864c6-63e5-54d7-b31a-9021cff00667",
+      "destination": "/drivers/habsburg-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/ba859e67-98ae-5474-9d4a-1b29e5532d13",
+      "destination": "/drivers/chatin-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/2fd58806-bc69-55e2-be76-1c9e9d85c7bb",
+      "destination": "/drivers/makowiecki-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5ec497ca-5892-538f-8a30-91f00715777c",
+      "destination": "/drivers/gounon-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/fd0a667b-ce87-501b-b9ec-417f6f779794",
+      "destination": "/drivers/schumacher-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7eab6b0f-7ff3-53b2-8005-178290c8495a",
+      "destination": "/drivers/bamber-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f63e2225-a9b8-56e6-b9a5-907e25bb946f",
+      "destination": "/drivers/button-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5170d5d5-e929-50ca-b398-4b7f3ffa7d22",
+      "destination": "/drivers/bourdais-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/39aac3ad-5eb5-5e25-8932-63c96c416873",
+      "destination": "/drivers/mathieu-jaminet-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/6164e857-0d9d-5628-9a6c-613d16d80353",
+      "destination": "/drivers/fuoco-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d454c020-eb76-5ea3-9c12-6bb8cb0d7d71",
+      "destination": "/drivers/molina-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/ad57de53-12ee-5580-a76c-6afa300bdf7d",
+      "destination": "/drivers/nielsen-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5f65df65-6b49-52ff-babe-27430b506de8",
+      "destination": "/drivers/pier-guidi-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/97b8fc51-3c2e-5b5b-a577-ebb5204bd7ec",
+      "destination": "/drivers/giovinazzi-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3defe69a-ea1f-5282-8b65-3068fd53c59a",
+      "destination": "/drivers/calado-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/a5848e0e-1640-5fb9-98e8-b9fd00d0a122",
+      "destination": "/drivers/estre-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/553454f2-584f-592d-9c91-48676520e5ea",
+      "destination": "/drivers/vanthoor-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/073bdaf1-3359-5b73-90ef-f3ce216bfef1",
+      "destination": "/drivers/jose-maria-lopez-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/64301b4e-e829-50ed-ac90-8cfc7f444af0",
+      "destination": "/drivers/kobayashi-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/a0c07a43-e0c5-5253-adcc-2405a6c09a53",
+      "destination": "/drivers/conway-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f849304e-3dee-5d0e-a504-eff7d8dc30e9",
+      "destination": "/drivers/delacruz-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/785a9fcd-30d5-579e-ba97-d1c7cb87df69",
+      "destination": "/drivers/hartley-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/0e6e7c7e-dfa7-5c52-807c-c77c500471eb",
+      "destination": "/drivers/hirakawa-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d6359046-6a06-548f-b626-2875bacd4df1",
+      "destination": "/drivers/buemi-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3cac587b-4be6-5a9d-b393-a95cbb1da6ae",
+      "destination": "/drivers/philip-hanson-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/bcb487be-d1e7-5317-bf8d-332ec3e0a69c",
+      "destination": "/drivers/robert-kubica-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/dff3fb55-da94-5547-bb08-3fa8abca19ce",
+      "destination": "/drivers/yifei-ye-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3366228c-e986-516c-b252-983952129bcb",
+      "destination": "/drivers/vergne-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/2dd37bf8-84c0-568a-8e25-50f3f0eaf908",
+      "destination": "/drivers/jensen-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/2b8719c3-831f-5591-a285-63f6e7e92e37",
+      "destination": "/drivers/diresta-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/1b9fc9c5-48e3-540a-8fa4-b073c107e0ad",
+      "destination": "/drivers/duval-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/017ecf10-3a78-5920-bf50-f1ea1c76332b",
+      "destination": "/drivers/jakobsen-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/9350a9a0-a178-5a2b-a0a4-03fa5060d2ac",
+      "destination": "/drivers/vandoorne-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5cd35502-aac0-58f5-915e-63a686a6a041",
+      "destination": "/drivers/theo-pourchaire-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/57e15c44-1d08-52f8-88db-9b1031d860d7",
+      "destination": "/drivers/anthony-mcintosh-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7fdd9bc1-0581-5a2f-98e4-0e0af2b50b85",
+      "destination": "/drivers/eduardo-barrichello-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/183e0092-f48e-5bd5-b77d-084004c144c2",
+      "destination": "/drivers/alessio-rovera-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/87a298c8-0620-5a07-be86-a7b5f31c46f8",
+      "destination": "/drivers/francois-heriau-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b5503c3f-b663-556f-9ebb-2411bc6317c7",
+      "destination": "/drivers/simon-mann-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/26c695ab-f651-5e9f-acb5-ff36a5aa87f5",
+      "destination": "/drivers/ian-james-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b76a3da9-660d-5521-b198-c340cc5aa083",
+      "destination": "/drivers/mattia-drudi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d8145fd2-dac8-5e29-93ce-7597ae384e20",
+      "destination": "/drivers/zacharie-robichon-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/23bdc5e4-617b-591d-852c-56037587ca46",
+      "destination": "/drivers/augusto-farfus-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/fc95bf41-5280-548b-9cdf-8e29bbc254b1",
+      "destination": "/drivers/timur-boguslavskiy-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/ddf2899e-e06f-5f48-9860-8811cbc1ecb1",
+      "destination": "/drivers/yasser-shahin-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f2626897-db09-5284-a79d-0fc58a65c208",
+      "destination": "/drivers/ben-keating-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/0e1e73c5-531e-5ad2-951d-18c1aba059d3",
+      "destination": "/drivers/daniel-juncadella-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/a4773beb-dee2-5818-9a8a-cd5e624cc41d",
+      "destination": "/drivers/jonny-edgar-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/97223d04-e52e-560f-8aee-7f3e4fa00f12",
+      "destination": "/drivers/davide-rigon-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7eb522fd-fc1f-5276-9848-c86d150620da",
+      "destination": "/drivers/francesco-castellacci-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5fe72adf-e65a-50a2-955f-7abcf3215151",
+      "destination": "/drivers/thomas-flohr-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7751094e-4f3d-5e7a-a85b-4979181f2758",
+      "destination": "/drivers/james-cottingham-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c07b2b2e-a78e-53b4-95f7-3c269db3429a",
+      "destination": "/drivers/matteo-cressoni-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3b414cbf-a099-5f6e-bf5c-934c8465b824",
+      "destination": "/drivers/lin-hodenius-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/e71cb620-9ca3-5f12-b6e5-a2fd28901174",
+      "destination": "/drivers/martin-berry-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/67c51bcb-2723-5b02-a51b-f7046b75bbff",
+      "destination": "/drivers/maxime-martin-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/39d2f2c7-45ff-56ec-96e5-e271a5b70d04",
+      "destination": "/drivers/ben-tuck-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b98fa9fd-0e9b-5797-aa77-e6c8a98936a6",
+      "destination": "/drivers/esteban-masson-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/a89c7ae9-61e3-53de-98b3-7d4381cd70f1",
+      "destination": "/drivers/finn-gehrsitz-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/e5092af2-9f2d-5009-b005-3549ada4d5d0",
+      "destination": "/drivers/charlie-eastwood-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/95cf7519-54a8-507d-ae96-2e916e733c3c",
+      "destination": "/drivers/rui-andrade-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/515ca92d-f9ad-5d35-ae6d-b38437ffaef4",
+      "destination": "/drivers/tom-van-rompuy-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/22ba8b0c-8cda-5458-b0ec-94ec54bf456b",
+      "destination": "/drivers/clemens-schmid-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/68367834-acc8-51e6-a793-e5dd2f502253",
+      "destination": "/drivers/jose-maria-lopez-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/97cc9ef2-dd85-5055-863f-f5faa9103362",
+      "destination": "/drivers/petru-umbrarescu-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/a2f1f363-6d9e-5ed8-9458-b491283d0675",
+      "destination": "/drivers/giammarco-levorato-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/9d1ea1d2-7ac8-5f6e-827d-f1437ec7341e",
+      "destination": "/drivers/stefano-gattuso-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8bc71b87-3283-5264-9f84-f3dca8273e35",
+      "destination": "/drivers/antares-au-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3b8bcd98-2dec-5c06-a540-2e8d9a84b4fa",
+      "destination": "/drivers/riccardo-pera-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/15011621-7777-5ddb-8084-b042f16947d8",
+      "destination": "/drivers/richard-lietz-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8ae2fdc2-d7f6-5625-a597-4e3881794d96",
+      "destination": "/drivers/darren-leung-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b381fea9-604a-5ca9-aa1f-62c95ef131a1",
+      "destination": "/drivers/sean-gelael-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c0bf6db8-33f3-55a3-9279-8568d8ae0c15",
+      "destination": "/drivers/lotterer-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8f4cf72c-be1f-5ffb-b602-d6873ce2a4f0",
+      "destination": "/drivers/mathys-jaubert-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7a58f240-06b9-5dc4-9101-41af3fc1daf3",
+      "destination": "/drivers/antonio-felix-da-costa-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/700f5415-b00d-5b05-9545-b25f0a0f3921",
+      "destination": "/drivers/deletraz-2024",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/968739ea-60e8-5a44-ad2c-a686ea3dc157",
+      "destination": "/drivers/theo-pourchaire-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/65f68e01-773f-52fc-97fe-5cfea727a6dd",
+      "destination": "/drivers/nicky-catsburg-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/4575b3b2-ef79-5e94-a5de-5b3a1d3af8e5",
+      "destination": "/drivers/esteban-masson-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5012da9b-fd95-5f58-b9d2-661acb2bb654",
+      "destination": "/drivers/norman-nato-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c398b8f0-0908-55d3-971f-c51e8084a430",
+      "destination": "/drivers/will-stevens-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/65f43ab4-2146-5855-9e9f-a7c11fb82fe3",
+      "destination": "/drivers/dries-vanthoor-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/dd0f5fe9-9423-5aae-94e5-b1770ad807ba",
+      "destination": "/drivers/raffaele-marciello-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/dc8ba5d4-0861-54da-9a21-741deb7d6020",
+      "destination": "/drivers/alex-lynn-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/202db333-0d31-5cfb-8ffd-d2db55b8a64e",
+      "destination": "/drivers/earl-bamber-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b6cc4e65-675b-5ebb-89cc-d98a4638ebbe",
+      "destination": "/drivers/sebastien-bourdais-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/4c7a38d2-5f02-5927-98e1-238cf8f4e175",
+      "destination": "/drivers/rene-rast-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/56f2cfa3-f347-54e0-9038-ecba8802f950",
+      "destination": "/drivers/robin-frijns-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/a59a7108-c747-5102-aa10-e325272b8119",
+      "destination": "/drivers/sheldon-van-der-linde-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/20cd6547-b4a0-5a06-aa66-69a9a4338f9f",
+      "destination": "/drivers/sebastien-bourdais-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/468bb137-1197-5c59-a3fe-83381f8ebabc",
+      "destination": "/drivers/jack-aitken-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3cadfc80-6e7e-5c4a-8151-3cdab95fdb43",
+      "destination": "/drivers/luis-felipe-derani-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/bf317d24-b701-5611-9ed6-ae1d71f56a3c",
+      "destination": "/drivers/charles-milesi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/83e15e6f-7720-510b-99d6-31ce9d8b1d60",
+      "destination": "/drivers/ferdinand-habsburg-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/35946132-a975-5987-994f-66fc2c375d09",
+      "destination": "/drivers/jules-gounon-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/fbf58806-1b08-5c10-9b44-776521681061",
+      "destination": "/drivers/paul-loup-chatin-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7a44349b-5fc3-59a9-ba9b-cac9524371f1",
+      "destination": "/drivers/charles-milesi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/92006859-6352-519f-b53d-7b1e74fc1d91",
+      "destination": "/drivers/schumacher-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/908ef00c-b7a4-5f49-b51f-de4a3adf200c",
+      "destination": "/drivers/button-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/2c16df57-7afa-599d-8b9b-1c444dccdf3d",
+      "destination": "/drivers/philip-hanson-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/9dde6b03-64e5-5e10-9397-59ddc50d8510",
+      "destination": "/drivers/mathieu-jaminet-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/5ef86a0f-5224-570e-a03c-21dd05153ffe",
+      "destination": "/drivers/frederic-makowiecki-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7b3b7b85-e660-5c41-a9fc-f7803159d0a5",
+      "destination": "/drivers/antonio-fuoco-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/4d2c5c2f-0164-5d44-abdb-e79a3a9bf271",
+      "destination": "/drivers/miguel-molina-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b87f2dd6-ee4c-5633-801c-ad9adbd5c518",
+      "destination": "/drivers/nicklas-nielsen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b7131189-8634-5767-b48f-e32d38d71cfc",
+      "destination": "/drivers/alessandro-pier-guidi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/9cb8e7db-efa9-54d7-865a-e10e60b6630a",
+      "destination": "/drivers/antonio-giovinazzi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f796d19f-d339-5f8e-9eb2-51da46680b4c",
+      "destination": "/drivers/james-calado-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/28ccc50d-f940-5a01-81b4-fc10e8aba660",
+      "destination": "/drivers/andre-lotterer-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/0c246835-2618-5b64-9fd5-aeb73f56a836",
+      "destination": "/drivers/estre-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/a39bccfe-44de-5501-a4ae-7573d6ca4139",
+      "destination": "/drivers/vanthoor-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/bba0fd1e-9dc3-5ead-88b6-dc55fd77f1fa",
+      "destination": "/drivers/jose-maria-lopez-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8b44a028-e3d9-5f60-8bf0-fc4cd831da85",
+      "destination": "/drivers/kamui-kobayashi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/46809d88-cf19-5fb4-bff4-048e992a203e",
+      "destination": "/drivers/mike-conway-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/134a5baf-19af-56df-89dd-53c8cf2e30fe",
+      "destination": "/drivers/nyck-de-vries-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/15326be9-f2be-53be-a448-e464e9b74367",
+      "destination": "/drivers/brendon-hartley-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/0dc1fed8-7b45-515d-8bf2-de3b8bc767b6",
+      "destination": "/drivers/ryo-hirakawa-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/465e92db-7715-50a8-a396-630ebc3cbd1d",
+      "destination": "/drivers/sebastien-buemi-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/381336ea-3290-5aa3-a733-580e487af01a",
+      "destination": "/drivers/robert-kubica-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/555b1fd5-c44f-5adb-ac90-7f1738fea99c",
+      "destination": "/drivers/yifei-ye-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3e85886a-1401-5fdb-9573-755951094f5d",
+      "destination": "/drivers/vergne-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8febd031-209c-5462-9f06-ad60a9f59aaa",
+      "destination": "/drivers/jensen-2025",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7041aab2-297e-5a04-bb70-41f3e9e82f6b",
+      "destination": "/drivers/loic-duval-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8418c423-a881-5d00-b976-b129e95f0858",
+      "destination": "/drivers/paul-di-resta-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3258a957-bda8-5341-a4ec-6fbabdfc62f3",
+      "destination": "/drivers/stoffel-vandoorne-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/8b8cdd8d-dd57-51e1-a845-019d139747d4",
+      "destination": "/drivers/harry-tincknell-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/9b7432eb-d10b-55bb-b018-b256b1688d7a",
+      "destination": "/drivers/alex-riberas-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/1b4ab901-b9f0-54b2-b241-2a5d04d14fa1",
+      "destination": "/drivers/ian-james-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/23fd229e-3656-5323-bdac-b5f23d163ec0",
+      "destination": "/drivers/augusto-farfus-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/255b71e0-1aeb-5ca3-a4f2-8e7872f83fba",
+      "destination": "/drivers/darren-leung-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/20c58fea-a03b-5aa1-87ec-4bd3ada0421e",
+      "destination": "/drivers/sean-gelael-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c3e5f9db-a2c8-5bf7-b4f4-434e880d9d84",
+      "destination": "/drivers/ben-tuck-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/2def81cd-7fcf-5941-8dee-641b24a42455",
+      "destination": "/drivers/maxime-martin-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40a8ca0f-aa62-5480-b4d7-213f38eed1a2",
+      "destination": "/drivers/davide-rigon-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/67af38cf-b09f-575b-b9c7-2dec88ac6f4d",
+      "destination": "/drivers/francesco-castellacci-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c7001365-a162-5118-b809-2ae947e9a4df",
+      "destination": "/drivers/thomas-flohr-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/71f1a01c-fd6c-5052-a741-2861d174e5fd",
+      "destination": "/drivers/alessio-rovera-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/b3349cf1-f5ba-5d38-bd60-35fb28829ddc",
+      "destination": "/drivers/francois-heriau-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d14973c7-526c-5674-8365-4a3990934ab4",
+      "destination": "/drivers/simon-mann-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/41633caa-76dd-5576-be4e-71721c3d9f2c",
+      "destination": "/drivers/james-cottingham-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/673f874e-0d85-5775-ae3f-097689f6b200",
+      "destination": "/drivers/matteo-cressoni-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/55a2582d-2137-5da9-be44-ebd90548aa51",
+      "destination": "/drivers/salih-yoluc-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/65bd8940-02fa-54fa-87cb-14d5f0234bfb",
+      "destination": "/drivers/zacharie-robichon-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/978f8269-96e4-5d80-a9cf-f55404a2e589",
+      "destination": "/drivers/marco-srensen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/fa01bec0-54ad-5589-87f7-98122bafe69a",
+      "destination": "/drivers/clemens-schmid-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/f172cf30-f864-56d3-a120-00692d278bbe",
+      "destination": "/drivers/timur-boguslavskiy-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/e58a9b99-2b06-5032-870d-5d29873d964b",
+      "destination": "/drivers/charlie-eastwood-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/df455a5a-357a-52c7-b0f3-ae0a7cfc4997",
+      "destination": "/drivers/rui-andrade-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7620709e-c0e2-5fb3-baad-90393a86a74f",
+      "destination": "/drivers/tom-van-rompuy-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/d32920c7-025c-5cb6-b077-0776b629a877",
+      "destination": "/drivers/daniel-juncadella-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/40cb055b-20cc-5706-84b1-e0276151c427",
+      "destination": "/drivers/riccardo-pera-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/7e299c48-61b4-5f64-93d9-d969391e4326",
+      "destination": "/drivers/esteban-masson-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/abf54329-727e-5883-9da3-0c315b6ef117",
+      "destination": "/drivers/jose-maria-lopez-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/78a0bc6a-5305-5189-b594-5af82de6b6fb",
+      "destination": "/drivers/ben-keating-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/c98d64e5-4162-5492-b1b4-c36e13029dc2",
+      "destination": "/drivers/giammarco-levorato-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/97779e22-c917-52b6-9449-ccd2e27ecf0b",
+      "destination": "/drivers/richard-lietz-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/175d89ef-eabb-5a99-936d-5f2a8ebae8d1",
+      "destination": "/drivers/yasser-shahin-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/3b753c2e-4538-5a36-bbdd-6fcf6bfb2c29",
+      "destination": "/drivers/deletraz-2024",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/245c2872-4b87-5797-b562-680adbf811aa",
+      "destination": "/drivers/ben-keating-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/9b5332a2-ba10-56b6-804e-c5f21d6f493a",
+      "destination": "/drivers/malthe-jakobsen-2026",
+      "statusCode": 301
+    },
+    {
+      "source": "/drivers/4804bdd6-3b02-5ec6-b428-d3baaaabbcaa",
+      "destination": "/drivers/nicky-catsburg-2026",
+      "statusCode": 301
     }
   ],
   "headers": [
