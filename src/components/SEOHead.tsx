@@ -1,7 +1,21 @@
-import { useEffect } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { createContext, useContext, useEffect } from 'react';
+import * as HelmetAsync from 'react-helmet-async';
+
+const helmetNs = HelmetAsync as Record<string, unknown>;
+const Helmet = (helmetNs.Helmet ?? (helmetNs['default'] as Record<string, unknown> | undefined)?.Helmet) as typeof HelmetAsync.Helmet;
 
 export const BASE_URL = 'https://wec-pitwall.vercel.app';
+
+export interface CollectedSEO {
+  title: string;
+  description: string;
+  canonical: string;
+  ogTitle: string;
+  ogDescription: string;
+  noIndex: boolean;
+}
+
+export const SEOServerContext = createContext<((meta: CollectedSEO) => void) | null>(null);
 
 interface SEOHeadProps {
   title: string;
@@ -48,6 +62,18 @@ const SEOHead = ({
   const canonical = propCanonical || (url ? `${BASE_URL}${url}` : BASE_URL);
   const socialTitle = ogTitle || title;
   const socialDescription = ogDescription || metaDescription;
+  const reportServerSEO = useContext(SEOServerContext);
+
+  if (reportServerSEO) {
+    reportServerSEO({
+      title,
+      description: metaDescription,
+      canonical,
+      ogTitle: socialTitle,
+      ogDescription: socialDescription,
+      noIndex,
+    });
+  }
 
   useEffect(() => {
     headTag('meta', 'meta[name="description"]', { name: 'description' })
