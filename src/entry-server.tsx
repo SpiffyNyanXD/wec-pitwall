@@ -83,7 +83,8 @@ export function createServerQueryClient(): QueryClient {
 }
 
 const circuitSlugToDbName: Record<string, string> = {
-  imola: 'Imola',
+  qatar: 'Lusail',
+  imola: 'Enzo e Dino Ferrari',
   spa: 'Spa',
   'le-mans': 'Sarthe',
   'sao-paulo': 'Interlagos',
@@ -176,9 +177,9 @@ export async function prefetchSharedData(): Promise<SharedPrefetchResult> {
         racesById.set(r.id, r);
       }
       for (const [slug, dbName] of Object.entries(circuitSlugToDbName)) {
-        const match = allRacesRes.data.find((r) =>
-          (r.circuit ?? '').toLowerCase().includes(dbName.toLowerCase()),
-        );
+        const match = [...allRacesRes.data]
+          .filter((r) => r.status !== 'test' && (r.circuit ?? '').toLowerCase().includes(dbName.toLowerCase()))
+          .sort((a, b) => String(b.scheduled_date).localeCompare(String(a.scheduled_date)))[0];
         if (match) {
           racesByCircuitSlug.set(slug, {
             name: match.name,

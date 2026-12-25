@@ -150,17 +150,26 @@ const Drivers = () => {
           </TabsList>
 
           {(['HYPERCAR', 'LMP2', 'LMGT3'] as const).map((carClass) => {
-            // drivers2026 carries the current-season entries for both classes
-            const allClassDrivers = carClass === 'HYPERCAR'
-              ? [...getDriversByClass('HYPERCAR'), ...drivers2026.filter(d => d.class === 'HYPERCAR')]
-              : carClass === 'LMGT3'
-                ? [...getDriversByClass('LMGT3'), ...drivers2026.filter(d => d.class === 'LMGT3')]
-                : getDriversByClass(carClass);
-
             const normalize = (str: string) => str
               .normalize('NFD')
               .replace(/[̀-ͯ]/g, '')
               .toLowerCase();
+
+            // drivers2026 carries current-season entries for both classes; deduplicate by
+            // normalized name so returning drivers appear once with their 2026 team.
+            const mergedDrivers = carClass === 'HYPERCAR'
+              ? [...drivers2026.filter(d => d.class === 'HYPERCAR'), ...getDriversByClass('HYPERCAR')]
+              : carClass === 'LMGT3'
+                ? [...drivers2026.filter(d => d.class === 'LMGT3'), ...getDriversByClass('LMGT3')]
+                : getDriversByClass(carClass);
+            const seenDrivers = new Set<string>();
+            const allClassDrivers = mergedDrivers.filter((d) => {
+              const key = normalize(d.name.trim());
+              if (seenDrivers.has(key)) return false;
+              seenDrivers.add(key);
+              return true;
+            });
+
             const q = normalize(searchQuery.trim());
 
             const filteredDrivers = allClassDrivers.filter(d => {
