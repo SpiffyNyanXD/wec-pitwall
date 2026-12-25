@@ -93,7 +93,6 @@ export default function CookiePolicy() {
       <SEOHead
         title="Cookie Policy — WEC Pitwall"
         description="Cookie policy for WEC Pitwall analytics platform."
-        url="/cookie-policy"
       />
       <Header />
       <div className="min-h-screen bg-background px-4 py-16">
