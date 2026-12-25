@@ -1,4 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
+import CountryFlag from '@/components/CountryFlag';
 import NotFound from './NotFound';
 import { useEffect } from 'react';
 import { MapPin, Route, Timer, Calendar, Info, History } from 'lucide-react';
@@ -108,7 +109,7 @@ const CircuitDetail = () => {
         >
           <div className="flex flex-col md:flex-row gap-6 items-start">
             <div className="w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-muted/50 flex items-center justify-center text-6xl md:text-7xl shrink-0">
-              {circuit.flag}
+              <CountryFlag flag={circuit.flag} size="lg" />
             </div>
 
             <div className="flex-1">

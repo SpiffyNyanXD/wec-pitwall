@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import CountryFlag from '@/components/CountryFlag';
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Trophy, Users, MapPin, Search, X, Calendar, ExternalLink } from 'lucide-react';
@@ -136,7 +137,7 @@ const TeamCard = ({ team, index, is2027 }: TeamCardProps) => {
                 Le Mans 24h
               </Badge>
             )}
-            {team.countryFlag && <span className="text-lg">{team.countryFlag}</span>}
+            {team.countryFlag && <CountryFlag flag={team.countryFlag} size="md" />}
           </div>
 
           <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors truncate">

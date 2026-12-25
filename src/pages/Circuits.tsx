@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import CountryFlag from '@/components/CountryFlag';
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Route, Calendar, Search, X } from 'lucide-react';
@@ -75,7 +76,7 @@ const Circuits = () => {
               >
                 <div className="flex justify-between items-start">
                   <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center text-3xl mb-3 shrink-0">
-                    {circuit.flag}
+                    <CountryFlag flag={circuit.flag} size="md" />
                   </div>
                   <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
                     WEC since {circuit.firstWEC}
