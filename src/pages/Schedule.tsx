@@ -198,20 +198,31 @@ const Schedule = () => {
     return linked ? <Link to={`/race/${race.id}`}>{card}</Link> : card;
   };
 
+  const leMans2026 = mappedRaces2026.find((r) => (r.name ?? '').toLowerCase().includes('le mans'));
+  const leMansStatus = (leMans2026 && raceStatuses.get(leMans2026.id)) || leMans2026?.status || 'completed';
+  const leMansEventStatus =
+    leMansStatus === 'completed' || leMansStatus === 'done'
+      ? 'https://schema.org/EventCompleted'
+      : leMansStatus === 'postponed'
+        ? 'https://schema.org/EventPostponed'
+        : leMansStatus === 'cancelled'
+          ? 'https://schema.org/EventCancelled'
+          : 'https://schema.org/EventScheduled';
+  // Static route /race/2026-4 is the canonical Le Mans 2026 page.
+  const leMansUrl = 'https://wec-pitwall.vercel.app/race/2026-4';
+
   return (
     <div className="min-h-screen bg-background">
-
-
-
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": "SportsEvent",
         "name": "24 Hours of Le Mans 2026",
-        "startDate": "2026-06-13",
-        "endDate": "2026-06-14",
+        "startDate": leMans2026?.date || "2026-06-13",
+        "endDate": leMans2026?.endDate || "2026-06-14",
         "location": {
           "@type": "Place",
           "name": "Circuit de la Sarthe",
+          "url": "https://wec-pitwall.vercel.app/circuit/le-mans",
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Le Mans",
@@ -224,8 +235,8 @@ const Schedule = () => {
           "name": "Automobile Club de l'Ouest",
           "url": "https://www.24h-lemans.com"
         },
-        "url": "https://wec-pitwall.vercel.app/schedule",
-        "eventStatus": "https://schema.org/EventScheduled",
+        "url": leMansUrl,
+        "eventStatus": leMansEventStatus,
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode"
       }} />
 
@@ -282,7 +293,7 @@ const Schedule = () => {
                 </p>
                 <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
                   {mappedRaces2027.map((race, index) => (
-                    <RaceCard key={race.id} race={race} index={index} linked={false} />
+                    <RaceCard key={race.id} race={race} index={index} />
                   ))}
                 </div>
               </>

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect } from 'react';
 import * as HelmetAsync from 'react-helmet-async';
+import { JsonLd, buildBreadcrumbJsonLd, type BreadcrumbItem } from '@/components/seo/JsonLd';
 
 const helmetNs = HelmetAsync as Record<string, unknown>;
 const Helmet = (helmetNs.Helmet ?? (helmetNs['default'] as Record<string, unknown> | undefined)?.Helmet) as typeof HelmetAsync.Helmet;
@@ -25,6 +26,51 @@ interface SEOHeadProps {
   ogDescription?: string;
   canonical?: string;
   noIndex?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
+}
+
+const SECTION_LABELS: Record<string, { label: string; path: string }> = {
+  standings: { label: 'Standings', path: '/standings' },
+  schedule: { label: 'Schedule', path: '/schedule' },
+  race: { label: 'Schedule', path: '/schedule' },
+  drivers: { label: 'Drivers', path: '/drivers' },
+  teams: { label: 'Teams', path: '/teams' },
+  circuits: { label: 'Circuits', path: '/circuits' },
+  circuit: { label: 'Circuits', path: '/circuits' },
+  manufacturers: { label: 'Manufacturers', path: '/manufacturers' },
+  championship: { label: 'Championship', path: '/championship' },
+  timeline: { label: 'Timeline', path: '/timeline' },
+  'le-mans': { label: 'Le Mans', path: '/le-mans' },
+  compare: { label: 'Compare', path: '/compare' },
+  privacy: { label: 'Privacy Policy', path: '/privacy' },
+  'cookie-policy': { label: 'Cookie Policy', path: '/cookie-policy' },
+  'cookie-preferences': { label: 'Cookie Preferences', path: '/cookie-preferences' },
+  terms: { label: 'Terms of Service', path: '/terms' },
+  'data-request': { label: 'Data Request', path: '/data-request' },
+};
+
+function cleanPageLabel(title: string): string {
+  return title.replace(/\s*[—|]\s*WEC Pitwall\s*$/i, '').trim() || title;
+}
+
+function deriveBreadcrumbs(url: string | undefined, title: string): BreadcrumbItem[] {
+  const home: BreadcrumbItem = { name: 'Home', url: '/' };
+  if (!url || url === '/') return [home];
+
+  const segments = url.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+  if (segments.length === 0) return [home];
+
+  const section = SECTION_LABELS[segments[0]];
+  if (segments.length === 1) {
+    return [home, { name: section?.label ?? cleanPageLabel(title), url: `/${segments[0]}` }];
+  }
+
+  const items: BreadcrumbItem[] = [home];
+  if (section) {
+    items.push({ name: section.label, url: section.path });
+  }
+  items.push({ name: cleanPageLabel(title), url: `/${segments.join('/')}` });
+  return items;
 }
 
 const DEFAULT_DESCRIPTION = 'Track WEC standings, race schedules, teams and drivers for the FIA World Endurance Championship.';
@@ -56,7 +102,8 @@ const SEOHead = ({
   ogTitle,
   ogDescription,
   canonical: propCanonical,
-  noIndex = false
+  noIndex = false,
+  breadcrumbs,
 }: SEOHeadProps) => {
   const metaDescription = description || DEFAULT_DESCRIPTION;
   const canonical = propCanonical || (url ? `${BASE_URL}${url}` : BASE_URL);
@@ -100,11 +147,18 @@ const SEOHead = ({
     }
   }, [metaDescription, socialTitle, socialDescription, canonical, noIndex]);
 
+  const breadcrumbItems = noIndex ? null : (breadcrumbs ?? deriveBreadcrumbs(url, title));
+
   return (
-    <Helmet>
-      <title>{title}</title>
-      {noIndex && <meta name="robots" content="noindex, nofollow" />}
-    </Helmet>
+    <>
+      <Helmet>
+        <title>{title}</title>
+        {noIndex && <meta name="robots" content="noindex, nofollow" />}
+      </Helmet>
+      {breadcrumbItems && breadcrumbItems.length > 0 && (
+        <JsonLd data={buildBreadcrumbJsonLd(breadcrumbItems)} />
+      )}
+    </>
   );
 };
 

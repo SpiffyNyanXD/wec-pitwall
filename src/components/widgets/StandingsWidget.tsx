@@ -9,6 +9,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useRaces } from '@/hooks/useWecData';
 import { Badge } from '@/components/ui/badge';
 import { resolveTeamHrefByLabel } from '@/lib/teamLookup';
+import { resolveCanonicalDriverHref } from '@/lib/driverLookup';
 
 const StandingsWidget = () => {
   const [selectedSeason, setSelectedSeason] = useState<2025 | 2026>(2026);
@@ -146,7 +147,7 @@ const StandingsWidget = () => {
     const handleClick = (e: React.MouseEvent) => {
       e.preventDefault();
       if (!AUTH_ENABLED || user) {
-        navigate(driver.href ?? `/drivers/${driver.id.replace('-2025', '')}`);
+        navigate(driver.href ?? resolveCanonicalDriverHref(driver.id) ?? '/drivers');
       } else {
         setShowAuthModal(true);
       }

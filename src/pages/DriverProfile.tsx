@@ -1,5 +1,6 @@
-import SEOHead from "@/components/SEOHead";
-import { useParams } from 'react-router-dom';
+import SEOHead, { BASE_URL } from "@/components/SEOHead";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Trophy, Medal, Calendar, MapPin, Users, Star } from 'lucide-react';
 import Header from '@/components/Header';
@@ -7,14 +8,17 @@ import { AuthGate } from '@/components/AuthGate';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { SkeletonBox } from '@/components/PageSkeleton';
-import { getDriverById, getTeamById, getDriverSeason, type Driver, type Team } from '@/data/wecData';
+import { getTeamById, getDriverSeason, type Driver, type Team } from '@/data/wecData';
 import type { Database } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { useDriverProfile } from '@/hooks/useDriverProfile';
 import NotFound from './NotFound';
 import { getFlagEmoji } from '@/lib/flagUtils';
 import {
+  CANONICAL_DRIVER_REDIRECTS,
   isDriverUuid,
+  resolveCanonicalDriverSlug,
+  resolveDriverByCanonicalId,
   resolveDriverFromDbRow,
   type DbDriverWithCar,
 } from '@/lib/driverLookup';
@@ -206,8 +210,9 @@ const DriverProfileSkeleton = () => (
 
 const DriverProfile = () => {
   const { id } = useParams<{ id: string }>();
-  const staticDriver = getDriverById(id || '');
-  const lookupUuid = !staticDriver && isDriverUuid(id) ? id : undefined;
+  const legacyRedirect = id ? CANONICAL_DRIVER_REDIRECTS[id] : undefined;
+  const staticDriver = resolveDriverByCanonicalId(id || '');
+  const lookupUuid = !legacyRedirect && !staticDriver && isDriverUuid(id) ? id : undefined;
 
   const {
     data: dbDriverRow,
@@ -231,7 +236,8 @@ const DriverProfile = () => {
 
   const driver =
     staticDriver ?? (dbDriverRow ? resolveDriverFromDbRow(dbDriverRow, getFlagEmoji) : undefined);
-  const driverSeason = driver ? getDriverSeason(driver.id) : null;
+  const canonicalId = driver ? resolveCanonicalDriverSlug(driver.id) : undefined;
+  const driverSeason = driver ? (getDriverSeason(driver.id) ?? (driver.id === 'deletraz-2024' ? 2024 : null)) : null;
   const team = driver?.teamId ? getTeamById(driver.teamId) : undefined;
 
   const { data: profile, isLoading: isProfileLoading } = useDriverProfile(driver?.name ?? '');
@@ -240,6 +246,10 @@ const DriverProfile = () => {
   const age = profile?.date_of_birth
     ? new Date().getFullYear() - new Date(profile.date_of_birth as string).getFullYear()
     : null;
+
+  if (legacyRedirect) {
+    return <Navigate to={`/drivers/${legacyRedirect}`} replace />;
+  }
 
   if (lookupUuid && dbDriverLoading) {
     return <DriverProfileSkeleton />;
@@ -275,15 +285,55 @@ const DriverProfile = () => {
     return <NotFound />;
   }
 
+  if (lookupUuid && canonicalId && canonicalId !== id) {
+    return <Navigate to={`/drivers/${canonicalId}`} replace />;
+  }
+
   const carNumber = formatCarNumber(driver.carNumber);
+  const pageSlug = canonicalId ?? driver.id;
+  const driverDescription = `WEC career profile for ${driver.name}. ${profile?.bio?.slice(0, 120) ?? ''}`.trim();
+  const personJsonLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: driver.name,
+    url: `${BASE_URL}/drivers/${pageSlug}`,
+    jobTitle: 'Racing Driver',
+    ...(profile?.nationality || driver.nationality
+      ? { nationality: profile?.nationality || driver.nationality }
+      : {}),
+    ...(profile?.date_of_birth ? { birthDate: String(profile.date_of_birth).slice(0, 10) } : {}),
+    ...(driverDescription ? { description: driverDescription } : {}),
+    ...(team
+      ? {
+          memberOf: {
+            '@type': 'SportsTeam',
+            name: team.name,
+            url: `${BASE_URL}/teams/${team.id}`,
+          },
+        }
+      : driver.team
+        ? {
+            memberOf: {
+              '@type': 'SportsTeam',
+              name: driver.team,
+            },
+          }
+        : {}),
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
         title={`${driver.name}${driverSeason ? ` (${driverSeason})` : ''} — WEC Pitwall`}
-        description={`WEC career profile for ${driver.name}. ${profile?.bio?.slice(0, 120) ?? ''}`}
-        url={`/drivers/${driver.id}`}
+        description={driverDescription}
+        url={`/drivers/${pageSlug}`}
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Drivers', url: '/drivers' },
+          { name: driver.name, url: `/drivers/${pageSlug}` },
+        ]}
       />
+      <JsonLd data={personJsonLd} />
       {/* Background effects */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
@@ -315,17 +365,27 @@ const DriverProfile = () => {
                   <Users className="w-5 h-5 text-primary" />
                   CAR / TEAM
                 </h2>
-                <div
-                  className="p-4 rounded-lg border-l-4"
-                  style={{ borderColor: team?.color || 'hsl(var(--primary))', background: `${team?.color || 'hsl(var(--primary))'}10` }}
-                >
-                  <p className="font-bold text-foreground">
-                    {[carNumber, driver.team, driver.class].filter(Boolean).join(' · ')}
-                  </p>
-                  {team && (
+                {team ? (
+                  <Link
+                    to={`/teams/${team.id}`}
+                    className="block p-4 rounded-lg border-l-4 hover:bg-muted/30 transition-colors"
+                    style={{ borderColor: team.color || 'hsl(var(--primary))', background: `${team.color || 'hsl(var(--primary))'}10` }}
+                  >
+                    <p className="font-bold text-foreground hover:text-primary transition-colors">
+                      {[carNumber, driver.team, driver.class].filter(Boolean).join(' · ')}
+                    </p>
                     <p className="text-xs text-muted-foreground mt-1">{team.countryFlag} {team.country} &middot; {team.manufacturer}</p>
-                  )}
-                </div>
+                  </Link>
+                ) : (
+                  <div
+                    className="p-4 rounded-lg border-l-4"
+                    style={{ borderColor: 'hsl(var(--primary))', background: 'hsl(var(--primary) / 0.1)' }}
+                  >
+                    <p className="font-bold text-foreground">
+                      {[carNumber, driver.team, driver.class].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 

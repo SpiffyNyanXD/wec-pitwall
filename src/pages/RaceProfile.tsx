@@ -1,21 +1,23 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import NotFound from './NotFound';
 import { useEffect, useState } from 'react';
 import { toDate } from 'date-fns-tz';
 import { MapPin, Calendar, Clock, Trophy, Flag, Route, Timer, History } from 'lucide-react';
 import Header from '@/components/Header';
-import SEOHead from '@/components/SEOHead';
+import SEOHead, { BASE_URL } from '@/components/SEOHead';
+import { JsonLd } from '@/components/seo/JsonLd';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { RaceBadge } from '@/components/RaceBadge';
 import { computeAllRaceStatuses } from '@/utils/raceStatus';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { races2024, races2025, races2026, raceResults } from '@/data/wecData';
+import { races2024, races2025, races2026, raceResults, hypercars2026, lmgt3Teams2026, teams2024, teams2025 } from '@/data/wecData';
 import { CIRCUIT_TIMEZONES, useTimezone } from '@/hooks/useTimezone';
 import { useRaceResults } from '@/hooks/useWecData';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { parseMarginToSeconds } from '@/lib/raceUtils';
+import { resolveTeamHrefByCarNumber, resolveTeamHrefByLabel } from '@/lib/teamLookup';
 
 interface CircuitFacts {
   lapLength: string;
@@ -400,17 +402,20 @@ const RaceProfile = () => {
     },
   };
 
-  const getCircuitKey = (raceId: string) => {
-    if (raceId.includes('qatar')) return 'qatar';
-    if (raceId.includes('imola')) return 'imola';
-    if (raceId.includes('spa')) return 'spa';
-    if (raceId.includes('le-mans') || raceId.includes('lemans')) return 'le-mans';
-    if (raceId.includes('sao-paulo') || raceId.includes('interlagos')) return 'sao-paulo';
-    if (raceId.includes('cota') || raceId.includes('austin')) return 'cota';
-    if (raceId.includes('fuji')) return 'fuji';
-    if (raceId.includes('bahrain')) return 'bahrain';
-    if (raceId.includes('portimao')) return 'portimao';
-    if (raceId.includes('monza')) return 'monza';
+  const getCircuitKey = (raceId: string, circuitName?: string | null) => {
+    const haystack = `${raceId} ${circuitName ?? ''}`.toLowerCase();
+    if (haystack.includes('qatar') || haystack.includes('lusail')) return 'qatar';
+    if (haystack.includes('imola') || haystack.includes('enzo e dino')) return 'imola';
+    if (haystack.includes('spa') || haystack.includes('francorchamps')) return 'spa';
+    if (haystack.includes('le-mans') || haystack.includes('lemans') || haystack.includes('le mans') || haystack.includes('sarthe')) return 'le-mans';
+    if (haystack.includes('sao-paulo') || haystack.includes('sao paulo') || haystack.includes('são paulo') || haystack.includes('interlagos')) return 'sao-paulo';
+    if (haystack.includes('cota') || haystack.includes('austin') || haystack.includes('americas')) return 'cota';
+    if (haystack.includes('fuji')) return 'fuji';
+    if (haystack.includes('barcelona') || haystack.includes('catalunya')) return 'barcelona';
+    if (haystack.includes('silverstone')) return 'silverstone';
+    if (haystack.includes('bahrain') || haystack.includes('sakhir')) return 'bahrain';
+    if (haystack.includes('portimao') || haystack.includes('algarve')) return 'portimao';
+    if (haystack.includes('monza')) return 'monza';
     return null;
   };
 
@@ -423,6 +428,8 @@ const RaceProfile = () => {
       case 'sao-paulo': return 'UTC-3';
       case 'cota': return 'UTC-5 (CDT)';
       case 'fuji': return 'UTC+9';
+      case 'barcelona': return 'UTC+2 (CEST)';
+      case 'silverstone': return 'UTC+1 (BST)';
       case 'bahrain': return 'UTC+3';
       case 'portimao': return 'UTC+1 (WEST)';
       case 'monza': return 'UTC+2 (CEST)';
@@ -430,9 +437,62 @@ const RaceProfile = () => {
     }
   };
 
-  const circuitKey = getCircuitKey(race.id);
+  const circuitKey = getCircuitKey(race.id, race.circuit);
   const circuit = circuitKey ? circuitDetails[circuitKey] : null;
   const utcOffset = getUtcOffset(circuitKey);
+  const circuitHref = circuitKey && circuitKey !== 'portimao' ? `/circuit/${circuitKey}` : null;
+  const teamPool =
+    race.season === 2025
+      ? teams2025
+      : race.season === 2024
+        ? teams2024
+        : [...hypercars2026, ...lmgt3Teams2026];
+  const winnerTeamHref = race.winningTeam
+    ? resolveTeamHrefByLabel(race.winningTeam, teamPool)
+    : dbWinner
+      ? resolveTeamHrefByCarNumber(dbWinner.car_number, teamPool, dbWinner.team_name)
+      : '/standings';
+
+  const effectiveStatus = raceStatus || race.status || 'scheduled';
+  const schemaEventStatus =
+    effectiveStatus === 'completed' || effectiveStatus === 'done'
+      ? 'https://schema.org/EventCompleted'
+      : effectiveStatus === 'postponed'
+        ? 'https://schema.org/EventPostponed'
+        : effectiveStatus === 'cancelled'
+          ? 'https://schema.org/EventCancelled'
+          : 'https://schema.org/EventScheduled';
+  const isLeMans = (race.name ?? '').toLowerCase().includes('le mans');
+  const sportsEventJsonLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'SportsEvent',
+    name: race.season && !String(race.name).includes(String(race.season))
+      ? `${race.name} ${race.season}`
+      : race.name,
+    ...(race.date ? { startDate: race.date } : {}),
+    ...(race.endDate || race.date ? { endDate: race.endDate || race.date } : {}),
+    location: {
+      '@type': 'Place',
+      name: race.circuit,
+      ...(circuitHref ? { url: `${BASE_URL}${circuitHref}` } : {}),
+      ...(race.country ? { address: { '@type': 'PostalAddress', addressCountry: race.country } } : {}),
+    },
+    sport: 'Endurance Racing',
+    organizer: isLeMans
+      ? {
+          '@type': 'Organization',
+          name: "Automobile Club de l'Ouest",
+          url: 'https://www.24h-lemans.com',
+        }
+      : {
+          '@type': 'Organization',
+          name: 'FIA World Endurance Championship',
+          url: 'https://www.fiawec.com',
+        },
+    url: `${BASE_URL}/race/${race.id}`,
+    eventStatus: schemaEventStatus,
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -448,7 +508,13 @@ const RaceProfile = () => {
         title={`${race.name} (${race.season}) — WEC Pitwall`}
         description={`${race.name} at ${race.circuit}: race results, classification and session times from the ${race.season} FIA WEC season.`}
         url={`/race/${race.id}`}
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Schedule', url: '/schedule' },
+          { name: `${race.name} (${race.season})`, url: `/race/${race.id}` },
+        ]}
       />
+      <JsonLd data={sportsEventJsonLd} />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-6 md:py-8 relative z-10">
         {/* Back Button */}
@@ -469,8 +535,12 @@ const RaceProfile = () => {
             
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-3 mb-2">
-                <Badge variant="outline" className="text-xs">Round {race.round}</Badge>
-                <Badge variant="outline" className="text-xs">{race.season} Season</Badge>
+                {race.round != null && (
+                  <Badge variant="outline" className="text-xs">Round {race.round}</Badge>
+                )}
+                {race.season && (
+                  <Badge variant="outline" className="text-xs">{race.season} Season</Badge>
+                )}
                 {raceStatus && <RaceBadge status={raceStatus} />}
               </div>
               
@@ -481,7 +551,13 @@ const RaceProfile = () => {
               <div className="flex flex-wrap gap-4 text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
-                  <span>{race.circuit}</span>
+                  {circuitHref ? (
+                    <Link to={circuitHref} className="hover:text-primary hover:underline transition-colors">
+                      {race.circuit}
+                    </Link>
+                  ) : (
+                    <span>{race.circuit}</span>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4" />
@@ -552,6 +628,16 @@ const RaceProfile = () => {
                 {!circuit && !race.trackLength && (
                   <p className="text-sm text-muted-foreground">Circuit details coming soon.</p>
                 )}
+                {circuitHref && (
+                  <div className="pt-2">
+                    <Link
+                      to={circuitHref}
+                      className="inline-flex items-center text-sm font-medium text-primary hover:underline"
+                    >
+                      View {race.circuit} profile →
+                    </Link>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -578,15 +664,27 @@ const RaceProfile = () => {
                 {!race.winner && dbWinner && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Winner</span>
-                    <span className="font-medium text-wec-gold">
-                      #{dbWinner.car_number} {dbWinner.team_name}
-                    </span>
+                    {winnerTeamHref !== '/standings' ? (
+                      <Link to={winnerTeamHref} className="font-medium text-wec-gold hover:underline">
+                        #{dbWinner.car_number} {dbWinner.team_name}
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-wec-gold">
+                        #{dbWinner.car_number} {dbWinner.team_name}
+                      </span>
+                    )}
                   </div>
                 )}
                 {race.winningTeam && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Winning Team</span>
-                    <span className="font-medium">{race.winningTeam}</span>
+                    {winnerTeamHref !== '/standings' ? (
+                      <Link to={winnerTeamHref} className="font-medium text-primary hover:underline">
+                        {race.winningTeam}
+                      </Link>
+                    ) : (
+                      <span className="font-medium">{race.winningTeam}</span>
+                    )}
                   </div>
                 )}
                 {raceResult?.polePosition ? (
@@ -629,27 +727,36 @@ const RaceProfile = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1">
-                  {classifiedResults.map(row => (
-                    <div
-                      key={row.id}
-                      className="flex items-center gap-3 py-2 border-b border-glass-border last:border-0"
-                    >
-                      <span className="font-racing text-sm w-6 text-center text-muted-foreground">
-                        {row.finish_position ?? row.status ?? '\u2014'}
-                      </span>
-                      <span className="font-racing text-sm w-8 text-foreground">
-                        #{row.car_number}
-                      </span>
-                      <span className="flex-1 text-sm truncate">
-                        {row.team_name}
-                        <span className="ml-2 text-xs text-muted-foreground">{row.category}</span>
-                      </span>
-                      <span className="font-racing text-sm">
-                        {row.points_drivers}
-                        <span className="text-xs text-muted-foreground ml-1">pts</span>
-                      </span>
-                    </div>
-                  ))}
+                  {classifiedResults.map(row => {
+                    const rowTeamHref = resolveTeamHrefByCarNumber(row.car_number, teamPool, row.team_name);
+                    return (
+                      <div
+                        key={row.id}
+                        className="flex items-center gap-3 py-2 border-b border-glass-border last:border-0"
+                      >
+                        <span className="font-racing text-sm w-6 text-center text-muted-foreground">
+                          {row.finish_position ?? row.status ?? '\u2014'}
+                        </span>
+                        <span className="font-racing text-sm w-8 text-foreground">
+                          #{row.car_number}
+                        </span>
+                        <span className="flex-1 text-sm truncate">
+                          {rowTeamHref !== '/standings' ? (
+                            <Link to={rowTeamHref} className="hover:text-primary hover:underline transition-colors">
+                              {row.team_name}
+                            </Link>
+                          ) : (
+                            row.team_name
+                          )}
+                          <span className="ml-2 text-xs text-muted-foreground">{row.category}</span>
+                        </span>
+                        <span className="font-racing text-sm">
+                          {row.points_drivers}
+                          <span className="text-xs text-muted-foreground ml-1">pts</span>
+                        </span>
+                      </div>
+                    );
+                  })}
                 </CardContent>
               </Card>
             )}
@@ -759,7 +866,16 @@ const RaceProfile = () => {
                                 <span className="text-sm">{result.flag}</span>
                                 <div>
                                   <p className="font-medium text-foreground text-sm leading-tight">
-                                    {result.manufacturer} · {result.class}
+                                    {(() => {
+                                      const rowHref = resolveTeamHrefByCarNumber(result.carNumber, teamPool, result.manufacturer);
+                                      return rowHref !== '/standings' ? (
+                                        <Link to={rowHref} className="hover:text-primary hover:underline transition-colors">
+                                          {result.manufacturer} · {result.class}
+                                        </Link>
+                                      ) : (
+                                        <span>{result.manufacturer} · {result.class}</span>
+                                      );
+                                    })()}
                                     {result.isFastestLap && (
                                       <span className="ml-2 text-wec-gold text-xs font-bold">⚡ FL</span>
                                     )}

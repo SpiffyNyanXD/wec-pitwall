@@ -13,6 +13,7 @@ import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandi
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { useSeason, type SeasonYear } from '@/contexts/SeasonContext';
 import { resolveTeamHrefByCarNumber } from '@/lib/teamLookup';
+import { resolveCanonicalDriverHrefByName } from '@/lib/driverLookup';
 
 type SeasonStatus = 'completed' | 'in-progress' | 'upcoming';
 
@@ -178,15 +179,9 @@ const Standings = () => {
     points: number;
   }
 
-  const DriverRow = ({ driver, position }: { driver: DriverRowItem; position: number }) => (
-    <div
-      className="animate-fade-in-left"
-      style={{ animationDelay: `${position * 0.03}s` }}
-    >
-      <Link
-        to={driver.href ?? `/drivers/${driver.id}`}
-        className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
-      >
+  const DriverRow = ({ driver, position }: { driver: DriverRowItem; position: number }) => {
+    const rowContent = (
+      <>
         <div className="flex items-center gap-2 w-12">
           {getMedalIcon(position)}
           <span className={`font-racing text-lg 3xl:text-2xl w-6 text-center ${getMedalColor(position)}`}>
@@ -199,7 +194,7 @@ const Standings = () => {
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-foreground text-sm truncate group-hover:text-primary transition-colors">
+          <p className={`font-medium text-foreground text-sm truncate ${driver.href ? 'group-hover:text-primary transition-colors' : ''}`}>
             {driver.displayName}
           </p>
           <p className="text-xs text-muted-foreground truncate">{driver.team} {driver.carNumber}</p>
@@ -209,9 +204,28 @@ const Standings = () => {
           <span className="font-racing text-lg 3xl:text-2xl font-bold text-foreground">{driver.points}</span>
           <span className="text-xs text-muted-foreground ml-1">pts</span>
         </div>
-      </Link>
-    </div>
-  );
+      </>
+    );
+
+    const rowClasses = "flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 border border-border/50 transition-all tap-highlight";
+
+    return (
+      <div
+        className="animate-fade-in-left"
+        style={{ animationDelay: `${position * 0.03}s` }}
+      >
+        {driver.href ? (
+          <Link to={driver.href} className={`${rowClasses} hover:bg-card/80 group`}>
+            {rowContent}
+          </Link>
+        ) : (
+          <div className={rowClasses}>
+            {rowContent}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   interface EntryRowItem {
     id: string;
@@ -318,6 +332,7 @@ const Standings = () => {
   const hypercarDrivers = useMemo(() => {
     return (dbDriverStandings || []).map(d => ({
       id: d.driver_id ?? d.driver_name,
+      href: resolveCanonicalDriverHrefByName(d.driver_name),
       name: d.driver_name,
       displayName: d.driver_name,
       points: d.total_points,

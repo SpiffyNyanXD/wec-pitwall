@@ -1,21 +1,42 @@
 # WEC Pitwall
 
-> Professional FIA World Endurance Championship analytics — live race status, standings, driver comparisons, championship battles, and circuit profiles.
+> Independent FIA World Endurance Championship analytics companion — race calendar, results, championship standings, driver and team profiles, circuits, manufacturer comparisons, and Le Mans history across the 2024–2027 seasons.
 
-## Pages
+Fan-made. Not affiliated with the FIA, ACO, or WEC.
 
-- [Home](https://wec-pitwall.vercel.app): Race countdown, live status, editorial hero
-- [Schedule](https://wec-pitwall.vercel.app/schedule): Full 2024–2026 WEC calendar with status badges
-- [Standings](https://wec-pitwall.vercel.app/standings): Driver & team championship standings by season/class
-- [Circuits](https://wec-pitwall.vercel.app/circuits): All 8 WEC 2026 track profiles with details
-- [Teams](https://wec-pitwall.vercel.app/teams): Team rosters and class listings
-- [Driver Comparison](https://wec-pitwall.vercel.app/compare): Head-to-head driver analytics (auth required)
-- [Championship Battle](https://wec-pitwall.vercel.app/championship): Title fight visualization (auth required)
+## Seasons Covered
 
-## Tech Stack
+- **2024** — Completed (8 championship rounds)
+- **2025** — Completed (8 championship rounds)
+- **2026** — Completed (8 championship rounds)
+- **2027** — Upcoming (9 championship rounds + Official Prologue)
 
-React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, Supabase, Sentry, PostHog
+## URL Patterns
 
-## Data
+- `/` — Dashboard with race overview, standings snapshot, and quick stats
+- `/standings` — Hypercar and LMGT3 driver, team, and manufacturer championship standings by season
+- `/schedule` — Full 2024–2027 WEC race calendar with round status badges and links to race pages
+- `/race/<id>` — Individual race pages with circuit info, session times, and results (canonical static IDs like `/race/2026-4` for 2024–2026; UUIDs for 2027)
+- `/drivers` — Searchable directory of Hypercar, LMP2, and LMGT3 drivers
+- `/drivers/<slug>-<year>` — Canonical driver profile page with career stats, bio, highlights, and team link (legacy `/drivers/<slug>` and UUID URLs 301-redirect here)
+- `/teams` — Season-selectable team roster directory (2024–2027)
+- `/teams/<slug>` — Individual team profile with chassis, power unit, achievements, and linked driver lineup
+- `/circuits` — Overview of all 11 FIA WEC circuits
+- `/circuit/<slug>` — Track details (length, corners, lap record, history) cross-linked to races and teams
+- `/manufacturers` — Hypercar manufacturer comparison and overview
+- `/championship` — Round-by-round championship battle visualization
+- `/timeline` — Season timeline across rounds
+- `/le-mans` — Dedicated 24 Hours of Le Mans hub and history
+- `/compare` — Head-to-head driver comparison tool
 
-2026 season data sourced from Supabase. 2024–2025 historical data in static files.
+## Sitemap & Crawling
+
+- Sitemap: https://wec-pitwall.vercel.app/sitemap.xml
+- Robots: https://wec-pitwall.vercel.app/robots.txt
+- Structured Data: JSON-LD (`WebSite`, `Organization`, `BreadcrumbList` sitewide, `Person` on drivers, `SportsTeam` on teams, `SportsEvent` on races)
+
+## Data & Architecture
+
+- **Database**: All live and historical season data (2024–2027) is stored in Supabase PostgreSQL (seasons, races, cars, drivers, manufacturers, race results, driver round points, and standings views).
+- **Rendering**: React 18, TypeScript, Vite, and Tailwind CSS, prerendered at build time to static HTML with hydrated React Query state so every route serves full content, canonical tags, Open Graph metadata, and JSON-LD without requiring JavaScript.
+- **Access**: All public pages — including Driver Compare, Championship Battle, Schedule, Standings, Drivers, Teams, and Circuits — are accessible without authentication.
