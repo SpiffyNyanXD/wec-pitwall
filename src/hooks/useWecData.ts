@@ -676,6 +676,7 @@ export interface SeasonCarRow {
   country: string | null;
   model: string | null;
   driverCount: number;
+  drivers: string[];
 }
 
 export function useSeasonCars(seasonId: string | null) {
@@ -684,7 +685,7 @@ export function useSeasonCars(seasonId: string | null) {
     queryFn: async (): Promise<SeasonCarRow[]> => {
       const { data: rows, error: err } = await supabase
         .from('cars')
-        .select('id, car_number, team_name, category, color, country, model, manufacturers(name), drivers(id)')
+        .select('id, car_number, team_name, category, color, country, model, manufacturers(name), drivers(id, full_name)')
         .eq('season_id', seasonId!)
         .order('category')
         .order('car_number');
@@ -692,7 +693,10 @@ export function useSeasonCars(seasonId: string | null) {
 
       return (rows ?? []).map((row) => {
         const mfr = row.manufacturers as { name?: string } | null;
-        const drv = row.drivers as Array<{ id: string }> | null;
+        const drv = row.drivers as Array<{ id: string; full_name?: string }> | null;
+        const driverNames = (drv ?? [])
+          .map((d) => d.full_name)
+          .filter((name): name is string => Boolean(name));
         return {
           id: row.id,
           carNumber: row.car_number,
@@ -703,6 +707,7 @@ export function useSeasonCars(seasonId: string | null) {
           country: row.country ?? null,
           model: row.model ?? null,
           driverCount: drv?.length ?? 0,
+          drivers: driverNames,
         };
       });
     },
