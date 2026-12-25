@@ -6,13 +6,16 @@ export type TimezonePreference = 'auto' | 'UTC' | 'Europe/Paris' | 'Asia/Kolkata
 export type TimeFormat = '24h' | '12h';
 
 export const useTimeFormat = () => {
-  const [timeFormat, setTimeFormat] = useState<TimeFormat>(
-    () => (localStorage.getItem('wec-time-format') as TimeFormat) || '24h'
-  );
+  const [timeFormat, setTimeFormat] = useState<TimeFormat>(() => {
+    if (typeof localStorage === 'undefined') return '24h';
+    return (localStorage.getItem('wec-time-format') as TimeFormat) || '24h';
+  });
 
   const updateTimeFormat = (format: TimeFormat) => {
     setTimeFormat(format);
-    localStorage.setItem('wec-time-format', format);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('wec-time-format', format);
+    }
   };
 
   return { timeFormat, setTimeFormat: updateTimeFormat };
@@ -44,12 +47,15 @@ export const CIRCUIT_TIMEZONES: Record<string, string> = {
 
 export const useTimezone = () => {
   const [timezone, setTimezone] = useState<TimezonePreference>(() => {
+    if (typeof localStorage === 'undefined') return 'auto';
     const saved = localStorage.getItem('wec-timezone');
     return (saved as TimezonePreference) || 'auto';
   });
 
   useEffect(() => {
-    localStorage.setItem('wec-timezone', timezone);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('wec-timezone', timezone);
+    }
   }, [timezone]);
 
   const getTargetTimezone = () => {
