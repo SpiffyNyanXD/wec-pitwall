@@ -1,7 +1,7 @@
 import SEOHead from "@/components/SEOHead";
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Trophy, Users, MapPin, Search, X, Calendar } from 'lucide-react';
+import { Trophy, Users, MapPin, Search, X, Calendar, ExternalLink } from 'lucide-react';
 import Header from '@/components/Header';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -15,6 +15,12 @@ import {
 } from '@/hooks/useWecData';
 import { useSeason, type SeasonYear } from '@/contexts/SeasonContext';
 import { teams2024, teams2025, hypercars2026, lmgt3Teams2026 } from '@/data/wecData';
+import {
+  get2027CarMove,
+  OFFICIAL_2027_ENTRY_LIST_URL,
+  SEASON_2027_DEPARTURES,
+  type Car2027MoveInfo,
+} from '@/data/season2027Moves';
 
 const MANUFACTURER_COLORS: Record<string, string> = {
   Ferrari: '#DC0000',
@@ -65,12 +71,15 @@ interface TeamDisplayItem {
   carNumber: string;
   name: string;
   manufacturer: string;
+  model: string | null;
   class: string;
   color: string;
   countryFlag: string | null;
   points: number | null;
   position: number | null;
   driverCount: number;
+  drivers: string[];
+  moveInfo?: Car2027MoveInfo;
 }
 
 const findProfileSlug = (season: SeasonYear, carNumber: string, teamName: string): string | null => {
@@ -95,10 +104,13 @@ const findProfileSlug = (season: SeasonYear, carNumber: string, teamName: string
 interface TeamCardProps {
   team: TeamDisplayItem;
   index: number;
+  is2027: boolean;
 }
 
-const TeamCard = ({ team, index }: TeamCardProps) => {
+const TeamCard = ({ team, index, is2027 }: TeamCardProps) => {
   const { data: profile } = useTeamProfile(team.name);
+  const confirmedSeats = team.drivers.slice(0, 3);
+  const unconfirmedCount = Math.max(0, 3 - confirmedSeats.length);
 
   const card = (
     <div className={`glass-card p-6 transition-all duration-300 h-full flex flex-col ${team.profileSlug ? 'hover:border-primary/50 group cursor-pointer' : ''}`}>
@@ -130,9 +142,12 @@ const TeamCard = ({ team, index }: TeamCardProps) => {
           <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors truncate">
             {team.name}
           </h3>
-          <p className="text-sm text-muted-foreground">{team.manufacturer}</p>
+          <p className="text-sm text-muted-foreground">
+            {team.manufacturer}
+            {is2027 && team.model ? ` · ${team.model}` : ''}
+          </p>
 
-          {profile && (
+          {!is2027 && profile && (
             <div className="mt-2 text-xs text-muted-foreground space-y-1">
               {profile.founded_year && <p>Est. {profile.founded_year}</p>}
               {profile.headquarters && (
@@ -145,24 +160,91 @@ const TeamCard = ({ team, index }: TeamCardProps) => {
         </div>
       </div>
 
-      <div className="flex items-center justify-between mt-4 pt-4 border-t border-border/50 text-sm">
-        <div className="flex items-center gap-1">
-          <Trophy className="w-4 h-4 text-wec-gold" />
-          {team.points !== null ? (
-            <>
-              <span className="text-foreground font-medium tabular-nums">{team.points}</span>
-              <span className="text-muted-foreground">pts</span>
-            </>
-          ) : (
-            <span className="text-muted-foreground">—</span>
+      {is2027 && (
+        <div className="mt-4 space-y-3 border-t border-border/50 pt-4">
+          <div className="space-y-1.5">
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
+              2027 Seats ({confirmedSeats.length}/3 Confirmed)
+            </p>
+            <div className="space-y-1">
+              {confirmedSeats.map((driverName) => (
+                <div
+                  key={driverName}
+                  className="text-sm font-medium text-foreground bg-muted/40 rounded-md px-2.5 py-1.5"
+                >
+                  {driverName}
+                </div>
+              ))}
+              {Array.from({ length: unconfirmedCount }).map((_, idx) => (
+                <div
+                  key={`tbc-${idx}`}
+                  className="text-sm italic text-muted-foreground border border-dashed border-border rounded-md px-2.5 py-1.5"
+                >
+                  Unconfirmed
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {team.moveInfo && (
+            <div className="space-y-2 text-xs text-muted-foreground">
+              <p className="leading-relaxed">{team.moveInfo.summary}</p>
+              {team.moveInfo.unassignedDrivers && team.moveInfo.unassignedDrivers.length > 0 && (
+                <p className="text-foreground/80 bg-primary/10 border border-primary/20 rounded-md px-2.5 py-1.5">
+                  <span className="font-medium text-primary">Car assignment TBC:</span>{' '}
+                  {team.moveInfo.unassignedDrivers.join('; ')}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-x-3 gap-y-1">
+                {team.moveInfo.sources.map((src) => (
+                  <a
+                    key={src.url}
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-primary hover:underline"
+                  >
+                    {src.label}
+                    <ExternalLink className="w-3 h-3 shrink-0" />
+                  </a>
+                ))}
+              </div>
+            </div>
           )}
         </div>
-        <div className="flex items-center gap-1">
-          <Users className="w-4 h-4 text-primary" />
-          <span className="text-muted-foreground tabular-nums">
-            {team.driverCount} {team.driverCount === 1 ? 'driver' : 'drivers'}
-          </span>
-        </div>
+      )}
+
+      <div className="flex items-center justify-between mt-4 pt-4 border-t border-border/50 text-sm">
+        {is2027 ? (
+          <>
+            <span className="text-xs text-muted-foreground font-numeric tabular-nums">
+              {confirmedSeats.length}/3 confirmed
+            </span>
+            <span className="text-xs text-muted-foreground font-numeric tabular-nums">
+              {unconfirmedCount} unconfirmed
+            </span>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center gap-1">
+              <Trophy className="w-4 h-4 text-wec-gold" />
+              {team.points !== null ? (
+                <>
+                  <span className="text-foreground font-medium tabular-nums">{team.points}</span>
+                  <span className="text-muted-foreground">pts</span>
+                </>
+              ) : (
+                <span className="text-muted-foreground">—</span>
+              )}
+            </div>
+            <div className="flex items-center gap-1">
+              <Users className="w-4 h-4 text-primary" />
+              <span className="text-muted-foreground tabular-nums">
+                {team.driverCount} {team.driverCount === 1 ? 'driver' : 'drivers'}
+              </span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -225,12 +307,15 @@ const Teams = () => {
           carNumber: car.carNumber,
           name: car.teamName,
           manufacturer,
+          model: car.model,
           class: car.category,
           color,
           countryFlag: toFlagEmoji(car.country),
           points: standing ? Number(standing.total_points) : null,
           position: standing ? Number(standing.position) : null,
           driverCount: car.driverCount,
+          drivers: car.drivers ?? [],
+          moveInfo: selectedSeason === 2027 ? get2027CarMove(car.carNumber) : undefined,
         };
       })
       .sort((a, b) => {
@@ -242,6 +327,20 @@ const Teams = () => {
       });
   }, [seasonCars, hcStandings, lmgt3Standings, selectedSeason]);
 
+  const summary2027 = useMemo(() => {
+    if (!is2027 || teams.length === 0) return null;
+    const confirmed = teams.reduce((sum, t) => sum + Math.min(3, t.drivers.length), 0);
+    const totalSeats = teams.length * 3;
+    return {
+      totalCars: teams.length,
+      hypercars: teams.filter((t) => t.class === 'HYPERCAR').length,
+      lmgt3: teams.filter((t) => t.class === 'LMGT3').length,
+      confirmed,
+      unconfirmed: totalSeats - confirmed,
+      totalSeats,
+    };
+  }, [is2027, teams]);
+
   const filteredTeams = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     if (!q) return teams;
@@ -249,7 +348,8 @@ const Teams = () => {
       (t) =>
         t.name.toLowerCase().includes(q) ||
         t.manufacturer.toLowerCase().includes(q) ||
-        formatCarNumber(t.carNumber).toLowerCase().includes(q),
+        formatCarNumber(t.carNumber).toLowerCase().includes(q) ||
+        t.drivers.some((d) => d.toLowerCase().includes(q)),
     );
   }, [teams, searchQuery]);
 
@@ -310,7 +410,7 @@ const Teams = () => {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {items.map((team, index) => (
-          <TeamCard key={team.id} team={team} index={index} />
+          <TeamCard key={team.id} team={team} index={index} is2027={is2027} />
         ))}
       </div>
     );
@@ -357,6 +457,38 @@ const Teams = () => {
             </SelectContent>
           </Select>
         </div>
+
+        {is2027 && summary2027 && (
+          <div className="glass-card p-5 mb-6 border-primary/30 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                <span className="font-semibold text-foreground">
+                  Official 2027 Grid: <span className="font-numeric tabular-nums">{summary2027.totalCars}</span> cars
+                </span>
+                <span className="text-muted-foreground font-numeric tabular-nums">
+                  {summary2027.hypercars} Hypercar · {summary2027.lmgt3} LMGT3
+                </span>
+                <span className="text-muted-foreground font-numeric tabular-nums">
+                  {summary2027.confirmed}/{summary2027.totalSeats} seats confirmed · {summary2027.unconfirmed} unconfirmed
+                </span>
+              </div>
+              <a
+                href={OFFICIAL_2027_ENTRY_LIST_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline shrink-0"
+              >
+                FIA WEC 2027 Entry List PDF
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+            <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
+              {SEASON_2027_DEPARTURES.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

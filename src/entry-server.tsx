@@ -143,7 +143,7 @@ export async function prefetchSharedData(): Promise<SharedPrefetchResult> {
       supabase.from('v_lmgt3_drivers_standings').select('*').eq('season_id', SEASON_2026_ID).order('position'),
       supabase.from('v_lmgt3_teams_standings').select('*').eq('season_id', SEASON_2026_ID).order('position'),
       supabase.from('drivers').select('full_name, cars!inner(season_id, car_number, team_name)').eq('cars.season_id', SEASON_2026_ID),
-      supabase.from('cars').select('id, car_number, team_name, category, color, country, model, manufacturers(name), drivers(id)').eq('season_id', SEASON_2026_ID).order('category').order('car_number'),
+      supabase.from('cars').select('id, car_number, team_name, category, color, country, model, manufacturers(name), drivers(id, full_name)').eq('season_id', SEASON_2026_ID).order('category').order('car_number'),
       supabase.from('driver_profiles').select('*'),
       supabase.from('team_profiles').select('*'),
     ]);
@@ -273,7 +273,7 @@ export async function prefetchSharedData(): Promise<SharedPrefetchResult> {
     if (!cars2026Res.error && cars2026Res.data) {
       const mappedCars = cars2026Res.data.map((row) => {
         const mfr = row.manufacturers as { name?: string } | null;
-        const drv = row.drivers as Array<{ id: string }> | null;
+        const drv = row.drivers as Array<{ id: string; full_name?: string }> | null;
         return {
           id: row.id,
           carNumber: row.car_number,
@@ -284,6 +284,7 @@ export async function prefetchSharedData(): Promise<SharedPrefetchResult> {
           country: row.country ?? null,
           model: row.model ?? null,
           driverCount: drv?.length ?? 0,
+          drivers: (drv ?? []).map((d) => d.full_name).filter((n): n is string => Boolean(n)),
         };
       });
       queryClient.setQueryData(['season-cars', SEASON_2026_ID], mappedCars);
