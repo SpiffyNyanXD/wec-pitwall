@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import CountryFlag from '@/components/CountryFlag';
 import { Flag, Calendar, Clock, CheckCircle, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTimezone } from '@/hooks/useTimezone';
@@ -207,7 +208,7 @@ const CountdownWidget = () => {
               </h2>
               <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1.5">
-                  <span className="text-lg">{nextRace.flag}</span>
+                  <CountryFlag flag={nextRace.flag} />
                   {nextRace.circuit}
                 </span>
                 <span className="flex items-center gap-1.5">

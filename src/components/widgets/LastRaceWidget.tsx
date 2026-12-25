@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import CountryFlag from '@/components/CountryFlag';
 import { Trophy, Calendar, ChevronRight } from 'lucide-react';
 import { useLastRace } from '@/hooks/useWecData';
 
@@ -40,7 +41,7 @@ const LastRaceWidget = () => {
       <div className="flex-1 flex flex-col justify-center">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-12 h-12 rounded-xl bg-muted/50 flex items-center justify-center text-2xl shrink-0">
-            {lastRace.flag}
+            <CountryFlag flag={lastRace.flag} size="md" />
           </div>
           <div>
             <h4 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">

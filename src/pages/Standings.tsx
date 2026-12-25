@@ -1,3 +1,4 @@
+import CountryFlag from '@/components/CountryFlag';
 import SEOHead from "@/components/SEOHead";
 import { useMemo, useCallback, useState } from 'react';
 import { Trophy, Users, User, Factory, Info, Crown, Medal, Award, Calendar } from 'lucide-react';
@@ -190,7 +191,7 @@ const Standings = () => {
         </div>
         
         <div className="w-8 h-8 rounded-full bg-muted/50 flex items-center justify-center text-sm">
-          {driver.countryFlag}
+          <CountryFlag flag={driver.countryFlag} size="sm" />
         </div>
 
         <div className="flex-1 min-w-0">
@@ -314,7 +315,7 @@ const Standings = () => {
           borderColor: manufacturer.color 
         }}
       >
-        <span className="text-lg">{manufacturer.countryFlag}</span>
+        <CountryFlag flag={manufacturer.countryFlag} size="md" />
       </div>
 
       <div className="flex-1 min-w-0">

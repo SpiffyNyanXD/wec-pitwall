@@ -1,4 +1,5 @@
 import SEOHead from "@/components/SEOHead";
+import CountryFlag from '@/components/CountryFlag';
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -286,7 +287,7 @@ const Timeline = () => {
                             <Badge variant="outline" className="font-racing text-xs">
                               Round {race.round}
                             </Badge>
-                            <span className="text-xl">{race.flag}</span>
+                            <CountryFlag flag={race.flag} />
                           </div>
 
                           <h3 className="text-lg font-bold truncate mb-1">{race.name}</h3>
