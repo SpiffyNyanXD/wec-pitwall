@@ -39,8 +39,8 @@ const ALPHA3_TO_ALPHA2: Record<string, string> = {
 /** Human-readable country names for the alt text and tooltip. */
 export const COUNTRY_NAMES: Record<string, string> = {
   AO: 'Angola', AR: 'Argentina', AT: 'Austria', AU: 'Australia', BE: 'Belgium', BH: 'Bahrain',
-  BH: 'Bahrain', BR: 'Brazil', CA: 'Canada', CH: 'Switzerland', CL: 'Chile', CN: 'China', DE: 'Germany',
-  CL: 'Chile', DK: 'Denmark', ES: 'Spain', FI: 'Finland', FR: 'France', GB: 'United Kingdom', GD: 'Grenada',
+  BR: 'Brazil', CA: 'Canada', CH: 'Switzerland', CL: 'Chile', CN: 'China', DE: 'Germany',
+  DK: 'Denmark', ES: 'Spain', FI: 'Finland', FR: 'France', GB: 'United Kingdom', GD: 'Grenada',
   HK: 'Hong Kong', ID: 'Indonesia', IE: 'Ireland', IL: 'Israel', IT: 'Italy', JP: 'Japan',
   KN: 'Saint Kitts and Nevis', KR: 'South Korea', LI: 'Liechtenstein', LT: 'Lithuania',
   LU: 'Luxembourg', MC: 'Monaco', MX: 'Mexico', NL: 'Netherlands', NO: 'Norway', NZ: 'New Zealand',

@@ -54,9 +54,8 @@ describe('flagToCode', () => {
 
   it('ships an asset for every code it resolves, including KR, LU and LT', () => {
     const codes = ['KR', 'LU', 'LT', 'FR', 'GB', 'US', 'JP', 'IT', 'QA'];
-    for (const code of codes) {
-      expect(fs.existsSync(flagAsset(code)), `${code}.svg missing`).toBe(true);
-    }
+    const missing = codes.filter(code => !fs.existsSync(flagAsset(code)));
+    expect(missing).toEqual([]);
   });
 });
 
