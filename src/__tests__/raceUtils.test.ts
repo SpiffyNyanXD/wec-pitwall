@@ -1,9 +1,12 @@
 import {
   findDbRaceTwin,
+  formatCarListLabel,
   formatClassificationPosition,
   formatWinnerLabel,
+  getFastestLapRowIds,
   getNotClassifiedReason,
   isNotClassifiedStatus,
+  parseLapTimeToSeconds,
   sortRaceResults,
   shouldUseDbClassification,
 } from '@/lib/raceUtils';
@@ -15,6 +18,44 @@ describe('raceUtils', () => {
     expect(formatWinnerLabel('Ferrari', '83')).toBe('Ferrari #83');
     expect(formatWinnerLabel('', '12')).toBe('#12');
     expect(formatWinnerLabel('Porsche', null)).toBeNull();
+  });
+
+  it('formats multiple cars for tied fastest-lap displays', () => {
+    expect(
+      formatCarListLabel([
+        { manufacturer: 'Ferrari', car_number: '51' },
+        { manufacturer: 'Toyota', car_number: '#7' },
+      ]),
+    ).toBe('Ferrari #51, Toyota #7');
+  });
+
+  it('parses lap time strings into seconds and rejects invalid values', () => {
+    expect(parseLapTimeToSeconds('1:30.140')).toBeCloseTo(90.14, 6);
+    expect(parseLapTimeToSeconds('3:22.982')).toBeCloseTo(202.982, 6);
+    expect(parseLapTimeToSeconds('58.421')).toBeCloseTo(58.421, 6);
+    expect(parseLapTimeToSeconds('1:02:03.456')).toBeCloseTo(3723.456, 6);
+    expect(parseLapTimeToSeconds('')).toBeNull();
+    expect(parseLapTimeToSeconds(null)).toBeNull();
+    expect(parseLapTimeToSeconds('1:65.000')).toBeNull();
+    expect(parseLapTimeToSeconds('invalid')).toBeNull();
+  });
+
+  it('derives fastest lap from minimum fastest_lap_time with tie handling when DB flags are false', () => {
+    const derived = getFastestLapRowIds([
+      { id: 'a', is_fastest_lap: false, fastest_lap_time: '1:31.500' },
+      { id: 'b', is_fastest_lap: false, fastest_lap_time: '1:30.120' },
+      { id: 'c', is_fastest_lap: false, fastest_lap_time: '1:30.12' },
+      { id: 'd', is_fastest_lap: false, fastest_lap_time: null },
+    ]);
+    expect(Array.from(derived).sort()).toEqual(['b', 'c']);
+  });
+
+  it('honors explicit DB is_fastest_lap flags when present', () => {
+    const flagged = getFastestLapRowIds([
+      { id: 'a', is_fastest_lap: true, fastest_lap_time: '1:31.000' },
+      { id: 'b', is_fastest_lap: false, fastest_lap_time: '1:30.000' },
+    ]);
+    expect(Array.from(flagged)).toEqual(['a']);
   });
 
   it('formats classification statuses including not_classified as NC', () => {

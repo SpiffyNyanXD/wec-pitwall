@@ -442,7 +442,9 @@ const Standings = () => {
   const historicData: HistoricSeasonStandings | null = selectedSeason === 2025 ? standings2025 : selectedSeason === 2024 ? standings2024 : null;
 
   // Helpers to check if we have data to display
+  const isHypercarTeamCupLoading = isHistoric && (historicSeasonLoading || dbHypercarTeamCupLoading);
   const hasHypercarTeamCup = isHistoric && dbHypercarTeamCup.length > 0;
+  const showHypercarTeamCupSlot = isHistoric && (hasHypercarTeamCup || isHypercarTeamCupLoading);
   const activeHypercarTab =
     isHistoric && hypercarTab === 'entries'
       ? 'drivers'
@@ -475,7 +477,7 @@ const Standings = () => {
           <TabsList
             className={`grid w-full mb-6 ${
               isHistoric
-                ? hasHypercarTeamCup
+                ? showHypercarTeamCupSlot
                   ? 'max-w-md grid-cols-3'
                   : 'max-w-xs grid-cols-2'
                 : 'max-w-md grid-cols-3'
@@ -495,11 +497,18 @@ const Standings = () => {
               <Factory className="w-3 h-3" />
               Manufacturers
             </TabsTrigger>
-            {hasHypercarTeamCup && (
+            {hasHypercarTeamCup ? (
               <TabsTrigger value="team-cup" className="gap-2 text-xs font-bold">
                 <Users className="w-3 h-3" />
                 World Cup
               </TabsTrigger>
+            ) : (
+              isHypercarTeamCupLoading && (
+                <div
+                  aria-hidden="true"
+                  className="h-full min-h-[2rem] w-full rounded-sm bg-muted/40 animate-pulse"
+                />
+              )
             )}
           </TabsList>
 

@@ -41,6 +41,76 @@ export function formatWinnerLabel(
   return mfr ? `${mfr} #${num}` : `#${num}`;
 }
 
+export function formatCarListLabel(
+  rows: Array<{ manufacturer?: string | null; car_number?: string | null }>,
+): string {
+  return rows
+    .map((r) => formatWinnerLabel(r.manufacturer, r.car_number))
+    .filter((label): label is string => Boolean(label))
+    .join(', ');
+}
+
+/**
+ * Parses a lap time string (`ss.sss`, `mm:ss.sss`, or `hh:mm:ss.sss`) into seconds.
+ * Returns null for missing, zero, negative, or malformed values.
+ */
+export function parseLapTimeToSeconds(value: string | null | undefined): number | null {
+  const trimmed = (value ?? '').trim();
+  if (!trimmed) return null;
+  const parts = trimmed.split(':');
+  if (parts.length > 3) return null;
+
+  let seconds = 0;
+  for (let i = 0; i < parts.length; i += 1) {
+    const raw = parts[i].trim();
+    const isLast = i === parts.length - 1;
+    const pattern = isLast ? /^\d+(?:\.\d+)?$/ : /^\d+$/;
+    if (!pattern.test(raw)) return null;
+    const num = Number(raw);
+    if (!Number.isFinite(num)) return null;
+    if (i > 0 && num >= 60) return null;
+    seconds = seconds * 60 + num;
+  }
+
+  return seconds > 0 ? seconds : null;
+}
+
+export interface FastestLapCandidate {
+  id: string;
+  is_fastest_lap?: boolean | null;
+  fastest_lap_time?: string | null;
+}
+
+/**
+ * Identifies the fastest-lap row IDs for a race.
+ * - If any row carries an explicit `is_fastest_lap === true` flag from the DB, honors those.
+ * - Otherwise (e.g. 2024/2025 rows where `is_fastest_lap` is false on every row), derives the
+ *   minimum valid `fastest_lap_time` in the race and returns all tied rows.
+ */
+export function getFastestLapRowIds<T extends FastestLapCandidate>(rows: T[]): Set<string> {
+  const flagged = rows.filter((row) => row.is_fastest_lap === true);
+  if (flagged.length > 0) {
+    return new Set(flagged.map((row) => row.id));
+  }
+
+  let minSeconds = Infinity;
+  const timed: Array<{ id: string; seconds: number }> = [];
+  for (const row of rows) {
+    const seconds = parseLapTimeToSeconds(row.fastest_lap_time);
+    if (seconds === null) continue;
+    timed.push({ id: row.id, seconds });
+    if (seconds < minSeconds) {
+      minSeconds = seconds;
+    }
+  }
+
+  if (!Number.isFinite(minSeconds)) return new Set();
+  const EPSILON = 1e-6;
+  return new Set(
+    timed.filter((entry) => Math.abs(entry.seconds - minSeconds) < EPSILON).map((entry) => entry.id),
+  );
+}
+
 /**
  * Maps database classification status / finish position to a concise display label.
  */

@@ -21,7 +21,9 @@ import { supabase } from '@/integrations/supabase/client';
 import {
   CATEGORY_ORDER,
   findDbRaceTwin,
+  formatCarListLabel,
   formatWinnerLabel,
+  getFastestLapRowIds,
   parseMarginToSeconds,
   sameCircuitName,
   shouldUseDbClassification,
@@ -29,6 +31,175 @@ import {
   type RaceCategory,
 } from '@/lib/raceUtils';
 import { resolveTeamHrefByCarNumber, resolveTeamHrefByLabel } from '@/lib/teamLookup';
+
+interface ClassificationColumn {
+  key: string;
+  label: string;
+  className: string;
+}
+
+const buildClassificationColumns = (
+  showTotalTimeCol: boolean,
+  showBestLapCol: boolean,
+): ClassificationColumn[] => [
+  { key: 'pos', label: 'Pos', className: 'text-left py-2 px-4 w-12' },
+  { key: 'car', label: 'Car', className: 'text-left py-2 px-2 w-14' },
+  { key: 'team', label: 'Team / Drivers', className: 'text-left py-2 px-2' },
+  { key: 'laps', label: 'Laps', className: 'text-right py-2 px-3 hidden sm:table-cell' },
+  ...(showTotalTimeCol
+    ? [{ key: 'time', label: 'Time', className: 'text-right py-2 px-3 hidden lg:table-cell' }]
+    : []),
+  { key: 'gap', label: 'Gap', className: 'text-right py-2 px-3' },
+  ...(showBestLapCol
+    ? [{ key: 'bestLap', label: 'Best Lap', className: 'text-right py-2 px-3 hidden md:table-cell' }]
+    : []),
+  { key: 'pts', label: 'Pts', className: 'text-right py-2 px-4' },
+];
+
+const getPositionToneClass = (row: RaceResultRow): string => {
+  if (!row.classified) return 'text-muted-foreground';
+  if (row.finish_position === 1) return 'text-wec-gold';
+  if (row.finish_position === 2) return 'text-muted-foreground';
+  if (row.finish_position === 3) return 'text-wec-bronze';
+  return 'text-foreground';
+};
+
+const ClassificationGroupRow = ({ category, colSpan }: { category: string; colSpan: number }) => (
+  <tr className="bg-muted/40 border-b border-glass-border">
+    <td
+      colSpan={colSpan}
+      className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+    >
+      {category}
+    </td>
+  </tr>
+);
+
+interface ClassificationResultRowProps {
+  row: RaceResultRow;
+  teamHref: string;
+  crew?: string[];
+  isFastestLap: boolean;
+  showTotalTimeCol: boolean;
+  showBestLapCol: boolean;
+}
+
+const ClassificationResultRow = ({
+  row,
+  teamHref,
+  crew,
+  isFastestLap,
+  showTotalTimeCol,
+  showBestLapCol,
+}: ClassificationResultRowProps) => {
+  const isClassLeader = row.classified && row.finish_position === 1;
+  const gapDisplay = row.gap ?? (isClassLeader ? 'Leader' : '');
+  const carNumberLabel = `#${row.car_number.replace(/^#+/, '')}`;
+  const carBadgeStyle = row.color
+    ? { backgroundColor: `${row.color}25`, color: row.color }
+    : undefined;
+
+  return (
+    <tr
+      className={`border-b border-glass-border/50 transition-colors hover:bg-muted/20 ${
+        isClassLeader ? 'bg-wec-gold/5' : ''
+      }`}
+    >
+      <td className="py-3 px-4">
+        <ClassificationStatusBadge
+          finishPosition={row.finish_position}
+          status={row.status}
+          lapsCompleted={row.laps_completed}
+          className={`font-bold text-sm sm:text-base ${getPositionToneClass(row)}`}
+        />
+      </td>
+
+      <td className="py-3 px-2">
+        <span
+          className="font-racing text-xs font-bold px-2 py-1 rounded bg-muted/70 text-foreground tabular-nums"
+          style={carBadgeStyle}
+        >
+          {carNumberLabel}
+        </span>
+      </td>
+
+      <td className="py-3 px-2">
+        <div className="flex items-center gap-2">
+          {row.country && <CountryFlag flag={row.country} />}
+          <div className="min-w-0">
+            <p className="font-medium text-foreground text-sm leading-tight">
+              {teamHref !== '/standings' ? (
+                <Link to={teamHref} className="hover:text-primary hover:underline transition-colors">
+                  {row.team_name}
+                </Link>
+              ) : (
+                <span>{row.team_name}</span>
+              )}
+              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                {row.manufacturer}
+              </span>
+              {row.is_pole_position && (
+                <Badge variant="outline" className="ml-2 text-[10px] py-0 px-1.5 border-primary/40 text-primary">
+                  POLE
+                </Badge>
+              )}
+              {isFastestLap && (
+                <span className="ml-2 text-wec-gold text-xs font-bold">⚡ FL</span>
+              )}
+            </p>
+            {crew && crew.length > 0 && (
+              <p className="text-xs text-muted-foreground leading-tight mt-0.5">
+                {crew.join(' · ')}
+              </p>
+            )}
+          </div>
+        </div>
+      </td>
+
+      <td className="py-3 px-3 text-right hidden sm:table-cell">
+        <span className="font-racing text-muted-foreground tabular-nums">
+          {row.laps_completed ?? ''}
+        </span>
+      </td>
+
+      {showTotalTimeCol && (
+        <td className="py-3 px-3 text-right hidden lg:table-cell">
+          <span className="font-racing text-xs text-muted-foreground tabular-nums">
+            {row.total_time ?? ''}
+          </span>
+        </td>
+      )}
+
+      <td className="py-3 px-3 text-right">
+        <span
+          className={`font-racing text-xs sm:text-sm tabular-nums ${
+            isClassLeader ? 'text-wec-gold font-bold' : 'text-muted-foreground'
+          }`}
+        >
+          {gapDisplay}
+        </span>
+      </td>
+
+      {showBestLapCol && (
+        <td className="py-3 px-3 text-right hidden md:table-cell">
+          <span
+            className={`font-racing text-xs tabular-nums ${
+              isFastestLap ? 'text-wec-gold font-bold' : 'text-muted-foreground'
+            }`}
+          >
+            {row.fastest_lap_time ?? ''}
+          </span>
+        </td>
+      )}
+
+      <td className="py-3 px-4 text-right">
+        <span className="font-racing text-sm text-foreground tabular-nums">
+          {row.points_drivers > 0 ? row.points_drivers : ''}
+        </span>
+      </td>
+    </tr>
+  );
+};
 
 interface CircuitFacts {
   lapLength: string;
@@ -207,16 +378,12 @@ const RaceProfile = () => {
   // position first, then non-classified rows by laps completed descending.
   const classifiedResults = useMemo(() => sortRaceResults(dbResults), [dbResults]);
 
-  const useDb = useMemo(
-    () =>
-      shouldUseDbClassification({
-        seasonYear: effectiveSeason,
-        dbRaceStatus: dbRace?.status,
-        dbResults: classifiedResults,
-        seasonCarCount,
-      }),
-    [effectiveSeason, dbRace?.status, classifiedResults, seasonCarCount],
-  );
+  const useDb = shouldUseDbClassification({
+    seasonYear: effectiveSeason,
+    dbRaceStatus: dbRace?.status,
+    dbResults: classifiedResults,
+    seasonCarCount,
+  });
   const awaitingDbResults = !!supabase && (isHistoric || !!dbRace) && (dbRaceLoading || dbResultsLoading) && !useDb;
   const useStaticFallback = !useDb && !awaitingDbResults && !!raceResult;
 
@@ -235,9 +402,17 @@ const RaceProfile = () => {
   const dbPole = useDb
     ? classifiedResults.find(row => row.category === 'Hypercar' && row.is_pole_position)
     : undefined;
-  const dbFastestLap = useDb
-    ? classifiedResults.find(row => row.category === 'Hypercar' && row.is_fastest_lap)
-    : undefined;
+  const dbPoleTime = dbPole?.pole_time?.trim() || null;
+
+  const fastestLapIds = useMemo(
+    () => (useDb ? getFastestLapRowIds(classifiedResults) : new Set<string>()),
+    [useDb, classifiedResults],
+  );
+  const dbFastestLaps = useDb
+    ? classifiedResults.filter(row => fastestLapIds.has(row.id))
+    : [];
+  const dbFastestLapTime = dbFastestLaps[0]?.fastest_lap_time?.trim() || null;
+  const dbFastestLapLabel = formatCarListLabel(dbFastestLaps);
 
   const winnerDisplay = useDb
     ? (dbWinner ? formatWinnerLabel(dbWinner.manufacturer, dbWinner.car_number) : null)
@@ -250,10 +425,14 @@ const RaceProfile = () => {
       ? (race?.winningTeam ?? null)
       : null;
 
-  const [classFilter, setClassFilter] = useState<'All' | RaceCategory>('All');
-  useEffect(() => {
-    setClassFilter('All');
-  }, [id]);
+  const [classFilterState, setClassFilterState] = useState<{
+    raceId: string | undefined;
+    category: 'All' | RaceCategory;
+  }>({ raceId: id, category: 'All' });
+  const classFilter: 'All' | RaceCategory =
+    classFilterState.raceId === id ? classFilterState.category : 'All';
+  const setClassFilter = (category: 'All' | RaceCategory) =>
+    setClassFilterState({ raceId: id, category });
 
   const availableClasses = useMemo(() => {
     const present = new Set<RaceCategory>();
@@ -278,6 +457,7 @@ const RaceProfile = () => {
     () => visibleDbResults.some((row) => Boolean(row.fastest_lap_time)),
     [visibleDbResults],
   );
+  const classificationColumns = buildClassificationColumns(showTotalTimeCol, showBestLapCol);
 
   const [raceStatuses, setRaceStatuses] = useState(() => computeAllRaceStatuses(racesForStatus));
 
@@ -797,21 +977,18 @@ const RaceProfile = () => {
                     <span className="font-medium">
                       {(() => {
                         const poleLabel = formatWinnerLabel(dbPole.manufacturer, dbPole.car_number);
-                        return dbPole.pole_time ? `${poleLabel} — ${dbPole.pole_time}` : poleLabel;
+                        return dbPoleTime ? `${poleLabel} — ${dbPoleTime}` : poleLabel;
                       })()}
                     </span>
                   </div>
                 )}
-                {useDb && dbFastestLap && (
+                {useDb && dbFastestLaps.length > 0 && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Fastest Lap</span>
                     <span className="font-medium text-wec-gold">
-                      {(() => {
-                        const flLabel = formatWinnerLabel(dbFastestLap.manufacturer, dbFastestLap.car_number);
-                        return dbFastestLap.fastest_lap_time
-                          ? `${flLabel} — ${dbFastestLap.fastest_lap_time}`
-                          : flLabel;
-                      })()}
+                      {dbFastestLapTime
+                        ? `${dbFastestLapLabel} — ${dbFastestLapTime}`
+                        : dbFastestLapLabel}
                     </span>
                   </div>
                 )}
@@ -923,7 +1100,7 @@ const RaceProfile = () => {
                       </div>
                     )}
                   </div>
-                  {(dbPole || dbFastestLap) && (
+                  {(dbPole || dbFastestLaps.length > 0) && (
                     <div className="flex flex-wrap gap-4">
                       {dbPole && (
                         <div className="flex items-center gap-2 text-sm">
@@ -932,21 +1109,21 @@ const RaceProfile = () => {
                           <span className="font-medium">
                             {formatWinnerLabel(dbPole.manufacturer, dbPole.car_number)}
                           </span>
-                          {dbPole.pole_time && (
-                            <span className="font-racing text-primary tabular-nums">{dbPole.pole_time}</span>
+                          {dbPoleTime && (
+                            <span className="font-racing text-primary tabular-nums">{dbPoleTime}</span>
                           )}
                         </div>
                       )}
-                      {dbFastestLap && (
+                      {dbFastestLaps.length > 0 && (
                         <div className="flex items-center gap-2 text-sm">
                           <div className="w-2 h-2 rounded-full bg-wec-gold" />
                           <span className="text-muted-foreground">Fastest Lap:</span>
                           <span className="font-medium">
-                            {formatWinnerLabel(dbFastestLap.manufacturer, dbFastestLap.car_number)}
+                            {dbFastestLapLabel}
                           </span>
-                          {dbFastestLap.fastest_lap_time && (
+                          {dbFastestLapTime && (
                             <span className="font-racing text-wec-gold tabular-nums">
-                              {dbFastestLap.fastest_lap_time}
+                              {dbFastestLapTime}
                             </span>
                           )}
                         </div>
@@ -959,18 +1136,11 @@ const RaceProfile = () => {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-glass-border text-xs text-muted-foreground uppercase tracking-wider">
-                          <th className="text-left py-2 px-4 w-12">Pos</th>
-                          <th className="text-left py-2 px-2 w-14">Car</th>
-                          <th className="text-left py-2 px-2">Team / Drivers</th>
-                          <th className="text-right py-2 px-3 hidden sm:table-cell">Laps</th>
-                          {showTotalTimeCol && (
-                            <th className="text-right py-2 px-3 hidden lg:table-cell">Time</th>
-                          )}
-                          <th className="text-right py-2 px-3">Gap</th>
-                          {showBestLapCol && (
-                            <th className="text-right py-2 px-3 hidden md:table-cell">Best Lap</th>
-                          )}
-                          <th className="text-right py-2 px-4">Pts</th>
+                          {classificationColumns.map((col) => (
+                            <th key={col.key} className={col.className}>
+                              {col.label}
+                            </th>
+                          ))}
                         </tr>
                       </thead>
                       <tbody>
@@ -978,138 +1148,23 @@ const RaceProfile = () => {
                           const prevCategory = idx > 0 ? visibleDbResults[idx - 1].category : null;
                           const showCategoryHeader = classFilter === 'All' && row.category !== prevCategory;
                           const rowTeamHref = resolveTeamHrefByCarNumber(row.car_number, teamPool, row.team_name);
-                          const crew = dbLineups[row.car_id];
-                          const isClassLeader = row.classified && row.finish_position === 1;
-                          const gapDisplay = row.gap ?? (isClassLeader ? 'Leader' : '');
-                          const colCount = 5 + (showTotalTimeCol ? 1 : 0) + (showBestLapCol ? 1 : 0);
 
                           return (
                             <Fragment key={row.id}>
                               {showCategoryHeader && (
-                                <tr
-                                  key={`group-${row.category}`}
-                                  className="bg-muted/40 border-b border-glass-border"
-                                >
-                                  <td
-                                    colSpan={colCount}
-                                    className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-                                  >
-                                    {row.category}
-                                  </td>
-                                </tr>
+                                <ClassificationGroupRow
+                                  category={row.category}
+                                  colSpan={classificationColumns.length}
+                                />
                               )}
-                              <tr
-                                className={`border-b border-glass-border/50 transition-colors hover:bg-muted/20 ${
-                                  isClassLeader ? 'bg-wec-gold/5' : ''
-                                }`}
-                              >
-                                <td className="py-3 px-4">
-                                  <ClassificationStatusBadge
-                                    finishPosition={row.finish_position}
-                                    status={row.status}
-                                    lapsCompleted={row.laps_completed}
-                                    className={`font-bold text-sm sm:text-base ${
-                                      isClassLeader
-                                        ? 'text-wec-gold'
-                                        : row.classified && row.finish_position === 2
-                                          ? 'text-muted-foreground'
-                                          : row.classified && row.finish_position === 3
-                                            ? 'text-wec-bronze'
-                                            : row.classified
-                                              ? 'text-foreground'
-                                              : 'text-muted-foreground'
-                                    }`}
-                                  />
-                                </td>
-
-                                <td className="py-3 px-2">
-                                  <span
-                                    className="font-racing text-xs font-bold px-2 py-1 rounded bg-muted/70 text-foreground tabular-nums"
-                                    style={
-                                      row.color
-                                        ? { backgroundColor: `${row.color}25`, color: row.color }
-                                        : undefined
-                                    }
-                                  >
-                                    #{row.car_number.replace(/^#+/, '')}
-                                  </span>
-                                </td>
-
-                                <td className="py-3 px-2">
-                                  <div className="flex items-center gap-2">
-                                    {row.country && <CountryFlag flag={row.country} />}
-                                    <div className="min-w-0">
-                                      <p className="font-medium text-foreground text-sm leading-tight">
-                                        {rowTeamHref !== '/standings' ? (
-                                          <Link to={rowTeamHref} className="hover:text-primary hover:underline transition-colors">
-                                            {row.team_name}
-                                          </Link>
-                                        ) : (
-                                          <span>{row.team_name}</span>
-                                        )}
-                                        <span className="ml-2 text-xs font-normal text-muted-foreground">
-                                          {row.manufacturer}
-                                        </span>
-                                        {row.is_pole_position && (
-                                          <Badge variant="outline" className="ml-2 text-[10px] py-0 px-1.5 border-primary/40 text-primary">
-                                            POLE
-                                          </Badge>
-                                        )}
-                                        {row.is_fastest_lap && (
-                                          <span className="ml-2 text-wec-gold text-xs font-bold">⚡ FL</span>
-                                        )}
-                                      </p>
-                                      {crew && crew.length > 0 && (
-                                        <p className="text-xs text-muted-foreground leading-tight mt-0.5">
-                                          {crew.join(' · ')}
-                                        </p>
-                                      )}
-                                    </div>
-                                  </div>
-                                </td>
-
-                                <td className="py-3 px-3 text-right hidden sm:table-cell">
-                                  <span className="font-racing text-muted-foreground tabular-nums">
-                                    {row.laps_completed ?? ''}
-                                  </span>
-                                </td>
-
-                                {showTotalTimeCol && (
-                                  <td className="py-3 px-3 text-right hidden lg:table-cell">
-                                    <span className="font-racing text-xs text-muted-foreground tabular-nums">
-                                      {row.total_time ?? ''}
-                                    </span>
-                                  </td>
-                                )}
-
-                                <td className="py-3 px-3 text-right">
-                                  <span
-                                    className={`font-racing text-xs sm:text-sm tabular-nums ${
-                                      isClassLeader ? 'text-wec-gold font-bold' : 'text-muted-foreground'
-                                    }`}
-                                  >
-                                    {gapDisplay}
-                                  </span>
-                                </td>
-
-                                {showBestLapCol && (
-                                  <td className="py-3 px-3 text-right hidden md:table-cell">
-                                    <span
-                                      className={`font-racing text-xs tabular-nums ${
-                                        row.is_fastest_lap ? 'text-wec-gold font-bold' : 'text-muted-foreground'
-                                      }`}
-                                    >
-                                      {row.fastest_lap_time ?? ''}
-                                    </span>
-                                  </td>
-                                )}
-
-                                <td className="py-3 px-4 text-right">
-                                  <span className="font-racing text-sm text-foreground tabular-nums">
-                                    {row.points_drivers > 0 ? row.points_drivers : ''}
-                                  </span>
-                                </td>
-                              </tr>
+                              <ClassificationResultRow
+                                row={row}
+                                teamHref={rowTeamHref}
+                                crew={dbLineups[row.car_id]}
+                                isFastestLap={fastestLapIds.has(row.id)}
+                                showTotalTimeCol={showTotalTimeCol}
+                                showBestLapCol={showBestLapCol}
+                              />
                             </Fragment>
                           );
                         })}
@@ -1257,7 +1312,7 @@ const RaceProfile = () => {
             const totalSeconds = parseMarginToSeconds(marginStr);
             const totalLaps = dbWinner.laps_completed ?? null;
             const avgDelta = totalSeconds !== null && totalLaps ? totalSeconds / totalLaps : null;
-            const hasFl = Boolean(dbFastestLap?.fastest_lap_time);
+            const hasFl = dbFastestLaps.length > 0 && Boolean(dbFastestLapTime);
             return (
               <div
                 className="glass-card p-6 mt-6 md:col-span-2 animate-fade-in"
@@ -1287,16 +1342,16 @@ const RaceProfile = () => {
                     </div>
                   )}
 
-                  {hasFl && dbFastestLap && (
+                  {hasFl && dbFastestLapTime && (
                     <div className="bg-muted/30 rounded-lg p-4">
                       <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
                         Fastest Lap
                       </p>
                       <p className="text-2xl font-bold font-racing tabular-nums text-foreground">
-                        {dbFastestLap.fastest_lap_time}
+                        {dbFastestLapTime}
                       </p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {formatWinnerLabel(dbFastestLap.manufacturer, dbFastestLap.car_number)}
+                        {dbFastestLapLabel}
                       </p>
                     </div>
                   )}
