@@ -13,6 +13,7 @@ import { AuthGate } from "@/components/AuthGate";
 import { useRaces, useSeasonByYear } from '@/hooks/useWecData';
 import { useSeason, type SeasonYear } from '@/contexts/SeasonContext';
 import { RaceCardSkeleton } from '@/components/PageSkeleton';
+import { mapRaceStatus } from '@/lib/raceUtils';
 
 /**
  * Displays season schedules with computed race statuses, combining the active
@@ -124,7 +125,9 @@ const Schedule = () => {
    */
   const roundLabel = (race: RaceCardItem) => {
     if (race.round !== null && race.round !== undefined) return `Round ${race.round}`;
-    return race.status === 'test' ? 'Prologue: not a round' : 'Postponed — TBC';
+    if (race.status === 'test') return 'Prologue: not a round';
+    if (mapRaceStatus(race.status) === 'cancelled') return 'Cancelled';
+    return 'Postponed — TBC';
   };
 
   /**
@@ -145,7 +148,7 @@ const Schedule = () => {
   }
 
   const RaceCard = ({ race, index, linked = true }: { race: RaceCardItem; index: number; linked?: boolean }) => {
-    const isCancelled = race.status === "cancelled" || raceStatuses.get(race.id as string) === "cancelled";
+    const isCancelled = mapRaceStatus(race.status) === 'cancelled' || raceStatuses.get(race.id as string) === 'cancelled';
     const card = (
       <div
         className={`glass-card p-4 md:p-5 transition-all duration-300 animate-fade-in-left ${linked ? "hover:border-primary/50 group cursor-pointer tap-highlight" : ""} ${isCancelled ? "opacity-60 grayscale-[30%]" : ""}`}

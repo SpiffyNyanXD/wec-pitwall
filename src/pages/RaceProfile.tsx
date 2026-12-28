@@ -11,7 +11,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { RaceBadge } from '@/components/RaceBadge';
-import { computeAllRaceStatuses } from '@/utils/raceStatus';
+import { computeAllRaceStatuses, type RaceBadgeStatus } from '@/utils/raceStatus';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { races2024, races2025, races2026, raceResults, hypercars2026, lmgt3Teams2026, teams2024, teams2025 } from '@/data/wecData';
 import { CIRCUIT_TIMEZONES, useTimezone } from '@/hooks/useTimezone';
@@ -24,6 +24,7 @@ import {
   formatCarListLabel,
   formatWinnerLabel,
   getFastestLapRowIds,
+  mapRaceStatus,
   parseMarginToSeconds,
   sameCircuitName,
   shouldUseDbClassification,
@@ -223,30 +224,6 @@ const allRaces = [...races2026, ...races2025, ...races2024];
 // link: say so straight away instead of sending it to Postgres to be rejected.
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isRaceUuid = (value?: string) => UUID_PATTERN.test(value ?? '');
-
-type StaticRaceStatus = 'upcoming' | 'live' | 'completed' | 'postponed';
-
-// The DB status column is free text and already carries values the static type has no case for,
-// so map it explicitly. 2027 will arrive as a scheduled season, and a scheduled race is upcoming.
-const mapRaceStatus = (status?: string | null): StaticRaceStatus => {
-  switch ((status ?? '').trim().toLowerCase()) {
-    case 'completed':
-    case 'finished':
-      return 'completed';
-    case 'live':
-    case 'in_progress':
-    case 'running':
-      return 'live';
-    case 'postponed':
-    case 'cancelled':
-    case 'canceled':
-      return 'postponed';
-    case 'upcoming':
-    case 'scheduled':
-    default:
-      return 'upcoming';
-  }
-};
 const racesForStatus = allRaces.map(race => {
   const session = race.sessions?.find(session => session.type === 'Race');
   const start = session && toDate(`${session.date}T${session.startTime}`, {
@@ -1023,6 +1000,16 @@ const RaceProfile = () => {
                 {!awaitingDbResults && !winnerDisplay && !useDb && race.status === 'upcoming' && (
                   <p className="text-sm text-muted-foreground">
                     Results will be available after the race.
+                  </p>
+                )}
+                {!awaitingDbResults && !winnerDisplay && !useDb && race.status === 'cancelled' && (
+                  <p className="text-sm text-muted-foreground">
+                    This race has been cancelled.
+                  </p>
+                )}
+                {!awaitingDbResults && !winnerDisplay && !useDb && race.status === 'postponed' && (
+                  <p className="text-sm text-muted-foreground">
+                    This race has been postponed.
                   </p>
                 )}
                 {!awaitingDbResults && dbResultsError && !useDb && !useStaticFallback && (

@@ -21,12 +21,26 @@ describe('computeAllRaceStatuses', () => {
         duration_hours: 6,
         status: 'scheduled',
       },
+      {
+        id: 'race-4',
+        scheduled_date: '2026-11-01',
+        duration_hours: 6,
+        status: 'canceled',
+      },
+      {
+        id: 'race-5',
+        scheduled_date: '2026-10-17',
+        duration_hours: 10,
+        status: 'postponed',
+      },
     ];
 
     const result = computeAllRaceStatuses(races);
     expect(result.get('race-1')).toBe('cancelled');
     expect(result.get('race-2')).toBe('done');
     expect(result.get('race-3')).toBe('next');
+    expect(result.get('race-4')).toBe('cancelled');
+    expect(result.get('race-5')).toBe('postponed');
   });
 });
 

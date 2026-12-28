@@ -115,7 +115,7 @@ export interface Race {
   endDate?: string;
   duration: string;
   duration_hours?: number;
-  status: 'upcoming' | 'live' | 'completed' | 'postponed';
+  status: 'upcoming' | 'live' | 'completed' | 'postponed' | 'cancelled';
   flag: string;
   season: number;
   round: number | null;

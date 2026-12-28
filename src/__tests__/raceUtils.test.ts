@@ -6,10 +6,29 @@ import {
   getFastestLapRowIds,
   getNotClassifiedReason,
   isNotClassifiedStatus,
+  mapRaceStatus,
   parseLapTimeToSeconds,
   sortRaceResults,
   shouldUseDbClassification,
 } from '@/lib/raceUtils';
+
+describe('mapRaceStatus', () => {
+  it('maps cancelled and canceled to cancelled', () => {
+    expect(mapRaceStatus('cancelled')).toBe('cancelled');
+    expect(mapRaceStatus('canceled')).toBe('cancelled');
+    expect(mapRaceStatus(' CANCELED ')).toBe('cancelled');
+  });
+
+  it('keeps postponed mapped to postponed', () => {
+    expect(mapRaceStatus('postponed')).toBe('postponed');
+  });
+
+  it('falls back to upcoming for unknown or empty values', () => {
+    expect(mapRaceStatus('unknown_status')).toBe('upcoming');
+    expect(mapRaceStatus(null)).toBe('upcoming');
+    expect(mapRaceStatus(undefined)).toBe('upcoming');
+  });
+});
 
 describe('raceUtils', () => {
   it('formats winner labels consistently across schedule and race pages', () => {

@@ -44,19 +44,22 @@ export function computeAllRaceStatuses(
   const computed = races.filter(r => !(
     requireKnownStartForLive && !r.start_time_utc && r.status === 'scheduled' &&
     (r.end_date ?? r.scheduled_date) < today
-  )).map(r => ({
-    id: r.id,
-    status: r.status === 'cancelled'
-      ? 'cancelled' as const
-      : r.status === 'postponed'
-      ? 'postponed' as const
-      : requireKnownStartForLive && !r.start_time_utc && r.status !== 'completed'
-      // The date alone cannot establish that a race is live or finished.
-      ? 'upcoming' as const
-      : getRaceWindowStatus(r, now),
-    date: r.scheduled_date,
-    startTime: r.start_time_utc ?? '11:00:00',
-  }))
+  )).map(r => {
+    const normalizedStatus = (r.status ?? '').trim().toLowerCase();
+    return {
+      id: r.id,
+      status: normalizedStatus === 'cancelled' || normalizedStatus === 'canceled'
+        ? 'cancelled' as const
+        : normalizedStatus === 'postponed'
+        ? 'postponed' as const
+        : requireKnownStartForLive && !r.start_time_utc && normalizedStatus !== 'completed'
+        // The date alone cannot establish that a race is live or finished.
+        ? 'upcoming' as const
+        : getRaceWindowStatus(r, now),
+      date: r.scheduled_date,
+      startTime: r.start_time_utc ?? '11:00:00',
+    };
+  })
 
   // Find single "next" race — earliest upcoming
   const nextRace = computed

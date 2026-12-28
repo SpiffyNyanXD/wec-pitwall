@@ -1,5 +1,32 @@
 export type RaceResultStatus = 'finished' | 'dnf' | 'dsq' | 'dns' | 'not_classified';
 
+export type MappedRaceStatus = 'upcoming' | 'live' | 'completed' | 'postponed' | 'cancelled';
+
+/**
+ * Normalizes database race status values onto the app's canonical status union.
+ * Both `cancelled` and `canceled` map to `cancelled`; unknown values fall back to `upcoming`.
+ */
+export function mapRaceStatus(status?: string | null): MappedRaceStatus {
+  switch ((status ?? '').trim().toLowerCase()) {
+    case 'completed':
+    case 'finished':
+      return 'completed';
+    case 'live':
+    case 'in_progress':
+    case 'running':
+      return 'live';
+    case 'postponed':
+      return 'postponed';
+    case 'cancelled':
+    case 'canceled':
+      return 'cancelled';
+    case 'upcoming':
+    case 'scheduled':
+    default:
+      return 'upcoming';
+  }
+}
+
 export type RaceCategory = 'Hypercar' | 'LMP2' | 'LMGT3';
 
 export const CATEGORY_ORDER: Record<string, number> = {
