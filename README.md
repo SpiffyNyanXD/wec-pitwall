@@ -37,7 +37,7 @@ Track races, standings, drivers, teams, and circuits across the 2024, 2025 and 2
 | Styling | Tailwind CSS + shadcn/ui |
 | Auth & Database | Supabase |
 | Deployment | Vercel |
-| Fonts | Orbitron (numbers/times), Inter (UI) |
+| Fonts | IBM Plex Sans (headings/UI), IBM Plex Mono (numbers/times) |
 
 ---
 
@@ -97,9 +97,9 @@ Tables the app reads or writes:
 | `profiles` | Username, display name, avatar per user |
 | `favorite_teams` | User-saved favourite teams |
 | `notification_subscriptions` | Race alert preferences |
-| `seasons`, `races`, `cars`, `drivers`, `race_results`, `points_scales` | 2026 season data |
+| `seasons`, `races`, `cars`, `drivers`, `race_results`, `points_scales` | 2024, 2025 and 2026 season data |
 
-Plus the standings views `v_hypercar_drivers_standings`, `v_hypercar_manufacturers_standings`, `v_lmgt3_drivers_standings` and `v_lmgt3_teams_standings`, which are defined and granted in `supabase/migrations/20260503000003_standings_views.sql`. The app also reads `v_car_season_stats`, which no tracked migration defines.
+Plus the standings views `v_hypercar_drivers_standings`, `v_hypercar_manufacturers_standings`, `v_lmgt3_drivers_standings` and `v_lmgt3_teams_standings`, which are defined and granted in `supabase/migrations/20260503000003_standings_views.sql`. The app also reads `v_hypercar_driver_standings` (singular, updated to partition by season in `20261215130000_history_2024_2025.sql`) and `v_car_season_stats`, neither of which is created by a tracked migration.
 
 RLS is enabled on all tables. Migrations are tracked in `supabase/migrations/`. The `handle_new_user` trigger auto-creates a profile row on every new signup.
 
@@ -145,7 +145,7 @@ If you find data errors (wrong race results, points, driver info), please open a
 
 ## PostHog Setup (React + Vite)
 
-PostHog is initialized from `src/lib/posthog.ts` and imported once in `src/main.tsx`.
+PostHog is initialized lazily from `src/lib/posthog.ts` via `initPostHog()` in `src/lib/consent.ts` only after explicit consent is granted (`capturePageview` is imported in `src/App.tsx`).
 
 Set these client-side environment variables locally and in Vercel:
 
@@ -156,7 +156,7 @@ The app also supports the older `VITE_POSTHOG_KEY` name as a fallback, but new s
 
 ## Sentry Setup (React + Vite)
 
-Sentry is initialized from `src/instrument.ts` and imported first in `src/main.tsx`.
+Sentry is initialized from `src/instrument.ts` and dynamically imported inside `bootstrap()` in `src/main.tsx` (after Vercel Speed Insights and Analytics are injected).
 
 Set the following environment variables:
 
