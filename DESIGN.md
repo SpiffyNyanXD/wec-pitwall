@@ -20,11 +20,11 @@ Every colour comes from a token in `src/index.css`. The hex values below are wha
 | WEC red | `--wec-red: 0 84% 60%` | `#EF4343` |
 | Text primary | `--foreground: 210 40% 98%` | `#F8FAFC` |
 | Text secondary | `--muted-foreground: 215 20% 65%` | `#94A3B8` |
-| Danger | `--destructive: 0 84% 60%` | `#EF4343` |
+| Danger | `--destructive: 0 84% 60%` (`0 84% 66%` in `.dark`) | `#EF4343` (`#F15F5F` in `.dark`) |
 
 There is no `--success` token; anything that needs a success colour should use a Tailwind palette value and say so in the component.
 
-Light mode is an override block, not a second palette: `.light` in `src/index.css` replaces 31 of the 42 tokens in `:root`, and the rest are inherited unchanged, so a component that reads a token `.light` does not set keeps the dark value. The tokens it does set resolve to page `#FAFAFA`, card `#FFFFFF`, muted surface `#E6EDF4`, heading and body text `#080C16`, muted text `#52637A`, border `#D7DFEA`, primary `#0B64F4`. Headings and body text both come from `--foreground`; there is no separate body colour token. Muted text on the muted surface must clear 4.5:1, and `#52637A` on `#E6EDF4` is 5.19:1.
+Light mode is an override block, not a second palette: `.light` in `src/index.css` replaces 38 of the 49 custom properties in `:root` (34 HSL color tokens plus 4 gradient/shadow tokens), and the rest are inherited unchanged, so a component that reads a token `.light` does not set keeps the dark value. The tokens it does set resolve to page `#FAFAFA` (`--background: 0 0% 98%`), card `#FFFFFF` (`--card: 0 0% 100%`), muted surface `#F0F2F4` (`--muted: 210 16% 95%`), heading text `#121212` (`--foreground: 0 0% 7%`), body text `#333333` (`--body: 0 0% 20%`), muted text `#5F6572` (`--muted-foreground: 220 9% 41%`), border `#E5E7EB` (`--border: 220 13% 91%`), primary `#2463EB` (`--primary: 221 83% 53%`). Headings use `--foreground` and running copy uses `--body`; `--wec-blue` in light mode is `#0B64F4` (`217 91% 50%`). Muted text on the muted surface must clear 4.5:1, and `#5F6572` on `#F0F2F4` is 5.20:1.
 
 ## Typography
 - **Headings/Display**: `--font-racing` uses `'IBM Plex Sans', sans-serif`; headings and `.font-display` use this stack.

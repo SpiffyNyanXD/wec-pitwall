@@ -15,7 +15,7 @@ src/integrations/supabase/types.ts    # generated Database types
 
 `supabase` is `SupabaseClient | null`. It is null when either `VITE_SUPABASE_URL` or
 `VITE_SUPABASE_PUBLISHABLE_KEY` is empty; the auth feature flag does not affect it. Every call site has to handle
-null. Note that `tsconfig` sets `strictNullChecks: false`,
+null. Note that `tsconfig.app.json` sets `strict: false` (and `tsconfig.json` sets `strictNullChecks: false`),
 which means the compiler will not catch a missing guard for you.
 
 ```typescript
@@ -103,4 +103,4 @@ That would need its own setup, and none of it exists yet:
 - non-`VITE_` environment variables for the URL and a secret key, kept out of the client bundle
 - a runtime that can hold them, such as a Supabase Edge Function or an API route
 
-Nothing in the current app requires this.
+The only server-side call in the current app is `supabase.functions.invoke('delete-user')` in `src/pages/Settings.tsx` (the Edge Function source is not tracked in this repo — there is no `supabase/functions/` directory).

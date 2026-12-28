@@ -1,14 +1,13 @@
 # AGENTS.md
 
-This file provides context and instructions for AI coding agents (Jules, Claude, Codex, etc.)
+This file provides context and instructions for AI coding agents (Antigravity, Claude, Codex, etc.)
 working on the WEC Pitwall codebase.
 
 ---
 
 ## Environment Setup
 
-When starting a new session, Jules must run the setup script to ensure dependencies are installed and the environment is cached:
-- Run: `./setup.sh`
+If starting in a fresh environment without installed dependencies, run `npm ci` (or `./setup.sh` to also install system build packages and warm the build cache).
 
 ---
 
@@ -207,8 +206,7 @@ Deployments are triggered automatically on merge to `main`.
 
 ## PR and Commit Rules
 
-**CRITICAL: One Jules session at a time. Merge PR before starting next session.**
-Parallel Jules sessions create cascading GitHub conflicts.
+If two sessions are running at once, they must not touch the same files or the same area of the repo; otherwise run them one at a time.
 
 Commit message format:
 ```
@@ -301,14 +299,24 @@ from Supabase; do not treat this table as the season state.
 
 ## Agent-Specific Notes
 
-### For Jules (Google)
-- Always merge previous PR before starting new session
-- Supabase SQL execution does NOT create GitHub commits — keep it out of PR commit lists
-- If a session completes work but fails to create a PR, the work is likely in a branch — check GitHub Branches tab and open PR manually
-- End every session by explicitly creating a PR — do not just summarise
+### For Antigravity
+- `AGENTS.md` and `GEMINI.md` at the repo root are discovered automatically and injected as rules every session. Rules are cumulative across workspace and global scope, so this file is the single source of truth — do not duplicate it elsewhere.
+- Keep this file short and map-shaped. Anything that is a multi-step workflow belongs in `.agents/skills/` and gets linked from here, not pasted here. A bloated `AGENTS.md` floods the context window on every turn, which is why Google's own guidance is a concise overview that points at skills.
+- Slash commands for this project:
+  - `/plan` — before touching more than one file
+  - `/systematic-debugging` — when the bug is not obvious from the code
+  - `/test-driven-development` — for new logic
+  - `/verification-before-completion` — before claiming anything works
+  - `/code-review` — before opening the PR
+  - `/supabase` and `/supabase-postgres-best-practices` — for anything touching the database
+  - `/technical-seo-audit` and `/find-broken-links` — for site checks
+- Work on a branch, open a PR, never merge. The developer merges.
+- If two sessions are running at once they must not touch the same files or the same area of the repo; otherwise run them one at a time.
+- Verify before reporting: run the build and the tests and paste the actual output. Do not claim a change works without showing the command that proves it.
+- No fabricated data, ever. If the database does not have a value, render nothing rather than inventing one.
 
 ### For Claude (Anthropic)
-- Has direct Supabase MCP access — can verify and fix data issues without Jules
+- Has direct Supabase MCP access — can verify and fix data issues directly
 - Has Vercel MCP access — can inspect deployments and fetch live HTML
 - Use caveman mode when communicating with the developer (Anshul)
 - Refer to this file for project context before making suggestions
