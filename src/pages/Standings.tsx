@@ -10,7 +10,7 @@ import { drivers2024, drivers2025, teams2024, races2024, teams2025, races2025, r
 import { Link } from 'react-router-dom';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AuthGate } from '@/components/AuthGate';
-import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces, useSeasonByYear, useSeasonDrivers } from '@/hooks/useWecData';
+import { useActiveSeasonId, useHypercarDriverStandings, useHypercarDriversStandings, useHypercarManufacturersStandings, useHypercarTeamCupStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useRaces, useSeasonByYear, useSeasonDrivers } from '@/hooks/useWecData';
 import { CHAMPIONSHIPS, SEASON_STATUS, CLASS_BADGES, POINTS_INFO, EMPTY_STATES } from '@/lib/constants';
 import { useSeason, type SeasonYear } from '@/contexts/SeasonContext';
 import { resolveTeamHrefByCarNumber } from '@/lib/teamLookup';
@@ -57,6 +57,7 @@ const Standings = () => {
   const { data: dbHypercarDrivers } = useHypercarDriversStandings(standingsSeasonId);
   const { data: dbDriverStandings, loading: dbDriverStandingsLoading, error: dbDriverStandingsError } = useHypercarDriverStandings(standingsSeasonId);
   const { data: dbHypercarMfg, loading: dbHypercarMfgLoading, error: dbHypercarMfgError } = useHypercarManufacturersStandings(standingsSeasonId);
+  const { data: dbHypercarTeamCup, loading: dbHypercarTeamCupLoading, error: dbHypercarTeamCupError } = useHypercarTeamCupStandings(isHistoric ? historicSeasonId : null);
   const { data: dbLmgt3Drivers, loading: dbLmgt3DriversLoading, error: dbLmgt3DriversError } = useLmgt3DriversStandings(standingsSeasonId);
   const { data: dbLmgt3Teams, loading: dbLmgt3TeamsLoading, error: dbLmgt3TeamsError } = useLmgt3TeamsStandings(standingsSeasonId);
   // Crew per car, so the drivers tabs list drivers rather than team names
@@ -230,6 +231,7 @@ const Standings = () => {
 
   interface EntryRowItem {
     id: string;
+    href?: string;
     name: string;
     carNumber: string;
     manufacturer: string;
@@ -244,7 +246,7 @@ const Standings = () => {
       style={{ animationDelay: `${position * 0.03}s` }}
     >
       <Link
-        to={`/teams/${team.id}`}
+        to={team.href ?? `/teams/${team.id}`}
         className="flex items-center gap-3 p-3 3xl:p-5 3xl:text-lg rounded-lg bg-card/50 hover:bg-card/80 border border-border/50 transition-all group tap-highlight"
       >
         <div className="flex items-center gap-2 w-12">
@@ -440,7 +442,13 @@ const Standings = () => {
   const historicData: HistoricSeasonStandings | null = selectedSeason === 2025 ? standings2025 : selectedSeason === 2024 ? standings2024 : null;
 
   // Helpers to check if we have data to display
-  const activeHypercarTab = isHistoric && hypercarTab === 'entries' ? 'drivers' : hypercarTab;
+  const hasHypercarTeamCup = isHistoric && dbHypercarTeamCup.length > 0;
+  const activeHypercarTab =
+    isHistoric && hypercarTab === 'entries'
+      ? 'drivers'
+      : !hasHypercarTeamCup && hypercarTab === 'team-cup'
+        ? 'drivers'
+        : hypercarTab;
   const hasHypercarDrivers = hypercarDrivers.length > 0;
   const hasHypercarTeams = !isHistoric && hypercarEntries.length > 0;
   const hasHypercarManufacturers = manufacturersStandings.length > 0;
@@ -464,7 +472,15 @@ const Standings = () => {
         </div>
 
         <Tabs value={activeHypercarTab} onValueChange={setHypercarTab} className="w-full">
-          <TabsList className={`grid w-full mb-6 ${isHistoric ? 'max-w-xs grid-cols-2' : 'max-w-md grid-cols-3'}`}>
+          <TabsList
+            className={`grid w-full mb-6 ${
+              isHistoric
+                ? hasHypercarTeamCup
+                  ? 'max-w-md grid-cols-3'
+                  : 'max-w-xs grid-cols-2'
+                : 'max-w-md grid-cols-3'
+            }`}
+          >
             <TabsTrigger value="drivers" className="gap-2 text-xs font-bold">
               <User className="w-3 h-3" />
               Drivers
@@ -479,6 +495,12 @@ const Standings = () => {
               <Factory className="w-3 h-3" />
               Manufacturers
             </TabsTrigger>
+            {hasHypercarTeamCup && (
+              <TabsTrigger value="team-cup" className="gap-2 text-xs font-bold">
+                <Users className="w-3 h-3" />
+                World Cup
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="drivers">
@@ -568,6 +590,57 @@ const Standings = () => {
               )}
             </div>
           </TabsContent>
+
+          {hasHypercarTeamCup && (
+            <TabsContent value="team-cup">
+              <div className="glass-card p-4 md:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div className="flex items-center gap-2">
+                    <Info className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground">
+                      FIA World Cup for Hypercar Teams (Independent / Privateer entries)
+                    </span>
+                  </div>
+                  {dbHypercarTeamCup[0]?.source_url && (
+                    <a
+                      href={dbHypercarTeamCup[0].source_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Official FIA classification
+                    </a>
+                  )}
+                </div>
+                {dbHypercarTeamCupLoading ? (
+                  <StandingsEmptyState message="Loading Hypercar Teams World Cup standings..." />
+                ) : dbHypercarTeamCupError ? (
+                  <StandingsEmptyState message="Could not load Hypercar Teams World Cup standings." />
+                ) : (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                    {dbHypercarTeamCup.map((team) => {
+                      const pool = selectedSeason === 2025 ? teams2025 : teams2024;
+                      return (
+                        <EntryRow
+                          key={`${team.season_id}-${team.car_number}`}
+                          team={{
+                            id: team.car_number,
+                            href: resolveTeamHrefByCarNumber(team.car_number, pool, team.team_name),
+                            name: team.team_name,
+                            carNumber: team.car_number,
+                            manufacturer: team.manufacturer,
+                            points: team.total_points,
+                            color: team.color,
+                          }}
+                          position={team.position}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+          )}
         </Tabs>
       </div>
 

@@ -13,6 +13,11 @@ import {
   rankHypercarDriversByCountback,
   type HypercarDriverStandingRow,
 } from '@/utils/driverStandings';
+import {
+  formatWinnerLabel,
+  type RaceCategory,
+  type RaceResultStatus,
+} from '@/lib/raceUtils';
 
 interface RawRaceResultRow {
   id: string;
@@ -20,8 +25,16 @@ interface RawRaceResultRow {
   car_id: string;
   finish_position: number | null;
   classified: boolean;
-  status: 'finished' | 'dnf' | 'dsq' | 'dns';
+  status: RaceResultStatus;
   laps_completed: number | null;
+  total_time: string | null;
+  gap: string | null;
+  is_pole_position: boolean;
+  pole_time: string | null;
+  is_fastest_lap: boolean;
+  fastest_lap_time: string | null;
+  source_document: string | null;
+  source_url: string | null;
   points_drivers: string | number;
   points_teams: string | number;
   points_manufacturers: string | number;
@@ -29,7 +42,9 @@ interface RawRaceResultRow {
   cars: {
     car_number: string;
     team_name: string;
-    category: 'Hypercar' | 'LMGT3';
+    category: RaceCategory;
+    color: string | null;
+    country: string | null;
     manufacturers: {
       name: string;
     };
@@ -187,6 +202,7 @@ export function useRaces(seasonId: string | null) {
             )
           `)
           .in('race_id', completedRaceIds)
+          .eq('classified', true)
           .eq('finish_position', 1)
           .eq('cars.category', 'Hypercar');
 
@@ -194,8 +210,8 @@ export function useRaces(seasonId: string | null) {
           const winnerMap = new Map();
           for (const result of resultsData) {
             const car = result.cars as Record<string, unknown>;
-            const mfrName = car?.manufacturers ? (car.manufacturers as Record<string, unknown>).name : '';
-            const winnerName = car?.car_number ? `${mfrName} #${car.car_number}`.trim() : null;
+            const mfrName = car?.manufacturers ? String((car.manufacturers as Record<string, unknown>).name ?? '') : '';
+            const winnerName = formatWinnerLabel(mfrName, car?.car_number as string | undefined);
             winnerMap.set(result.race_id, {
               winner: winnerName,
               winningTeam: car?.team_name
@@ -496,26 +512,65 @@ export function useLmgt3DriversStandings(seasonId: string | null) {
   return { data, loading: isLoading, error: error?.message ?? null };
 }
 
+export interface RaceResultRow {
+  id: string;
+  race_id: string;
+  car_id: string;
+  finish_position: number | null;
+  classified: boolean;
+  status: RaceResultStatus;
+  laps_completed: number | null;
+  total_time: string | null;
+  gap: string | null;
+  is_pole_position: boolean;
+  pole_time: string | null;
+  is_fastest_lap: boolean;
+  fastest_lap_time: string | null;
+  source_document: string | null;
+  source_url: string | null;
+  points_drivers: number;
+  points_teams: number;
+  points_manufacturers: number;
+  car_number: string;
+  team_name: string;
+  category: RaceCategory;
+  manufacturer: string;
+  color: string | null;
+  country: string | null;
+}
+
 // Race results hook (for a specific race)
 export function useRaceResults(raceId: string | null) {
-  const { data = [], isLoading, error, refetch } = useQuery({
+  const { data = [], isLoading, error, refetch } = useQuery<RaceResultRow[]>({
     queryKey: ['race-results', raceId],
     queryFn: async () => {
+      if (!supabase) return [];
       const { data, error } = await supabase
         .from('race_results')
-        .select(`*, cars!race_results_car_id_fkey(car_number, team_name, category, manufacturers!inner(name))`)
+        .select(
+          `id, race_id, car_id, finish_position, classified, status, laps_completed, total_time, gap, is_pole_position, pole_time, is_fastest_lap, fastest_lap_time, source_document, source_url, points_drivers, points_teams, points_manufacturers, created_at, cars!race_results_car_id_fkey(car_number, team_name, category, color, country, manufacturers!inner(name))`,
+        )
         .eq('race_id', raceId!)
         .order('finish_position', { ascending: true, nullsFirst: false });
       if (error) throw error;
 
       const typed = (data ?? []) as unknown as RawRaceResultRow[];
-      return typed.map(r => ({
+      return typed.map((r) => ({
         id: r.id,
         race_id: r.race_id,
         car_id: r.car_id,
         finish_position: r.finish_position,
         classified: r.classified,
         status: r.status,
+        laps_completed: r.laps_completed,
+        total_time: r.total_time,
+        gap: r.gap,
+        is_pole_position: r.is_pole_position,
+        pole_time: r.pole_time,
+        is_fastest_lap: r.is_fastest_lap,
+        fastest_lap_time: r.fastest_lap_time,
+        source_document: r.source_document,
+        source_url: r.source_url,
         points_drivers: Number(r.points_drivers),
         points_teams: Number(r.points_teams),
         points_manufacturers: Number(r.points_manufacturers),
@@ -523,13 +578,64 @@ export function useRaceResults(raceId: string | null) {
         team_name: r.cars.team_name,
         category: r.cars.category,
         manufacturer: r.cars.manufacturers.name,
+        color: r.cars.color,
+        country: r.cars.country,
       }));
     },
-    enabled: !!raceId,
+    enabled: !!raceId && !!supabase,
     staleTime: 1000 * 60 * 10,
     gcTime: 1000 * 60 * 60,
   });
   return { data, loading: isLoading, error: error?.message ?? null, refetch };
+}
+
+// Per-race driver lineups keyed by car_id, ordered as published in driver_lineups
+export function useRaceLineups(raceId: string | null) {
+  const { data = {}, isLoading, error } = useQuery<Record<string, string[]>>({
+    queryKey: ['race-lineups', raceId],
+    queryFn: async () => {
+      if (!supabase) return {};
+      const { data, error } = await supabase
+        .from('driver_lineups')
+        .select('car_id, lineup_order, drivers(full_name)')
+        .eq('race_id', raceId!)
+        .order('lineup_order', { ascending: true });
+      if (error) throw error;
+
+      const byCar: Record<string, string[]> = {};
+      for (const row of data ?? []) {
+        const driver = row.drivers as { full_name?: string } | null;
+        if (!row.car_id || !driver?.full_name) continue;
+        if (!byCar[row.car_id]) byCar[row.car_id] = [];
+        byCar[row.car_id].push(driver.full_name);
+      }
+      return byCar;
+    },
+    enabled: !!raceId && !!supabase,
+    staleTime: 1000 * 60 * 10,
+    gcTime: 1000 * 60 * 60,
+  });
+  return { data, loading: isLoading, error: error?.message ?? null };
+}
+
+// Total number of registered cars for a season (used to verify classification completeness)
+export function useSeasonCarCount(seasonId: string | null) {
+  const { data = 0 } = useQuery<number>({
+    queryKey: ['season-car-count', seasonId],
+    queryFn: async () => {
+      if (!supabase) return 0;
+      const { count, error } = await supabase
+        .from('cars')
+        .select('id', { count: 'exact', head: true })
+        .eq('season_id', seasonId!);
+      if (error) throw error;
+      return count ?? 0;
+    },
+    enabled: !!seasonId && !!supabase,
+    staleTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60),
+    gcTime: getStaleTimeForSeason(seasonId, 1000 * 60 * 60 * 6),
+  });
+  return data;
 }
 
 // Season stats hook
