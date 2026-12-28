@@ -5,8 +5,27 @@
 - **Diagnosis date:** 2026-12-28 (read-only; zero remote writes performed)
 - **Base commit:** `aef6521` (`origin/main`)
 
-> **Status: STOPPED FOR APPROVAL.**
-> No write commands (`db push`, `db reset`, `migration repair`, or DDL/DML) were executed against the remote database. This document is diagnosis plus a reconciliation plan only.
+> **Status: STEPS 1–3 DONE; STEPS 4–5 STOPPED FOR APPROVAL.**
+> No write commands (`db push`, `db reset`, `migration repair`, or DDL/DML) were executed against the remote database.
+
+## Done
+
+Steps 1–3 (repo-only, no remote writes) are complete on branch `docs/migration-drift-plan`:
+
+1. **Reconstructed 11 local migration files verbatim** from `supabase_migrations.schema_migrations.statements`:
+   - `20260426081122_add_username_to_profiles.sql`
+   - `20260502162227_add_marketing_emails_to_profiles.sql`
+   - `20260505083759_seed_imola_2026_base_fixed.sql`
+   - `20260505083831_seed_imola_cars_drivers_results.sql`
+   - `20260505083849_seed_imola_drivers.sql`
+   - `20260506112903_fix_qatar_duration_and_8h_scale.sql`
+   - `20260507060433_add_pole_fastestlap_bonus_columns.sql`
+   - `20260507060512_fix_standings_views_with_bonus.sql`
+   - `20260507060824_fix_imola_points_and_add_pole_fl_columns.sql`
+   - `20260507110510_add_pole_fastest_lap_columns.sql`
+   - `20260507110607_create_car_season_stats_view.sql`
+2. **Neutralised `supabase/migrations/20260503000002_seed_imola_2026.sql`** (kept in place as a comment-only placeholder so version `20260503000002` stays in the history). Its original body used invalid non-hex UUIDs (`m0000001-`, `r0000001-`, `c0000001-`, and 175 references like them) that fail on Postgres; it is superseded by `20260505083759` through `20260505083849`.
+3. **Outstanding (pending developer approval):** Steps 4 and 5 (`supabase migration repair` on `anwseucontumcwncsqnf`) have **not** been run.
 
 ---
 

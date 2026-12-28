@@ -1,0 +1,4 @@
+
+ALTER TABLE public.race_results
+  ADD COLUMN pole_position BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN fastest_lap   BOOLEAN NOT NULL DEFAULT FALSE;
