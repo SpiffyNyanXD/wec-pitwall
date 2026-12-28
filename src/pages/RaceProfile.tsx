@@ -1,7 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import CountryFlag from '@/components/CountryFlag';
+import { ClassificationStatusBadge } from '@/components/ClassificationStatusBadge';
 import NotFound from './NotFound';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { toDate } from 'date-fns-tz';
 import { MapPin, Calendar, Clock, Trophy, Flag, Route, Timer, History } from 'lucide-react';
 import Header from '@/components/Header';
@@ -10,15 +11,196 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import BackButton from '@/components/BackButton';
 import { Badge } from '@/components/ui/badge';
 import { RaceBadge } from '@/components/RaceBadge';
-import { computeAllRaceStatuses } from '@/utils/raceStatus';
+import { computeAllRaceStatuses, type RaceBadgeStatus } from '@/utils/raceStatus';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { races2024, races2025, races2026, raceResults, hypercars2026, lmgt3Teams2026, teams2024, teams2025 } from '@/data/wecData';
 import { CIRCUIT_TIMEZONES, useTimezone } from '@/hooks/useTimezone';
-import { useRaceResults } from '@/hooks/useWecData';
+import { useRaceLineups, useRaceResults, useSeasonCarCount, type RaceResultRow } from '@/hooks/useWecData';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { parseMarginToSeconds } from '@/lib/raceUtils';
+import {
+  CATEGORY_ORDER,
+  findDbRaceTwin,
+  formatCarListLabel,
+  formatWinnerLabel,
+  getFastestLapRowIds,
+  mapRaceStatus,
+  parseMarginToSeconds,
+  sameCircuitName,
+  shouldUseDbClassification,
+  sortRaceResults,
+  type RaceCategory,
+} from '@/lib/raceUtils';
 import { resolveTeamHrefByCarNumber, resolveTeamHrefByLabel } from '@/lib/teamLookup';
+
+interface ClassificationColumn {
+  key: string;
+  label: string;
+  className: string;
+}
+
+const buildClassificationColumns = (
+  showTotalTimeCol: boolean,
+  showBestLapCol: boolean,
+): ClassificationColumn[] => [
+  { key: 'pos', label: 'Pos', className: 'text-left py-2 px-4 w-12' },
+  { key: 'car', label: 'Car', className: 'text-left py-2 px-2 w-14' },
+  { key: 'team', label: 'Team / Drivers', className: 'text-left py-2 px-2' },
+  { key: 'laps', label: 'Laps', className: 'text-right py-2 px-3 hidden sm:table-cell' },
+  ...(showTotalTimeCol
+    ? [{ key: 'time', label: 'Time', className: 'text-right py-2 px-3 hidden lg:table-cell' }]
+    : []),
+  { key: 'gap', label: 'Gap', className: 'text-right py-2 px-3' },
+  ...(showBestLapCol
+    ? [{ key: 'bestLap', label: 'Best Lap', className: 'text-right py-2 px-3 hidden md:table-cell' }]
+    : []),
+  { key: 'pts', label: 'Pts', className: 'text-right py-2 px-4' },
+];
+
+const getPositionToneClass = (row: RaceResultRow): string => {
+  if (!row.classified) return 'text-muted-foreground';
+  if (row.finish_position === 1) return 'text-wec-gold';
+  if (row.finish_position === 2) return 'text-muted-foreground';
+  if (row.finish_position === 3) return 'text-wec-bronze';
+  return 'text-foreground';
+};
+
+const ClassificationGroupRow = ({ category, colSpan }: { category: string; colSpan: number }) => (
+  <tr className="bg-muted/40 border-b border-glass-border">
+    <td
+      colSpan={colSpan}
+      className="py-2 px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+    >
+      {category}
+    </td>
+  </tr>
+);
+
+interface ClassificationResultRowProps {
+  row: RaceResultRow;
+  teamHref: string;
+  crew?: string[];
+  isFastestLap: boolean;
+  showTotalTimeCol: boolean;
+  showBestLapCol: boolean;
+}
+
+const ClassificationResultRow = ({
+  row,
+  teamHref,
+  crew,
+  isFastestLap,
+  showTotalTimeCol,
+  showBestLapCol,
+}: ClassificationResultRowProps) => {
+  const isClassLeader = row.classified && row.finish_position === 1;
+  const gapDisplay = row.gap ?? (isClassLeader ? 'Leader' : '');
+  const carNumberLabel = `#${row.car_number.replace(/^#+/, '')}`;
+  const carBadgeStyle = row.color
+    ? { backgroundColor: `${row.color}25`, color: row.color }
+    : undefined;
+
+  return (
+    <tr
+      className={`border-b border-glass-border/50 transition-colors hover:bg-muted/20 ${
+        isClassLeader ? 'bg-wec-gold/5' : ''
+      }`}
+    >
+      <td className="py-3 px-4">
+        <ClassificationStatusBadge
+          finishPosition={row.finish_position}
+          status={row.status}
+          lapsCompleted={row.laps_completed}
+          className={`font-bold text-sm sm:text-base ${getPositionToneClass(row)}`}
+        />
+      </td>
+
+      <td className="py-3 px-2">
+        <span
+          className="font-racing text-xs font-bold px-2 py-1 rounded bg-muted/70 text-foreground tabular-nums"
+          style={carBadgeStyle}
+        >
+          {carNumberLabel}
+        </span>
+      </td>
+
+      <td className="py-3 px-2">
+        <div className="flex items-center gap-2">
+          {row.country && <CountryFlag flag={row.country} />}
+          <div className="min-w-0">
+            <p className="font-medium text-foreground text-sm leading-tight">
+              {teamHref !== '/standings' ? (
+                <Link to={teamHref} className="hover:text-primary hover:underline transition-colors">
+                  {row.team_name}
+                </Link>
+              ) : (
+                <span>{row.team_name}</span>
+              )}
+              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                {row.manufacturer}
+              </span>
+              {row.is_pole_position && (
+                <Badge variant="outline" className="ml-2 text-[10px] py-0 px-1.5 border-primary/40 text-primary">
+                  POLE
+                </Badge>
+              )}
+              {isFastestLap && (
+                <span className="ml-2 text-wec-gold text-xs font-bold">⚡ FL</span>
+              )}
+            </p>
+            {crew && crew.length > 0 && (
+              <p className="text-xs text-muted-foreground leading-tight mt-0.5">
+                {crew.join(' · ')}
+              </p>
+            )}
+          </div>
+        </div>
+      </td>
+
+      <td className="py-3 px-3 text-right hidden sm:table-cell">
+        <span className="font-racing text-muted-foreground tabular-nums">
+          {row.laps_completed ?? ''}
+        </span>
+      </td>
+
+      {showTotalTimeCol && (
+        <td className="py-3 px-3 text-right hidden lg:table-cell">
+          <span className="font-racing text-xs text-muted-foreground tabular-nums">
+            {row.total_time ?? ''}
+          </span>
+        </td>
+      )}
+
+      <td className="py-3 px-3 text-right">
+        <span
+          className={`font-racing text-xs sm:text-sm tabular-nums ${
+            isClassLeader ? 'text-wec-gold font-bold' : 'text-muted-foreground'
+          }`}
+        >
+          {gapDisplay}
+        </span>
+      </td>
+
+      {showBestLapCol && (
+        <td className="py-3 px-3 text-right hidden md:table-cell">
+          <span
+            className={`font-racing text-xs tabular-nums ${
+              isFastestLap ? 'text-wec-gold font-bold' : 'text-muted-foreground'
+            }`}
+          >
+            {row.fastest_lap_time ?? ''}
+          </span>
+        </td>
+      )}
+
+      <td className="py-3 px-4 text-right">
+        <span className="font-racing text-sm text-foreground tabular-nums">
+          {row.points_drivers > 0 ? row.points_drivers : ''}
+        </span>
+      </td>
+    </tr>
+  );
+};
 
 interface CircuitFacts {
   lapLength: string;
@@ -42,30 +224,6 @@ const allRaces = [...races2026, ...races2025, ...races2024];
 // link: say so straight away instead of sending it to Postgres to be rejected.
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isRaceUuid = (value?: string) => UUID_PATTERN.test(value ?? '');
-
-type StaticRaceStatus = 'upcoming' | 'live' | 'completed' | 'postponed';
-
-// The DB status column is free text and already carries values the static type has no case for,
-// so map it explicitly. 2027 will arrive as a scheduled season, and a scheduled race is upcoming.
-const mapRaceStatus = (status?: string | null): StaticRaceStatus => {
-  switch ((status ?? '').trim().toLowerCase()) {
-    case 'completed':
-    case 'finished':
-      return 'completed';
-    case 'live':
-    case 'in_progress':
-    case 'running':
-      return 'live';
-    case 'postponed':
-    case 'cancelled':
-    case 'canceled':
-      return 'postponed';
-    case 'upcoming':
-    case 'scheduled':
-    default:
-      return 'upcoming';
-  }
-};
 const racesForStatus = allRaces.map(race => {
   const session = race.sessions?.find(session => session.type === 'Race');
   const start = session && toDate(`${session.date}T${session.startTime}`, {
@@ -101,29 +259,49 @@ const RaceProfile = () => {
     error: dbRaceError,
     refetch: refetchDbRace,
   } = useQuery({
-    queryKey: ['race-by-id', id],
+    queryKey: ['race-by-id', id, staticRace?.season ?? null],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('races')
-        .select('*, seasons(year)')
-        .eq('id', id as string)
-        .maybeSingle();
-      if (error) throw error;
-      return data as unknown as {
+      if (!supabase) return null;
+
+      type DbRaceRow = {
         id: string;
+        season_id?: string | null;
         name: string;
         circuit?: string | null;
         country_code?: string | null;
         scheduled_date?: string | null;
+        end_date?: string | null;
         duration_hours?: number | null;
         status?: string | null;
         round_number?: number | null;
         track_length_km?: number | null;
         flag?: string;
         seasons?: { year?: number } | null;
-      } | null;
+      };
+
+      if (isRaceUuid(id)) {
+        const { data, error } = await supabase
+          .from('races')
+          .select('*, seasons(year)')
+          .eq('id', id as string)
+          .maybeSingle();
+        if (error) throw error;
+        return data as unknown as DbRaceRow | null;
+      }
+
+      if (staticRace) {
+        const { data, error } = await supabase
+          .from('races')
+          .select('*, seasons!inner(year)')
+          .eq('seasons.year', staticRace.season);
+        if (error) throw error;
+        const rows = (data ?? []) as unknown as DbRaceRow[];
+        return findDbRaceTwin(staticRace, rows) ?? null;
+      }
+
+      return null;
     },
-    enabled: !staticRace && isRaceUuid(id),
+    enabled: !!supabase && (isRaceUuid(id) || !!staticRace),
     staleTime: 1000 * 60 * 10,
   });
   const dbSeasonYear = (() => {
@@ -132,19 +310,13 @@ const RaceProfile = () => {
     const parsed = Number(String(dbRace?.scheduled_date ?? '').slice(0, 4));
     return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   })();
-  const normalizeCircuit = (value?: string | null) =>
-    (value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const sameCircuit = (a?: string | null, b?: string | null) => {
-    const left = normalizeCircuit(a);
-    return left.length > 0 && left === normalizeCircuit(b);
-  };
   const seasonStatics = allRaces.filter(r => r.season === dbSeasonYear);
   const staticTwin = dbRace
     ? (seasonStatics.find(
-        r => r.date === dbRace.scheduled_date && sameCircuit(r.circuit, dbRace.circuit),
+        r => r.date === dbRace.scheduled_date && sameCircuitName(r.circuit, dbRace.circuit),
       ) ??
        seasonStatics.find(
-         r => r.round === dbRace.round_number && sameCircuit(r.circuit, dbRace.circuit),
+         r => r.round === dbRace.round_number && sameCircuitName(r.circuit, dbRace.circuit),
        ))
     : undefined;
   const dbOnlyRace = dbRace && !staticTwin
@@ -154,6 +326,7 @@ const RaceProfile = () => {
         circuit: dbRace.circuit ?? '',
         country: dbRace.country_code ?? '',
         date: dbRace.scheduled_date ?? '',
+        endDate: dbRace.end_date ?? undefined,
         duration: dbRace.duration_hours ? `${dbRace.duration_hours} Hours` : '',
         duration_hours: dbRace.duration_hours ?? undefined,
         status: mapRaceStatus(dbRace.status),
@@ -164,28 +337,104 @@ const RaceProfile = () => {
       } as unknown as (typeof allRaces)[number])
     : undefined;
   const race = staticRace ?? staticTwin ?? dbOnlyRace;
+  const effectiveSeason = staticRace?.season ?? dbSeasonYear ?? staticTwin?.season ?? null;
+  const isHistoric = effectiveSeason === 2024 || effectiveSeason === 2025;
   const raceResult = raceResults.find(r => r.raceId === race?.id);
 
-  // A DB-only race has no entry in the static raceResults table, so its classified field comes
-  // straight from race_results. Without this the page prints a Race Results header with nothing
-  // under it, which reads as a race nobody finished.
+  // Always fetch database classification and per-race driver lineups when we have a DB race row.
   const {
     data: dbResults,
     loading: dbResultsLoading,
     error: dbResultsError,
     refetch: refetchResults,
   } = useRaceResults(dbRace?.id ?? null);
-  // WEC classifies per class, so a combined list has to say which class a position belongs to.
-  const classifiedResults = [...dbResults].sort(
-    (a, b) =>
-      a.category.localeCompare(b.category) ||
-      (a.finish_position ?? 999) - (b.finish_position ?? 999),
-  );
+  const { data: dbLineups } = useRaceLineups(dbRace?.id ?? null);
+  const seasonCarCount = useSeasonCarCount(effectiveSeason === 2026 ? (dbRace?.season_id ?? null) : null);
+
+  // Canonical WEC order: Hypercar, LMP2, LMGT3. Within each class, classified finishers by
+  // position first, then non-classified rows by laps completed descending.
+  const classifiedResults = useMemo(() => sortRaceResults(dbResults), [dbResults]);
+
+  const useDb = shouldUseDbClassification({
+    seasonYear: effectiveSeason,
+    dbRaceStatus: dbRace?.status,
+    dbResults: classifiedResults,
+    seasonCarCount,
+  });
+  const awaitingDbResults = !!supabase && (isHistoric || !!dbRace) && (dbRaceLoading || dbResultsLoading) && !useDb;
+  const useStaticFallback = !useDb && !awaitingDbResults && !!raceResult;
+
   // The winner is the classified Hypercar that finished first, and nobody when there is none: a
   // retirement must never read as a win.
-  const dbWinner = classifiedResults.find(
-    row => row.category === 'Hypercar' && row.classified && row.finish_position === 1,
+  const dbWinner = useDb
+    ? classifiedResults.find(
+        row => row.category === 'Hypercar' && row.classified && row.finish_position === 1,
+      )
+    : undefined;
+  const dbHypercarP2 = useDb
+    ? classifiedResults.find(
+        row => row.category === 'Hypercar' && row.classified && row.finish_position === 2,
+      )
+    : undefined;
+  const dbPole = useDb
+    ? classifiedResults.find(row => row.category === 'Hypercar' && row.is_pole_position)
+    : undefined;
+  const dbPoleTime = dbPole?.pole_time?.trim() || null;
+
+  const fastestLapIds = useMemo(
+    () => (useDb ? getFastestLapRowIds(classifiedResults) : new Set<string>()),
+    [useDb, classifiedResults],
   );
+  const dbFastestLaps = useDb
+    ? classifiedResults.filter(row => fastestLapIds.has(row.id))
+    : [];
+  const dbFastestLapTime = dbFastestLaps[0]?.fastest_lap_time?.trim() || null;
+  const dbFastestLapLabel = formatCarListLabel(dbFastestLaps);
+
+  const winnerDisplay = useDb
+    ? (dbWinner ? formatWinnerLabel(dbWinner.manufacturer, dbWinner.car_number) : null)
+    : useStaticFallback
+      ? (race?.winner ?? null)
+      : null;
+  const winningTeamDisplay = useDb
+    ? (dbWinner?.team_name ?? null)
+    : useStaticFallback
+      ? (race?.winningTeam ?? null)
+      : null;
+
+  const [classFilterState, setClassFilterState] = useState<{
+    raceId: string | undefined;
+    category: 'All' | RaceCategory;
+  }>({ raceId: id, category: 'All' });
+  const classFilter: 'All' | RaceCategory =
+    classFilterState.raceId === id ? classFilterState.category : 'All';
+  const setClassFilter = (category: 'All' | RaceCategory) =>
+    setClassFilterState({ raceId: id, category });
+
+  const availableClasses = useMemo(() => {
+    const present = new Set<RaceCategory>();
+    for (const row of classifiedResults) present.add(row.category);
+    return Array.from(present).sort(
+      (a, b) => (CATEGORY_ORDER[a] ?? 99) - (CATEGORY_ORDER[b] ?? 99),
+    );
+  }, [classifiedResults]);
+
+  const visibleDbResults = useMemo(
+    () =>
+      classFilter === 'All'
+        ? classifiedResults
+        : classifiedResults.filter((row) => row.category === classFilter),
+    [classifiedResults, classFilter],
+  );
+  const showTotalTimeCol = useMemo(
+    () => visibleDbResults.some((row) => Boolean(row.total_time)),
+    [visibleDbResults],
+  );
+  const showBestLapCol = useMemo(
+    () => visibleDbResults.some((row) => Boolean(row.fastest_lap_time)),
+    [visibleDbResults],
+  );
+  const classificationColumns = buildClassificationColumns(showTotalTimeCol, showBestLapCol);
 
   const [raceStatuses, setRaceStatuses] = useState(() => computeAllRaceStatuses(racesForStatus));
 
@@ -448,10 +697,10 @@ const RaceProfile = () => {
       : race.season === 2024
         ? teams2024
         : [...hypercars2026, ...lmgt3Teams2026];
-  const winnerTeamHref = race.winningTeam
-    ? resolveTeamHrefByLabel(race.winningTeam, teamPool)
-    : dbWinner
-      ? resolveTeamHrefByCarNumber(dbWinner.car_number, teamPool, dbWinner.team_name)
+  const winnerTeamHref = dbWinner
+    ? resolveTeamHrefByCarNumber(dbWinner.car_number, teamPool, dbWinner.team_name)
+    : useStaticFallback && race.winningTeam
+      ? resolveTeamHrefByLabel(race.winningTeam, teamPool)
       : '/standings';
 
   const effectiveStatus = raceStatus || race.status || 'scheduled';
@@ -643,7 +892,7 @@ const RaceProfile = () => {
             </Card>
           </div>
 
-          {/* Race Results (if completed) */}
+          {/* Race Results (if completed or DB classification loaded) */}
           <div
             className="animate-fade-in"
             style={{ animationDelay: '0.2s' }}
@@ -652,146 +901,270 @@ const RaceProfile = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Trophy className="w-5 h-5 text-wec-gold" />
-                  {race.status === 'completed' ? 'Race Results' : 'Race Information'}
+                  {useDb || race.status === 'completed' ? 'Race Results' : 'Race Information'}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {race.winner && (
-                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                    <span className="text-muted-foreground">Winner</span>
-                    <span className="font-medium text-wec-gold">{race.winner}</span>
+                {awaitingDbResults && (
+                  <div className="space-y-3 py-1">
+                    <div className="h-5 w-2/3 rounded bg-muted animate-pulse" />
+                    <div className="h-5 w-1/2 rounded bg-muted animate-pulse" />
+                    <div className="h-5 w-1/3 rounded bg-muted animate-pulse" />
                   </div>
                 )}
-                {!race.winner && dbWinner && (
+                {!awaitingDbResults && winnerDisplay && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Winner</span>
                     {winnerTeamHref !== '/standings' ? (
                       <Link to={winnerTeamHref} className="font-medium text-wec-gold hover:underline">
-                        #{dbWinner.car_number} {dbWinner.team_name}
+                        {winnerDisplay}
                       </Link>
                     ) : (
-                      <span className="font-medium text-wec-gold">
-                        #{dbWinner.car_number} {dbWinner.team_name}
-                      </span>
+                      <span className="font-medium text-wec-gold">{winnerDisplay}</span>
                     )}
                   </div>
                 )}
-                {race.winningTeam && (
+                {!awaitingDbResults && winningTeamDisplay && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Winning Team</span>
                     {winnerTeamHref !== '/standings' ? (
                       <Link to={winnerTeamHref} className="font-medium text-primary hover:underline">
-                        {race.winningTeam}
+                        {winningTeamDisplay}
                       </Link>
                     ) : (
-                      <span className="font-medium">{race.winningTeam}</span>
+                      <span className="font-medium">{winningTeamDisplay}</span>
                     )}
                   </div>
                 )}
-                {raceResult?.polePosition ? (
+                {useDb && dbWinner?.laps_completed != null && (
+                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                    <span className="text-muted-foreground">Laps Completed</span>
+                    <span className="font-racing font-medium tabular-nums">{dbWinner.laps_completed}</span>
+                  </div>
+                )}
+                {useDb && dbWinner?.total_time && (
+                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                    <span className="text-muted-foreground">Race Time</span>
+                    <span className="font-racing font-medium tabular-nums">{dbWinner.total_time}</span>
+                  </div>
+                )}
+                {useDb && dbPole && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Pole Position</span>
                     <span className="font-medium">
-                      {raceResult.poleTime ? `${raceResult.polePosition} — ${raceResult.poleTime}` : raceResult.polePosition}
+                      {(() => {
+                        const poleLabel = formatWinnerLabel(dbPole.manufacturer, dbPole.car_number);
+                        return dbPoleTime ? `${poleLabel} — ${dbPoleTime}` : poleLabel;
+                      })()}
                     </span>
                   </div>
-                ) : race.polePosition && (
-                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                    <span className="text-muted-foreground">Pole Position</span>
-                    <span className="font-medium">{race.polePosition}</span>
-                  </div>
                 )}
-                {raceResult?.fastestLap ? (
+                {useDb && dbFastestLaps.length > 0 && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Fastest Lap</span>
-                    <span className="font-medium text-wec-gold">{raceResult.fastestLapTime || raceResult.fastestLap}</span>
-                  </div>
-                ) : race.fastestLap && (
-                  <div className="flex justify-between items-center py-2 border-b border-glass-border">
-                    <span className="text-muted-foreground">Fastest Lap</span>
-                    <span className="font-medium">{race.fastestLap}</span>
+                    <span className="font-medium text-wec-gold">
+                      {dbFastestLapTime
+                        ? `${dbFastestLapLabel} — ${dbFastestLapTime}`
+                        : dbFastestLapLabel}
+                    </span>
                   </div>
                 )}
-                {race.status === 'upcoming' && !race.winner && (
+                {useStaticFallback && (
+                  <>
+                    {raceResult?.polePosition ? (
+                      <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                        <span className="text-muted-foreground">Pole Position</span>
+                        <span className="font-medium">
+                          {raceResult.poleTime ? `${raceResult.polePosition} — ${raceResult.poleTime}` : raceResult.polePosition}
+                        </span>
+                      </div>
+                    ) : race.polePosition && (
+                      <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                        <span className="text-muted-foreground">Pole Position</span>
+                        <span className="font-medium">{race.polePosition}</span>
+                      </div>
+                    )}
+                    {raceResult?.fastestLap ? (
+                      <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                        <span className="text-muted-foreground">Fastest Lap</span>
+                        <span className="font-medium text-wec-gold">{raceResult.fastestLapTime || raceResult.fastestLap}</span>
+                      </div>
+                    ) : race.fastestLap && (
+                      <div className="flex justify-between items-center py-2 border-b border-glass-border">
+                        <span className="text-muted-foreground">Fastest Lap</span>
+                        <span className="font-medium">{race.fastestLap}</span>
+                      </div>
+                    )}
+                  </>
+                )}
+                {!awaitingDbResults && !winnerDisplay && !useDb && race.status === 'upcoming' && (
                   <p className="text-sm text-muted-foreground">
                     Results will be available after the race.
                   </p>
                 )}
+                {!awaitingDbResults && !winnerDisplay && !useDb && race.status === 'cancelled' && (
+                  <p className="text-sm text-muted-foreground">
+                    This race has been cancelled.
+                  </p>
+                )}
+                {!awaitingDbResults && !winnerDisplay && !useDb && race.status === 'postponed' && (
+                  <p className="text-sm text-muted-foreground">
+                    This race has been postponed.
+                  </p>
+                )}
+                {!awaitingDbResults && dbResultsError && !useDb && !useStaticFallback && (
+                  <div className="space-y-3 pt-2">
+                    <p className="text-sm text-muted-foreground">
+                      Could not load the classification for this race.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => refetchResults()}
+                      className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                    >
+                      Try again
+                    </button>
+                  </div>
+                )}
+                {!awaitingDbResults &&
+                  !dbResultsError &&
+                  !useDb &&
+                  !useStaticFallback &&
+                  race.status === 'completed' && (
+                    <p className="text-sm text-muted-foreground">
+                      No classification has been published for this race yet.
+                    </p>
+                  )}
               </CardContent>
             </Card>
-            {!raceResult && classifiedResults.length > 0 && (
-              <Card className="glass-card mt-4">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Flag className="w-5 h-5 text-wec-gold" />
-                    Classification
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-1">
-                  {classifiedResults.map(row => {
-                    const rowTeamHref = resolveTeamHrefByCarNumber(row.car_number, teamPool, row.team_name);
-                    return (
-                      <div
-                        key={row.id}
-                        className="flex items-center gap-3 py-2 border-b border-glass-border last:border-0"
-                      >
-                        <span className="font-racing text-sm w-6 text-center text-muted-foreground">
-                          {row.finish_position ?? row.status ?? '\u2014'}
-                        </span>
-                        <span className="font-racing text-sm w-8 text-foreground">
-                          #{row.car_number}
-                        </span>
-                        <span className="flex-1 text-sm truncate">
-                          {rowTeamHref !== '/standings' ? (
-                            <Link to={rowTeamHref} className="hover:text-primary hover:underline transition-colors">
-                              {row.team_name}
-                            </Link>
-                          ) : (
-                            row.team_name
-                          )}
-                          <span className="ml-2 text-xs text-muted-foreground">{row.category}</span>
-                        </span>
-                        <span className="font-racing text-sm">
-                          {row.points_drivers}
-                          <span className="text-xs text-muted-foreground ml-1">pts</span>
-                        </span>
-                      </div>
-                    );
-                  })}
-                </CardContent>
-              </Card>
-            )}
-
-            {!raceResult && dbResultsError && (
-              <Card className="glass-card mt-4">
-                <CardContent className="space-y-3 py-6 text-center">
-                  <p className="text-sm text-muted-foreground">
-                    Could not load the classification for this race.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => refetchResults()}
-                    className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-                  >
-                    Try again
-                  </button>
-                </CardContent>
-              </Card>
-            )}
-
-            {!raceResult &&
-              !dbResultsError &&
-              !dbResultsLoading &&
-              race.status === 'completed' &&
-              classifiedResults.length === 0 && (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  No classification has been published for this race yet.
-                </p>
-              )}
           </div>
 
-          {/* Full Results Table */}
-          {raceResult && race.status === 'completed' && (
+          {/* Full Results Table — Database Classification (preferred for 2024, 2025, and complete 2026) */}
+          {useDb && (
+            <div
+              className="md:col-span-2 animate-fade-in"
+              style={{ animationDelay: '0.3s' }}
+            >
+              <Card className="glass-card border-glass-border">
+                <CardHeader className="space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <CardTitle className="flex items-center gap-2">
+                      <Trophy className="w-5 h-5 text-wec-gold" />
+                      Full Race Results — All Classes
+                    </CardTitle>
+                    {availableClasses.length > 1 && (
+                      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter classification by class">
+                        <button
+                          type="button"
+                          onClick={() => setClassFilter('All')}
+                          aria-pressed={classFilter === 'All'}
+                          className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                            classFilter === 'All'
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted/60 text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          All ({classifiedResults.length})
+                        </button>
+                        {availableClasses.map((category) => {
+                          const count = classifiedResults.filter((r) => r.category === category).length;
+                          return (
+                            <button
+                              key={category}
+                              type="button"
+                              onClick={() => setClassFilter(category)}
+                              aria-pressed={classFilter === category}
+                              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                                classFilter === category
+                                  ? 'bg-primary text-primary-foreground'
+                                  : 'bg-muted/60 text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              {category} ({count})
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  {(dbPole || dbFastestLaps.length > 0) && (
+                    <div className="flex flex-wrap gap-4">
+                      {dbPole && (
+                        <div className="flex items-center gap-2 text-sm">
+                          <div className="w-2 h-2 rounded-full bg-primary" />
+                          <span className="text-muted-foreground">Pole:</span>
+                          <span className="font-medium">
+                            {formatWinnerLabel(dbPole.manufacturer, dbPole.car_number)}
+                          </span>
+                          {dbPoleTime && (
+                            <span className="font-racing text-primary tabular-nums">{dbPoleTime}</span>
+                          )}
+                        </div>
+                      )}
+                      {dbFastestLaps.length > 0 && (
+                        <div className="flex items-center gap-2 text-sm">
+                          <div className="w-2 h-2 rounded-full bg-wec-gold" />
+                          <span className="text-muted-foreground">Fastest Lap:</span>
+                          <span className="font-medium">
+                            {dbFastestLapLabel}
+                          </span>
+                          {dbFastestLapTime && (
+                            <span className="font-racing text-wec-gold tabular-nums">
+                              {dbFastestLapTime}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-glass-border text-xs text-muted-foreground uppercase tracking-wider">
+                          {classificationColumns.map((col) => (
+                            <th key={col.key} className={col.className}>
+                              {col.label}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visibleDbResults.map((row: RaceResultRow, idx) => {
+                          const prevCategory = idx > 0 ? visibleDbResults[idx - 1].category : null;
+                          const showCategoryHeader = classFilter === 'All' && row.category !== prevCategory;
+                          const rowTeamHref = resolveTeamHrefByCarNumber(row.car_number, teamPool, row.team_name);
+
+                          return (
+                            <Fragment key={row.id}>
+                              {showCategoryHeader && (
+                                <ClassificationGroupRow
+                                  category={row.category}
+                                  colSpan={classificationColumns.length}
+                                />
+                              )}
+                              <ClassificationResultRow
+                                row={row}
+                                teamHref={rowTeamHref}
+                                crew={dbLineups[row.car_id]}
+                                isFastestLap={fastestLapIds.has(row.id)}
+                                showTotalTimeCol={showTotalTimeCol}
+                                showBestLapCol={showBestLapCol}
+                              />
+                            </Fragment>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* Static Fallback Results Table (used only when the database has no classification) */}
+          {useStaticFallback && raceResult && race.status === 'completed' && (
             <div
               className="md:col-span-2 animate-fade-in"
               style={{ animationDelay: '0.4s' }}
@@ -802,21 +1175,30 @@ const RaceProfile = () => {
                     <Trophy className="w-5 h-5 text-wec-gold" />
                     Full Race Results — All Classes
                   </CardTitle>
-                  {/* Pole + Fastest Lap summary */}
                   <div className="flex flex-wrap gap-4 mt-2">
-                    <div className="flex items-center gap-2 text-sm">
-                      <div className="w-2 h-2 rounded-full bg-primary" />
-                      <span className="text-muted-foreground">Pole:</span>
-                      <span className="font-medium">{raceResult.polePosition}</span>
-                      <span className="font-racing text-primary">{raceResult.poleTime}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <div className="w-2 h-2 rounded-full bg-wec-gold" />
-                      <span className="text-muted-foreground">Fastest Lap:</span>
-                      <span className="font-medium">{raceResult.fastestLap}</span>
-                      <span className="font-racing text-wec-gold">{raceResult.fastestLapTime}</span>
-                      <span className="text-muted-foreground text-xs">({raceResult.fastestLapDriver})</span>
-                    </div>
+                    {raceResult.polePosition && (
+                      <div className="flex items-center gap-2 text-sm">
+                        <div className="w-2 h-2 rounded-full bg-primary" />
+                        <span className="text-muted-foreground">Pole:</span>
+                        <span className="font-medium">{raceResult.polePosition}</span>
+                        {raceResult.poleTime && (
+                          <span className="font-racing text-primary">{raceResult.poleTime}</span>
+                        )}
+                      </div>
+                    )}
+                    {raceResult.fastestLap && (
+                      <div className="flex items-center gap-2 text-sm">
+                        <div className="w-2 h-2 rounded-full bg-wec-gold" />
+                        <span className="text-muted-foreground">Fastest Lap:</span>
+                        <span className="font-medium">{raceResult.fastestLap}</span>
+                        {raceResult.fastestLapTime && (
+                          <span className="font-racing text-wec-gold">{raceResult.fastestLapTime}</span>
+                        )}
+                        {raceResult.fastestLapDriver && (
+                          <span className="text-muted-foreground text-xs">({raceResult.fastestLapDriver})</span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -839,19 +1221,20 @@ const RaceProfile = () => {
                               result.position === 1 ? 'bg-wec-gold/5' : ''
                             }`}
                           >
-                            {/* Position */}
                             <td className="py-3 px-4">
-                              <span className={`font-racing font-bold text-base ${
-                                result.position === 1 ? 'text-wec-gold' :
-                                result.position === 2 ? 'text-muted-foreground' :
-                                result.position === 3 ? 'text-wec-bronze' :
-                                'text-foreground'
-                              }`}>
-                                {result.status === 'Finished' ? result.position : result.status}
-                              </span>
+                              <ClassificationStatusBadge
+                                finishPosition={result.status === 'Finished' ? result.position : null}
+                                status={result.status}
+                                lapsCompleted={result.laps}
+                                className={`font-bold text-base ${
+                                  result.position === 1 ? 'text-wec-gold' :
+                                  result.position === 2 ? 'text-muted-foreground' :
+                                  result.position === 3 ? 'text-wec-bronze' :
+                                  'text-foreground'
+                                }`}
+                              />
                             </td>
 
-                            {/* Car number */}
                             <td className="py-3 px-2">
                               <span
                                 className="text-xs font-bold px-2 py-1 rounded"
@@ -861,7 +1244,6 @@ const RaceProfile = () => {
                               </span>
                             </td>
 
-                            {/* Team + Drivers */}
                             <td className="py-3 px-2">
                               <div className="flex items-center gap-2">
                                 <CountryFlag flag={result.flag} />
@@ -888,19 +1270,17 @@ const RaceProfile = () => {
                               </div>
                             </td>
 
-                            {/* Laps */}
                             <td className="py-3 px-4 text-right hidden sm:table-cell">
-                              <span className="text-muted-foreground">{result.laps}</span>
+                              <span className="text-muted-foreground tabular-nums">{result.laps}</span>
                             </td>
 
-                            {/* Gap */}
                             <td className="py-3 px-4 text-right">
-                              <span className={`font-racing text-sm ${
+                              <span className={`font-racing text-sm tabular-nums ${
                                 result.status === 'Finished' && result.gap === 'Leader'
                                   ? 'text-wec-gold font-bold'
                                   : 'text-muted-foreground'
                               }`}>
-                                {result.status === 'Finished' ? result.gap : '—'}
+                                {result.status === 'Finished' ? result.gap : ''}
                               </span>
                             </td>
                           </tr>
@@ -913,16 +1293,85 @@ const RaceProfile = () => {
             </div>
           )}
 
-          {/* Race Pace Analysis — shown only for completed races */}
-          {race.status === 'completed' && raceResult && (
+          {/* Race Pace Analysis — DB-backed when P1/P2 Hypercar gap is present */}
+          {useDb && dbWinner && dbHypercarP2?.gap && (() => {
+            const marginStr = dbHypercarP2.gap;
+            const totalSeconds = parseMarginToSeconds(marginStr);
+            const totalLaps = dbWinner.laps_completed ?? null;
+            const avgDelta = totalSeconds !== null && totalLaps ? totalSeconds / totalLaps : null;
+            const hasFl = dbFastestLaps.length > 0 && Boolean(dbFastestLapTime);
+            return (
+              <div
+                className="glass-card p-6 mt-6 md:col-span-2 animate-fade-in"
+                style={{ animationDelay: '0.4s' }}
+              >
+                <h2 className="text-lg font-bold text-foreground mb-4">Race Pace Analysis</h2>
+                <div className={`grid grid-cols-1 gap-4 ${avgDelta !== null && hasFl ? 'md:grid-cols-3' : avgDelta !== null || hasFl ? 'md:grid-cols-2' : 'md:grid-cols-1'}`}>
+                  <div className="bg-muted/30 rounded-lg p-4">
+                    <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
+                      Winning Margin
+                    </p>
+                    <p className="text-2xl font-bold font-racing tabular-nums text-foreground">
+                      {marginStr}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">P1 gap to P2</p>
+                  </div>
+
+                  {avgDelta !== null && (
+                    <div className="bg-muted/30 rounded-lg p-4">
+                      <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
+                        Avg Lap Delta (P1 vs P2)
+                      </p>
+                      <p className="text-2xl font-bold font-racing tabular-nums text-primary">
+                        +{avgDelta.toFixed(3)}s
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">per lap average</p>
+                    </div>
+                  )}
+
+                  {hasFl && dbFastestLapTime && (
+                    <div className="bg-muted/30 rounded-lg p-4">
+                      <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
+                        Fastest Lap
+                      </p>
+                      <p className="text-2xl font-bold font-racing tabular-nums text-foreground">
+                        {dbFastestLapTime}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {dbFastestLapLabel}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {totalSeconds !== null && (
+                  <div className="mt-4 p-4 bg-muted/20 rounded-lg">
+                    <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
+                      Race Verdict
+                    </p>
+                    {(() => {
+                      let verdict = '';
+                      let color = '';
+                      if (totalSeconds < 5) { verdict = 'Photo finish — exceptional race battle'; color = 'text-green-500'; }
+                      else if (totalSeconds < 30) { verdict = 'Close race — strategy was decisive'; color = 'text-yellow-500'; }
+                      else if (totalSeconds < 60) { verdict = 'Controlled win — consistent pace advantage'; color = 'text-orange-500'; }
+                      else { verdict = 'Dominant performance — significant gap to second'; color = 'text-red-500'; }
+                      return <p className={`text-sm font-medium ${color}`}>{verdict}</p>;
+                    })()}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* Race Pace Analysis — static fallback only */}
+          {useStaticFallback && race.status === 'completed' && raceResult && (
             <div
               className="glass-card p-6 mt-6 md:col-span-2 animate-fade-in"
               style={{ animationDelay: '0.4s' }}
             >
               <h2 className="text-lg font-bold text-foreground mb-4">Race Pace Analysis</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-                {/* Winning margin insight */}
                 <div className="bg-muted/30 rounded-lg p-4">
                   <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
                     Winning Margin
@@ -933,7 +1382,6 @@ const RaceProfile = () => {
                   <p className="text-xs text-muted-foreground mt-1">P1 gap to P2</p>
                 </div>
 
-                {/* Average lap delta */}
                 <div className="bg-muted/30 rounded-lg p-4">
                   <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
                     Avg Lap Delta (P1 vs P2)
@@ -957,7 +1405,6 @@ const RaceProfile = () => {
                   })()}
                 </div>
 
-                {/* Fastest lap */}
                 <div className="bg-muted/30 rounded-lg p-4">
                   <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">
                     Fastest Lap
@@ -971,7 +1418,6 @@ const RaceProfile = () => {
                 </div>
               </div>
 
-              {/* Competitiveness indicator */}
               <div className="mt-4 p-4 bg-muted/20 rounded-lg">
                 <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
                   Race Verdict
@@ -991,8 +1437,8 @@ const RaceProfile = () => {
             </div>
           )}
 
-          {/* Lap Records */}
-          {circuit?.lapRecords && (
+          {/* Lap Records — hidden on historic DB-backed pages where static records are unverified */}
+          {!isHistoric && circuit?.lapRecords && (
             <div
               className="animate-fade-in"
               style={{ animationDelay: '0.25s' }}
@@ -1049,8 +1495,8 @@ const RaceProfile = () => {
             </div>
           )}
 
-          {/* Notable Winners */}
-          {circuit?.notableWinners && circuit.notableWinners.length > 0 && (
+          {/* Notable Winners — hidden on historic DB-backed pages where static winners contradict FIA records */}
+          {!isHistoric && circuit?.notableWinners && circuit.notableWinners.length > 0 && (
             <div
               className="animate-fade-in"
               style={{ animationDelay: '0.3s' }}
@@ -1076,8 +1522,8 @@ const RaceProfile = () => {
             </div>
           )}
 
-          {/* Sessions (if available) */}
-          {race.sessions && race.sessions.length > 0 && (
+          {/* Sessions — hidden on historic pages because race_sessions is empty in the database */}
+          {!isHistoric && race.sessions && race.sessions.length > 0 && (
             <div
               className="md:col-span-2 animate-fade-in"
               style={{ animationDelay: '0.35s' }}

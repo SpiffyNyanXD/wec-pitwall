@@ -44,17 +44,6 @@ CREATE TABLE IF NOT EXISTS public.championship_positions (
 INSERT INTO public.championship_positions (season_id,category,subject,subject_key,position,points,source_document,source_url,source_read_at,driver_ids) VALUES
 '''+',\n'.join(vals(r) for r in rows)+'''
 ON CONFLICT DO NOTHING;
--- Unpublished read path: no grant to anon/authenticated, no page reads it.
-CREATE OR REPLACE VIEW public.v_historical_driver_standings AS
-SELECT cp.season_id, cp.category, cp.position, cp.points AS official_points,
-       (SELECT min(d.full_name) FROM public.drivers d WHERE d.id = ANY(cp.driver_ids)) AS driver_name,
-       (SELECT string_agg(DISTINCT c.car_number, '/' ORDER BY c.car_number)
-          FROM public.drivers d JOIN public.cars c ON c.id = d.car_id
-         WHERE d.id = ANY(cp.driver_ids)) AS car_numbers,
-       (SELECT COALESCE(sum(p.points),0) FROM public.driver_round_points p WHERE p.driver_id = ANY(cp.driver_ids)) AS points_from_rounds
-FROM public.championship_positions cp
-WHERE cp.subject = 'driver'
-ORDER BY cp.season_id, cp.category, cp.position;
 '''
 Path('item1-standings.sql').write_text(sql1)
 # item 2: pole flags, derived from the championship tables

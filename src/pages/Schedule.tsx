@@ -13,6 +13,7 @@ import { AuthGate } from "@/components/AuthGate";
 import { useRaces, useSeasonByYear } from '@/hooks/useWecData';
 import { useSeason, type SeasonYear } from '@/contexts/SeasonContext';
 import { RaceCardSkeleton } from '@/components/PageSkeleton';
+import { mapRaceStatus } from '@/lib/raceUtils';
 
 /**
  * Displays season schedules with computed race statuses, combining the active
@@ -22,20 +23,43 @@ const Schedule = () => {
   const { currentSeason, setCurrentSeason } = useSeason();
   const { seasonId: season2026Id, loading: seasonLoading } = useSeasonByYear(2026);
   const { data: dbRaces2026, loading: racesLoading, error: racesError } = useRaces(season2026Id);
+  const { seasonId: season2025Id, loading: season2025Loading } = useSeasonByYear(2025);
+  const { data: dbRaces2025, loading: races2025Loading, error: races2025Error } = useRaces(season2025Id);
+  const { seasonId: season2024Id, loading: season2024Loading } = useSeasonByYear(2024);
+  const { data: dbRaces2024, loading: races2024Loading, error: races2024Error } = useRaces(season2024Id);
   // 2027 is not the active season yet, so it is fetched by year rather than by
   // the active-season id.
   const { seasonId: season2027Id, loading: season2027Loading, error: season2027Error } = useSeasonByYear(2027);
   const { data: dbRaces2027, loading: races2027Loading, error: races2027Error } = useRaces(season2027Id);
   const isRacesLoading = seasonLoading || racesLoading;
+  const isRaces2025Loading = season2025Loading || races2025Loading;
+  const isRaces2024Loading = season2024Loading || races2024Loading;
+
+  const sortByRound = <T extends { round?: number | null }>(list: T[]) =>
+    list.slice().sort((a, b) => {
+      if (a.round == null) return 1;
+      if (b.round == null) return -1;
+      return a.round - b.round;
+    });
 
   const mappedRaces2026 = useMemo(() => {
     const list = dbRaces2026 && dbRaces2026.length > 0 ? dbRaces2026 : races2026;
-    return list.slice().sort((a, b) => {
-      if (a.round === null) return 1;
-      if (b.round === null) return -1;
-      return (a.round ?? 0) - (b.round ?? 0);
-    });
+    return sortByRound(list);
   }, [dbRaces2026]);
+
+  // Exclude the pre-season Official Prologue (status='test') from championship rounds,
+  // matching Standings.tsx. Fall back to static data only when the database returns nothing.
+  const mappedRaces2025 = useMemo(() => {
+    const dbRounds = (dbRaces2025 ?? []).filter((r) => r.status !== 'test');
+    const list = dbRounds.length > 0 ? dbRounds : races2025;
+    return sortByRound(list);
+  }, [dbRaces2025]);
+
+  const mappedRaces2024 = useMemo(() => {
+    const dbRounds = (dbRaces2024 ?? []).filter((r) => r.status !== 'test');
+    const list = dbRounds.length > 0 ? dbRounds : races2024;
+    return sortByRound(list);
+  }, [dbRaces2024]);
 
   // A test event has no round number, so it is pinned above round 1 instead of
   // sorting to the end or rendering as "Postponed".
@@ -51,7 +75,10 @@ const Schedule = () => {
   // Rounds only: a test event must never appear in a rounds denominator.
   const rounds2027 = mappedRaces2027.filter(r => r.round != null && r.status !== 'test').length;
 
-  const allRaces = useMemo(() => [...mappedRaces2026, ...races2025, ...races2024], [mappedRaces2026]);
+  const allRaces = useMemo(
+    () => [...mappedRaces2026, ...mappedRaces2025, ...mappedRaces2024],
+    [mappedRaces2026, mappedRaces2025, mappedRaces2024],
+  );
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
@@ -98,7 +125,9 @@ const Schedule = () => {
    */
   const roundLabel = (race: RaceCardItem) => {
     if (race.round !== null && race.round !== undefined) return `Round ${race.round}`;
-    return race.status === 'test' ? 'Prologue: not a round' : 'Postponed — TBC';
+    if (race.status === 'test') return 'Prologue: not a round';
+    if (mapRaceStatus(race.status) === 'cancelled') return 'Cancelled';
+    return 'Postponed — TBC';
   };
 
   /**
@@ -119,7 +148,7 @@ const Schedule = () => {
   }
 
   const RaceCard = ({ race, index, linked = true }: { race: RaceCardItem; index: number; linked?: boolean }) => {
-    const isCancelled = race.status === "cancelled" || raceStatuses.get(race.id as string) === "cancelled";
+    const isCancelled = mapRaceStatus(race.status) === 'cancelled' || raceStatuses.get(race.id as string) === 'cancelled';
     const card = (
       <div
         className={`glass-card p-4 md:p-5 transition-all duration-300 animate-fade-in-left ${linked ? "hover:border-primary/50 group cursor-pointer tap-highlight" : ""} ${isCancelled ? "opacity-60 grayscale-[30%]" : ""}`}
@@ -323,22 +352,46 @@ const Schedule = () => {
 
           <TabsContent value="2025">
             <AuthGate featureName="Historical Data">
-            <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
-              {races2025.map((race, index) => (
-                <RaceCard key={race.id} race={race} index={index} />
-              ))}
-            </div>
-          </AuthGate>
+              {isRaces2025Loading ? (
+                <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
+                  {[...Array(6)].map((_, i) => (
+                    <RaceCardSkeleton key={i} />
+                  ))}
+                </div>
+              ) : races2025Error ? (
+                <div className="glass-card p-8 text-center text-muted-foreground border-dashed border-2 border-border/50">
+                  {`Error loading 2025 races: ${races2025Error}`}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
+                  {mappedRaces2025.map((race, index) => (
+                    <RaceCard key={race.id} race={race} index={index} />
+                  ))}
+                </div>
+              )}
+            </AuthGate>
           </TabsContent>
 
           <TabsContent value="2024">
             <AuthGate featureName="Historical Data">
-            <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
-              {races2024.map((race, index) => (
-                <RaceCard key={race.id} race={race} index={index} />
-              ))}
-            </div>
-          </AuthGate>
+              {isRaces2024Loading ? (
+                <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
+                  {[...Array(6)].map((_, i) => (
+                    <RaceCardSkeleton key={i} />
+                  ))}
+                </div>
+              ) : races2024Error ? (
+                <div className="glass-card p-8 text-center text-muted-foreground border-dashed border-2 border-border/50">
+                  {`Error loading 2024 races: ${races2024Error}`}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 3xl:grid-cols-2 4xl:grid-cols-3 gap-3 md:gap-4">
+                  {mappedRaces2024.map((race, index) => (
+                    <RaceCard key={race.id} race={race} index={index} />
+                  ))}
+                </div>
+              )}
+            </AuthGate>
           </TabsContent>
         </Tabs>
       </main>

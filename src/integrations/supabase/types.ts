@@ -1020,45 +1020,6 @@ export type Database = {
           },
         ]
       }
-      v_historical_driver_standings: {
-        Row: {
-          car_numbers: string | null
-          category: string | null
-          driver_name: string | null
-          official_points: number | null
-          points_from_rounds: number | null
-          position: number | null
-          season_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          car_numbers?: never
-          category?: string | null
-          driver_name?: never
-          official_points?: number | null
-          points_from_rounds?: never
-          position?: number | null
-          season_id?: string | null
-        }
-        Update: {
-          car_numbers?: never
-          category?: string | null
-          driver_name?: never
-          official_points?: number | null
-          points_from_rounds?: never
-          position?: number | null
-          season_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "championship_positions_season_id_fkey"
-            columns: ["season_id"]
-            isOneToOne: false
-            referencedRelation: "seasons"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       v_hypercar_driver_standings: {
         Row: {
           car_number: string | null
