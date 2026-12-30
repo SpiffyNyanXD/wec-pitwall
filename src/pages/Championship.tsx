@@ -5,7 +5,8 @@ import { AuthGate } from "@/components/AuthGate";
 import Header from '@/components/Header';
 import ManufacturerProgressionChart from '@/components/charts/ManufacturerProgressionChart';
 import { standings2025, standings2024 } from '@/data/wecData';
-import { useHypercarDriversStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useSeasonDrivers, useRaces, useSeasonStats } from '@/hooks/useWecData';
+import { useHypercarDriverStandings, useHypercarManufacturersStandings, useLmgt3DriversStandings, useLmgt3TeamsStandings, useSeasonDrivers, useRaces, useSeasonStats } from '@/hooks/useWecData';
+import type { HypercarDriverStandingRow } from '@/utils/driverStandings';
 
 const SEASON_2026_ID = 'a1b2c3d4-0001-0001-0001-000000000001';
 
@@ -86,24 +87,35 @@ const ManufacturerStandingsTable = ({ season, hcMfg, standings }: { season: stri
   </div>
 );
 
-const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: { season: string, hcDrivers: DriverStandingRow[], standings: HistoricStandings, driverNamesMap: Record<string, string> }) => (
+const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: { season: string, hcDrivers: HypercarDriverStandingRow[], standings: HistoricStandings, driverNamesMap: Record<string, string> }) => (
   <div className="glass-card p-6 rounded-xl">
     <h3 className="font-bold text-xl mb-4 text-gradient">
       {season === '2026' ? "Hypercar Drivers Championship" : "Final Driver Standings"}
     </h3>
     <div className="space-y-3">
       {season === '2026' ? (
-        hcDrivers.map((driver) => {
-          const names = (driver.car_number ? driverNamesMap[driver.car_number] : undefined) || driver.team_name || '';
+        hcDrivers.map((driver, idx) => {
+          const driverName = driver.driver_name?.trim() || (driver.car_number ? driverNamesMap[driver.car_number] : undefined) || driver.team_name || '';
+          const carAndTeam = [
+            driver.car_number ? `#${driver.car_number}` : null,
+            driver.team_name || driver.manufacturer || null,
+          ].filter(Boolean).join(' ');
           return (
-            <div key={`${driver.car_number}-${driver.team_name}`} className="flex justify-between items-center p-3 rounded-lg bg-muted/20 border border-border/50">
-              <div className="flex items-center gap-3">
-                <span className="font-bold text-muted-foreground w-4">{driver.position}</span>
-                <span className="font-medium text-sm truncate max-w-[200px]" title={names}>
-                  #{driver.car_number} {driver.manufacturer} — {names}
-                </span>
+            <div key={driver.driver_id ?? `${driver.car_number}-${driverName}-${idx}`} className="flex justify-between items-center gap-3 p-3 rounded-lg bg-muted/20 border border-border/50">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="font-bold text-muted-foreground w-6 shrink-0 tabular-nums">{driver.position}</span>
+                <div className="min-w-0">
+                  <div className="font-medium text-sm truncate" title={driverName}>
+                    {driverName}
+                  </div>
+                  {carAndTeam && (
+                    <div className="text-xs text-muted-foreground truncate" title={carAndTeam}>
+                      {carAndTeam}
+                    </div>
+                  )}
+                </div>
               </div>
-              <span className="font-racing text-lg">{driver.total_points}</span>
+              <span className="font-racing text-lg shrink-0 tabular-nums">{driver.total_points}</span>
             </div>
           );
         })
@@ -153,7 +165,7 @@ export default function Championship() {
 
   const selectedSeason = Number(season);
   const is2026 = selectedSeason === 2026;
-  const { data: hcDrivers }   = useHypercarDriversStandings(is2026 ? SEASON_2026_ID : null);
+  const { data: hcDrivers }   = useHypercarDriverStandings(is2026 ? SEASON_2026_ID : null);
   const { data: hcMfg }       = useHypercarManufacturersStandings(is2026 ? SEASON_2026_ID : null);
   const { data: lmgt3Drivers }= useLmgt3DriversStandings(is2026 ? SEASON_2026_ID : null);
   const { data: driverNamesMap } = useSeasonDrivers(SEASON_2026_ID);
