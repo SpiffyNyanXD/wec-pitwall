@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import CountryFlag from '@/components/CountryFlag';
-import { Flag, Calendar, Clock, CheckCircle, ChevronRight } from 'lucide-react';
+import { Flag, Calendar, Clock, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTimezone } from '@/hooks/useTimezone';
 import { useActiveSeasonId, useRaces } from '@/hooks/useWecData';
@@ -143,17 +143,14 @@ const CountdownWidget = () => {
   if (!nextRace || !hasUpcomingRace) {
     return (
       <div
-        className="glass-card p-6 md:p-8 relative overflow-hidden animate-fade-in"
+        className="glass-card p-6 md:p-8 relative overflow-hidden"
       >
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 pointer-events-none" />
         
         <div className="relative z-10 text-center py-4">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <CheckCircle className="w-6 h-6 text-primary" />
-            <span className="text-sm uppercase tracking-widest text-muted-foreground">
-              {year ? `${year} Season` : 'Season'}
-            </span>
-          </div>
+          <p className="text-xs text-muted-foreground mb-2">
+            {year ? `${year} season` : 'Season'}
+          </p>
           
           <h2 className="text-xl md:text-2xl lg:text-3xl 3xl:text-4xl font-bold text-foreground mb-2">
             {seasonComplete ? 'Season Complete' : 'No Upcoming Race Scheduled'}
@@ -189,7 +186,7 @@ const CountdownWidget = () => {
   return (
     <Link to={`/race/${nextRace.id}`}>
       <div
-        className="glass-card p-6 md:p-8 relative overflow-hidden group cursor-pointer hover:border-primary/50 transition-colors animate-fade-in"
+        className="glass-card p-6 md:p-8 relative overflow-hidden group cursor-pointer hover:border-primary/50 transition-colors"
       >
         {/* Background glow effect */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 pointer-events-none" />

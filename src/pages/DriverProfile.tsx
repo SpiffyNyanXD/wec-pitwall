@@ -37,7 +37,7 @@ const DriverHero = ({ driver, profile, age, team }: { driver: Driver; profile: D
 
   return (
     <div
-      className="glass-card p-8 mb-8 relative overflow-hidden animate-fade-in"
+      className="glass-card p-8 mb-8 relative overflow-hidden"
     >
       <div
         className="absolute top-0 right-0 w-1/2 h-full opacity-10"
@@ -92,7 +92,7 @@ const DriverHero = ({ driver, profile, age, team }: { driver: Driver; profile: D
 const DriverStats = ({ profile }: { profile: DriverProfileRow | null | undefined }) => (
   <div className="glass-card p-6">
     <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-      <Trophy className="w-5 h-5 text-wec-gold" />
+      <Trophy className="w-5 h-5 text-gold-ink" />
       WEC Career
     </h2>
     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -105,7 +105,7 @@ const DriverStats = ({ profile }: { profile: DriverProfileRow | null | undefined
         <p className="text-xs text-muted-foreground uppercase mt-1">Wins</p>
       </div>
       <div className="text-center p-4 rounded-lg bg-muted/30">
-        <p className="font-racing text-3xl font-bold text-secondary tabular-nums">{profile?.total_wec_podiums}</p>
+        <p className="font-racing text-3xl font-bold text-wec-red-ink tabular-nums">{profile?.total_wec_podiums}</p>
         <p className="text-xs text-muted-foreground uppercase mt-1">Podiums</p>
       </div>
       <div className="text-center p-4 rounded-lg bg-muted/30">
@@ -113,7 +113,7 @@ const DriverStats = ({ profile }: { profile: DriverProfileRow | null | undefined
         <p className="text-xs text-muted-foreground uppercase mt-1">Le Mans Starts</p>
       </div>
       <div className="text-center p-4 rounded-lg bg-muted/30">
-        <p className="font-racing text-3xl font-bold text-wec-gold tabular-nums">{profile?.total_le_mans_wins}</p>
+        <p className="font-racing text-3xl font-bold text-gold-ink tabular-nums">{profile?.total_le_mans_wins}</p>
         <p className="text-xs text-muted-foreground uppercase mt-1">Le Mans Wins</p>
       </div>
     </div>
@@ -146,7 +146,7 @@ const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: DriverP
       {profile?.career_highlights && profile.career_highlights.length > 0 && (
         <div className="glass-card p-6">
           <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <Medal className="w-5 h-5 text-wec-gold" />
+            <Medal className="w-5 h-5 text-gold-ink" />
             Highlights
           </h2>
           <ul className="space-y-3 list-disc list-inside text-muted-foreground">
@@ -167,7 +167,7 @@ const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: DriverP
       {(!profile?.career_highlights || profile.career_highlights.length === 0) && driver.careerHighlights && driver.careerHighlights.length > 0 && (
         <div className="glass-card p-6">
           <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <Medal className="w-5 h-5 text-wec-gold" />
+            <Medal className="w-5 h-5 text-gold-ink" />
             Career Highlights
           </h2>
           <ul className="space-y-3">
@@ -177,7 +177,7 @@ const DriverDetails = ({ profile, isProfileLoading, driver }: { profile: DriverP
                 className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 animate-fade-in-left"
                 style={{ animationDelay: `${0.3 + index * 0.1}s` }}
               >
-                <Star className="w-4 h-4 text-wec-gold mt-0.5 shrink-0" />
+                <Star className="w-4 h-4 text-gold-ink mt-0.5 shrink-0" />
                 <span className="text-foreground">{highlight}</span>
               </li>
             ))}
@@ -351,8 +351,7 @@ const DriverProfile = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Stats Cards */}
             <div
-              className="lg:col-span-1 space-y-6 animate-fade-in"
-              style={{ animationDelay: '0.1s' }}
+              className="lg:col-span-1 space-y-6"
             >
               {/* Current Team */}
               <div className="glass-card p-6">
@@ -386,8 +385,7 @@ const DriverProfile = () => {
 
             {/* Biography & Details */}
             <div
-              className="lg:col-span-2 space-y-6 animate-fade-in"
-              style={{ animationDelay: '0.2s' }}
+              className="lg:col-span-2 space-y-6"
             >
               <DriverDetails profile={profile} isProfileLoading={isProfileLoading} driver={driver} />
             </div>

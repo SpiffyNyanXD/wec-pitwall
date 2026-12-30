@@ -264,8 +264,7 @@ const Timeline = () => {
                   return (
                     <div
                       key={race.id}
-                      className="relative w-[280px] md:w-auto shrink-0 animate-fade-in"
-                      style={{ animationDelay: `${index * 0.08}s` }}
+                      className="relative w-[280px] md:w-auto shrink-0"
                     >
                       {index < seasonRaces.length - 1 && (
                         <div className="hidden md:block absolute top-1/2 -right-3 w-6 h-[2px] z-0 -translate-y-1/2"
@@ -315,8 +314,7 @@ const Timeline = () => {
         {/* Manufacturer Dominance */}
         {!isLoading2026 && totalWins > 0 && (
           <div
-            className="mb-12 glass-card p-6 animate-fade-in"
-            style={{ animationDelay: '0.3s' }}
+            className="mb-12 glass-card p-6"
           >
             <h2 className="text-2xl font-bold mb-6">Manufacturer Dominance</h2>
             <div className="space-y-4">
@@ -345,8 +343,7 @@ const Timeline = () => {
         {/* Points Progression Table */}
         {!isLoading2026 && completedRaces.length > 0 && pointsProgression.length > 0 && (
           <div
-            className="glass-card p-6 overflow-x-auto animate-fade-in"
-            style={{ animationDelay: '0.4s' }}
+            className="glass-card p-6 overflow-x-auto"
           >
             <h2 className="text-2xl font-bold mb-6">Championship Progression (Top 5)</h2>
             <table className="w-full text-sm text-left">

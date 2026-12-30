@@ -63,7 +63,7 @@ const ManufacturerStandingsTable = ({ season, hcMfg, standings }: { season: stri
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-muted-foreground w-4">{mfg.position}</span>
-                  {isTied && <span className="text-[10px] font-bold text-yellow-500 bg-yellow-500/20 px-1 rounded">TIE</span>}
+                  {isTied && <span className="text-[10px] font-bold text-gold-ink bg-yellow-500/20 px-1 rounded">TIE</span>}
                 </div>
                 <span className="font-medium">{mfg.manufacturer}</span>
               </div>
@@ -124,7 +124,7 @@ const DriverStandingsTable = ({ season, hcDrivers, standings, driverNamesMap }: 
 
 const Lmgt3StandingsTable = ({ lmgt3Drivers, driverNamesMap }: { lmgt3Drivers: DriverStandingRow[], driverNamesMap: Record<string, string> }) => (
   <div
-    className="grid md:grid-cols-2 gap-8 animate-fade-in"
+    className="grid md:grid-cols-2 gap-8"
   >
     <div className="glass-card p-6 rounded-xl">
       <h3 className="font-bold text-xl mb-4 text-gradient">LMGT3 Drivers Championship</h3>
@@ -196,7 +196,7 @@ export default function Championship() {
 
 
             <div
-              className="grid md:grid-cols-2 gap-8 animate-fade-in"
+              className="grid md:grid-cols-2 gap-8"
             >
               <ManufacturerStandingsTable season={season} hcMfg={hcMfg} standings={standings} />
               <DriverStandingsTable season={season} hcDrivers={hcDrivers} standings={standings} driverNamesMap={driverNamesMap} />

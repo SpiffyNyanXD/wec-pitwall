@@ -96,7 +96,7 @@ const NotFound = () => {
             <div className="flex flex-wrap items-center gap-3 mb-8">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl racing-gradient text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity min-h-[44px]"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[hsl(var(--btn-primary))] hover:bg-[hsl(var(--btn-primary-hover))] text-white font-semibold text-sm transition-colors min-h-[44px]"
               >
                 <ArrowLeft className="w-4 h-4" />
                 Back to Dashboard

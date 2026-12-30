@@ -25,7 +25,7 @@ const Drivers = () => {
 
 
 
-  const DriverCard = ({ driver, index }: { driver: typeof drivers2024[0]; index: number }) => {
+  const DriverCard = ({ driver }: { driver: typeof drivers2024[0] }) => {
     const { data: profile } = useDriverProfile(driver.name);
     const canonicalHref = resolveCanonicalDriverHref(driver.id);
 
@@ -55,14 +55,14 @@ const Drivers = () => {
 
           <div className="grid grid-cols-3 gap-3 text-center mt-auto">
             <div className="glass-card p-2 rounded-lg">
-              <div className="flex items-center justify-center gap-1 text-wec-gold mb-1">
+              <div className="flex items-center justify-center gap-1 text-gold-ink mb-1">
                 <Trophy className="w-3 h-3" />
               </div>
               <p className="text-lg font-racing font-bold">{driver.championships ?? '—'}</p>
               <p className="text-[10px] text-muted-foreground uppercase">Titles</p>
             </div>
             <div className="glass-card p-2 rounded-lg">
-              <div className="flex items-center justify-center gap-1 text-secondary mb-1">
+              <div className="flex items-center justify-center gap-1 text-wec-red-ink mb-1">
                 <Flag className="w-3 h-3" />
               </div>
               <p className="text-lg font-racing font-bold">{driver.leMansWins ?? '—'}</p>
@@ -91,10 +91,7 @@ const Drivers = () => {
     );
 
     return (
-      <div
-        className="animate-fade-in"
-        style={{ animationDelay: `${index * 0.05}s` }}
-      >
+      <div>
         {canonicalHref ? <Link to={canonicalHref}>{cardBody}</Link> : cardBody}
       </div>
     );
@@ -185,8 +182,8 @@ const Drivers = () => {
             return (
               <TabsContent key={carClass} value={carClass}>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredDrivers.map((driver, index) => (
-                    <DriverCard key={driver.id} driver={driver} index={index} />
+                  {filteredDrivers.map((driver) => (
+                    <DriverCard key={driver.id} driver={driver} />
                   ))}
                   {filteredDrivers.length === 0 && (
                     <div className="col-span-full py-12 text-center text-muted-foreground text-sm">

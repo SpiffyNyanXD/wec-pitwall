@@ -199,14 +199,14 @@ const SettingsPage = () => {
         <Header />
         <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4">
           <div
-            className="max-w-md mx-auto text-center glass-card p-8 animate-fade-in"
+            className="max-w-md mx-auto text-center glass-card p-8"
           >
             <Settings className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h2 className="text-xl mb-2">Sign In Required</h2>
             <p className="text-muted-foreground mb-6">
               Please sign in to access your settings and preferences.
             </p>
-            <Button asChild className="racing-gradient">
+            <Button asChild className="bg-[hsl(var(--btn-primary))] hover:bg-[hsl(var(--btn-primary-hover))] text-white transition-colors">
               <Link to="/auth">
                 <LogIn className="w-4 h-4 mr-2" />
                 Sign In
@@ -294,7 +294,7 @@ const SettingsPage = () => {
                 <Button
                   onClick={saveProfile}
                   disabled={savingProfile || usernameStatus === 'taken' || usernameStatus === 'invalid' || usernameStatus === 'checking'}
-                  className="w-full racing-gradient text-white"
+                  className="w-full bg-[hsl(var(--btn-primary))] hover:bg-[hsl(var(--btn-primary-hover))] text-white transition-colors"
                 >
                   {savingProfile ? 'Saving...' : 'Save Profile'}
                 </Button>

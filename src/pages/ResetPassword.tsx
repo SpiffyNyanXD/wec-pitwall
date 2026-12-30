@@ -76,7 +76,7 @@ export default function ResetPassword() {
             <Button
               onClick={handleReset}
               disabled={isLoading}
-              className="w-full racing-gradient text-white"
+              className="w-full bg-[hsl(var(--btn-primary))] hover:bg-[hsl(var(--btn-primary-hover))] text-white transition-colors"
             >
               {isLoading ? 'Updating...' : 'Update Password'}
             </Button>

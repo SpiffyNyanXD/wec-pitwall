@@ -24,7 +24,7 @@ const manufacturerColors: Record<string, string> = {
 };
 
 const getPositionColor = (position: number) => {
-  if (position === 1) return 'text-wec-gold';
+  if (position === 1) return 'text-gold-ink';
   if (position === 2) return 'text-wec-silver';
   if (position === 3) return 'text-wec-bronze';
   return 'text-muted-foreground';
@@ -92,11 +92,11 @@ const Manufacturers = () => {
         {/* Championship History Stats */}
         <section>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="animate-fade-in" style={{ animationDelay: '0.1s' }}>
+            <div>
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
-                    <Trophy className="w-4 h-4 mr-2 text-wec-gold" />
+                    <Trophy className="w-4 h-4 mr-2 text-gold-ink" />
                     Most Wins (Le Mans)
                   </CardTitle>
                 </CardHeader>
@@ -107,7 +107,7 @@ const Manufacturers = () => {
               </Card>
             </div>
 
-            <div className="animate-fade-in" style={{ animationDelay: '0.2s' }}>
+            <div>
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
@@ -122,7 +122,7 @@ const Manufacturers = () => {
               </Card>
             </div>
 
-            <div className="animate-fade-in" style={{ animationDelay: '0.3s' }}>
+            <div>
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
@@ -137,11 +137,11 @@ const Manufacturers = () => {
               </Card>
             </div>
 
-            <div className="animate-fade-in" style={{ animationDelay: '0.4s' }}>
+            <div>
               <Card className="glass-card h-full">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center">
-                    <Milestone className="w-4 h-4 mr-2 text-purple-500" />
+                    <Milestone className="w-4 h-4 mr-2" />
                     Most WEC Titles
                   </CardTitle>
                 </CardHeader>
@@ -257,8 +257,7 @@ const Manufacturers = () => {
             {Object.entries(carsByManufacturer).map(([manufacturer, cars], mIndex) => (
               <div
                 key={`${manufacturer}-${mIndex}`}
-                className="space-y-4 animate-fade-in"
-                style={{ animationDelay: `${mIndex * 0.05}s` }}
+                className="space-y-4"
               >
                 <div className="flex items-center gap-2 pb-2 border-b border-border/50">
                   <div

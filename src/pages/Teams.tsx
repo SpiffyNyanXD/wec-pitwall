@@ -133,7 +133,7 @@ const TeamCard = ({ team, index, is2027 }: TeamCardProps) => {
               {team.class}
             </Badge>
             {team.class === 'LMP2' && (
-              <Badge variant="outline" className="bg-wec-gold/10 text-wec-gold border-wec-gold/30 text-xs">
+              <Badge variant="outline" className="bg-wec-gold/10 text-gold-ink border-wec-gold/30 text-xs">
                 Le Mans 24h
               </Badge>
             )}
@@ -228,7 +228,7 @@ const TeamCard = ({ team, index, is2027 }: TeamCardProps) => {
         ) : (
           <>
             <div className="flex items-center gap-1">
-              <Trophy className="w-4 h-4 text-wec-gold" />
+              <Trophy className="w-4 h-4 text-gold-ink" />
               {team.points !== null ? (
                 <>
                   <span className="text-foreground font-medium tabular-nums">{team.points}</span>
@@ -251,10 +251,7 @@ const TeamCard = ({ team, index, is2027 }: TeamCardProps) => {
   );
 
   return (
-    <div
-      className="animate-fade-in"
-      style={{ animationDelay: `${index * 0.05}s` }}
-    >
+    <div>
       {team.profileSlug ? <Link to={`/teams/${team.profileSlug}`}>{card}</Link> : card}
     </div>
   );
