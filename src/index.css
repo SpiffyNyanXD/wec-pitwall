@@ -68,10 +68,8 @@
     --glass-border: 222 30% 20%;
     
     --gradient-card: linear-gradient(180deg, hsl(222 47% 12%) 0%, hsl(222 47% 8%) 100%);
-    --gradient-glow: radial-gradient(ellipse at center, hsl(var(--wec-blue) / 0.3) 0%, transparent 70%);
     --gradient-racing: linear-gradient(135deg, hsl(var(--wec-blue)) 0%, hsl(var(--wec-red)) 100%);
 
-    --shadow-glow: 0 0 40px hsl(var(--wec-blue) / 0.2);
     --shadow-card: 0 8px 32px hsl(222 47% 4% / 0.5);
 
     --font-racing: 'IBM Plex Sans', sans-serif;
@@ -144,9 +142,7 @@
     --wec-bronze: 30 60% 40%;
 
     --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 40% 98%) 100%);
-    --gradient-glow: radial-gradient(ellipse at center, hsl(var(--wec-blue) / 0.1) 0%, transparent 70%);
 
-    --shadow-glow: 0 0 40px hsl(var(--wec-blue) / 0.1);
     --shadow-card: 0 8px 32px hsl(222 47% 4% / 0.05);
 
     --sidebar-background: 0 0% 100%;
@@ -242,14 +238,6 @@
   /* Brand red as text on a red tint. */
   .text-wec-red-ink {
     color: hsl(var(--wec-red-ink));
-  }
-
-  .glow-blue {
-    box-shadow: 0 0 20px hsl(var(--wec-blue) / 0.4);
-  }
-
-  .glow-red {
-    box-shadow: 0 0 20px hsl(var(--wec-red) / 0.4);
   }
 }
 

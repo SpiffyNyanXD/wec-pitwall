@@ -194,10 +194,7 @@ const Auth = () => {
       >
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-2">
-          <div className="relative">
-            <WecLogo className="w-12 h-12 [&>span]:text-2xl" />
-            <div className="absolute -inset-1 rounded-lg racing-gradient opacity-30 blur-md -z-10" />
-          </div>
+          <WecLogo className="w-12 h-12 [&>span]:text-2xl" />
           <h1 className="text-4xl font-black text-foreground">WEC Pitwall</h1>
         </div>
 
