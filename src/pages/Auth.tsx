@@ -357,7 +357,7 @@ const Auth = () => {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full racing-gradient text-primary-foreground font-semibold hover:opacity-90 transition-opacity"
+              className="w-full bg-[hsl(var(--btn-primary))] hover:bg-[hsl(var(--btn-primary-hover))] text-white font-semibold transition-colors"
             >
               {isSubmitting ? (
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />

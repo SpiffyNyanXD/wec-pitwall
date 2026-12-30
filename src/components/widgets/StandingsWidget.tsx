@@ -47,7 +47,7 @@ const StandingsWidget = () => {
 
   const getMedalIcon = (position: number) => {
     switch (position) {
-      case 1: return <Crown className="w-4 h-4 text-wec-gold" />;
+      case 1: return <Crown className="w-4 h-4 text-gold-ink" />;
       case 2: return <Medal className="w-4 h-4 text-wec-silver" />;
       case 3: return <Award className="w-4 h-4 text-wec-bronze" />;
       default: return null;
@@ -56,7 +56,7 @@ const StandingsWidget = () => {
 
   const getMedalColor = (position: number) => {
     switch (position) {
-      case 1: return 'text-wec-gold font-bold';
+      case 1: return 'text-gold-ink font-bold';
       case 2: return 'text-wec-silver';
       case 3: return 'text-wec-bronze';
       default: return 'text-muted-foreground';
@@ -182,13 +182,12 @@ const StandingsWidget = () => {
 
   return (
     <div
-      className="glass-card p-5 col-span-full md:col-span-1 animate-fade-in"
-      style={{ animationDelay: '0.1s' }}
+      className="glass-card p-5 col-span-full md:col-span-1"
     >
       <Tabs defaultValue="entries" className="w-full">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-wec-gold" />
+            <Trophy className="w-4 h-4 text-gold-ink" />
             <h3 className="text-lg font-bold">Hypercar</h3>
           </div>
           <div className="flex items-center gap-2">

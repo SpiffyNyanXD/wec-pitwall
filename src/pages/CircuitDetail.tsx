@@ -105,7 +105,7 @@ const CircuitDetail = () => {
         </div>
 
         <div
-          className="glass-card p-6 md:p-8 mb-8 animate-fade-in"
+          className="glass-card p-6 md:p-8 mb-8"
         >
           <div className="flex flex-col md:flex-row gap-6 items-start">
             <div className="w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-muted/50 flex items-center justify-center text-6xl md:text-7xl shrink-0">
@@ -123,7 +123,7 @@ const CircuitDetail = () => {
                   <span>{circuit.location}, {circuit.country}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Route className="w-4 h-4 text-secondary" />
+                  <Route className="w-4 h-4 text-wec-red-ink" />
                   <span>{circuit.length}</span>
                 </div>
               </div>
@@ -132,10 +132,7 @@ const CircuitDetail = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div
-            className="animate-fade-in"
-            style={{ animationDelay: '0.1s' }}
-          >
+          <div>
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -206,7 +203,7 @@ const CircuitDetail = () => {
                         </span>
                       </div>
                     ) : (
-                      <span className="font-medium text-secondary">{circuit.lapRecord}</span>
+                      <span className="font-medium text-wec-red-ink">{circuit.lapRecord}</span>
                     )}
                   </div>
                 </div>
@@ -214,14 +211,11 @@ const CircuitDetail = () => {
             </Card>
           </div>
 
-          <div
-            className="animate-fade-in"
-            style={{ animationDelay: '0.2s' }}
-          >
+          <div>
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-secondary" />
+                  <Calendar className="w-5 h-5 text-wec-red-ink" />
                   {race ? `${race.scheduled_date.slice(0, 4)} WEC RACE` : 'WEC RACE'}
                 </CardTitle>
               </CardHeader>

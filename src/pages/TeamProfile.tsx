@@ -142,17 +142,17 @@ const TeamDetails = ({ teamDrivers, dbDrivers, dbDriversError, isDriversLoading,
 const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { teamData: TeamData; profile: TeamProfileRow | null | undefined; teamClass: string; teamPosition: number | string }) => (
   <div className="glass-card p-6">
     <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-      <Trophy className="w-5 h-5 text-wec-gold" />
+      <Trophy className="w-5 h-5 text-gold-ink" />
       Achievements
     </h2>
     <div className="space-y-4">
       <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
         <span className="text-muted-foreground">Championships</span>
-        <span className="font-racing text-2xl text-wec-gold">{teamData.championships}</span>
+        <span className="font-racing text-2xl text-gold-ink">{teamData.championships}</span>
       </div>
       <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
         <span className="text-muted-foreground">Le Mans Wins</span>
-        <span className="font-racing text-2xl text-secondary">{profile?.total_le_mans_wins ?? teamData.leMansWins}</span>
+        <span className="font-racing text-2xl text-wec-red-ink">{profile?.total_le_mans_wins ?? teamData.leMansWins}</span>
       </div>
       <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
         <span className="text-muted-foreground">WEC Wins</span>
@@ -171,7 +171,7 @@ const TeamAchievements = ({ teamData, profile, teamClass, teamPosition }: { team
 
 const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClassBadge }: { team: Team; teamData: TeamData; profile: TeamProfileRow | null | undefined; isFavorite: boolean; toggleFavorite: () => void; getClassBadge: (c: string) => string }) => (
   <div
-    className="glass-card p-8 mb-8 relative overflow-hidden animate-fade-in"
+    className="glass-card p-8 mb-8 relative overflow-hidden"
   >
     {/* Team Color Gradient */}
     <div
@@ -215,9 +215,9 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
               variant={isFavorite ? "default" : "outline"}
               size="sm"
               onClick={toggleFavorite}
-              className={isFavorite ? "bg-transparent hover:bg-transparent border-wec-gold text-wec-gold" : ""}
+              className={isFavorite ? "bg-transparent hover:bg-transparent border-wec-gold text-gold-ink" : ""}
             >
-              <Heart className={`w-4 h-4 mr-2 transition-colors ${isFavorite ? "fill-wec-gold text-wec-gold" : ""}`} />
+              <Heart className={`w-4 h-4 mr-2 transition-colors ${isFavorite ? "fill-wec-gold text-gold-ink" : ""}`} />
               {isFavorite ? 'Favorited' : 'Add to Favorites'}
             </Button>
           </div>
@@ -235,11 +235,11 @@ const TeamHero = ({ team, teamData, profile, isFavorite, toggleFavorite, getClas
               <p className="text-xs text-muted-foreground uppercase">Points</p>
             </div>
             <div className="text-center">
-              <p className="font-racing text-3xl font-bold text-wec-gold">{profile?.total_wec_wins ?? teamData.wecWins}</p>
+              <p className="font-racing text-3xl font-bold text-gold-ink">{profile?.total_wec_wins ?? teamData.wecWins}</p>
               <p className="text-xs text-muted-foreground uppercase">Wins</p>
             </div>
             <div className="text-center">
-              <p className="font-racing text-3xl font-bold text-secondary">{profile?.total_le_mans_wins ?? teamData.leMansWins}</p>
+              <p className="font-racing text-3xl font-bold text-wec-red-ink">{profile?.total_le_mans_wins ?? teamData.leMansWins}</p>
               <p className="text-xs text-muted-foreground uppercase">Le Mans</p>
             </div>
             <div className="text-center">
@@ -523,8 +523,7 @@ const TeamProfile = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column - Team Info */}
           <div
-            className="lg:col-span-1 space-y-6 animate-fade-in"
-            style={{ animationDelay: '0.1s' }}
+            className="lg:col-span-1 space-y-6"
           >
             <TeamDetails teamDrivers={teamDrivers} dbDrivers={dbDrivers} dbDriversError={dbDriversError} isDriversLoading={isDriversLoading} teamData={teamData} profile={profile} />
             <TeamAchievements teamData={teamData} profile={profile} teamClass={team.class} teamPosition={team.position} />
@@ -532,8 +531,7 @@ const TeamProfile = () => {
 
           {/* Right Column - About & Facts */}
           <div
-            className="lg:col-span-2 space-y-6 animate-fade-in"
-            style={{ animationDelay: '0.2s' }}
+            className="lg:col-span-2 space-y-6"
           >
             {/* About */}
             <div className="glass-card p-6">
@@ -554,7 +552,7 @@ const TeamProfile = () => {
                     className="flex items-start gap-3 p-4 rounded-lg bg-gradient-to-br from-primary/5 to-secondary/5 border border-border/50 animate-fade-in-left"
                     style={{ animationDelay: `${0.3 + index * 0.1}s` }}
                   >
-                    <Star className="w-4 h-4 text-wec-gold mt-0.5 shrink-0" />
+                    <Star className="w-4 h-4 text-gold-ink mt-0.5 shrink-0" />
                     <p className="text-muted-foreground">{fact}</p>
                   </div>
                 ))}
@@ -568,7 +566,7 @@ const TeamProfile = () => {
                 Current Drivers
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {(mappedDbDrivers.length > 0 ? mappedDbDrivers : teamDrivers).map((driver, index) => {
+                {(mappedDbDrivers.length > 0 ? mappedDbDrivers : teamDrivers).map((driver) => {
                   const canonicalHref = driver?.id && !String(driver.id).startsWith('db-driver-')
                     ? resolveCanonicalDriverHref(driver.id)
                     : resolveCanonicalDriverHrefByName(driver?.name);
@@ -583,11 +581,11 @@ const TeamProfile = () => {
                       </div>
                       <div className="flex gap-4 text-sm">
                         <div>
-                          <span className="text-wec-gold font-bold">{driver?.championships ?? '—'}</span>
+                          <span className="text-gold-ink font-bold">{driver?.championships ?? '—'}</span>
                           <span className="text-muted-foreground ml-1">titles</span>
                         </div>
                         <div>
-                          <span className="text-secondary font-bold">{driver?.leMansWins ?? '—'}</span>
+                          <span className="text-wec-red-ink font-bold">{driver?.leMansWins ?? '—'}</span>
                           <span className="text-muted-foreground ml-1">Le Mans</span>
                         </div>
                       </div>
@@ -596,8 +594,6 @@ const TeamProfile = () => {
                   return (
                     <div
                       key={driver?.id}
-                      className="animate-fade-in"
-                      style={{ animationDelay: `${0.4 + index * 0.1}s` }}
                     >
                       {canonicalHref ? (
                         <Link

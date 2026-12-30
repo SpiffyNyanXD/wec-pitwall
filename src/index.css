@@ -57,9 +57,11 @@
     --wec-blue: 217 91% 60%;
     --wec-red: 0 84% 60%;
     --wec-gold: 45 93% 58%;
-    --wec-gold-ink: 45 93% 58%;
+    --wec-gold-ink: 43.3 96.4% 56.3%;
     --primary-ink: 217 91% 60%;
-    --wec-red-ink: 0 84% 60%;
+    --wec-red-ink: 0 93.5% 81.8%;
+    --btn-primary: 221 83.3% 53.1%;
+    --btn-primary-hover: 224.3 76.3% 48%;
     --destructive-solid: 0 72% 42%;
     --wec-silver: 210 10% 70%;
     --wec-bronze: 30 60% 50%;
@@ -136,9 +138,9 @@
     --legal-link: 349 100% 45%;
     --wec-red: 0 84% 50%;
     --wec-gold: 45 93% 45%;
-    --wec-gold-ink: 32 85% 30%;
+    --wec-gold-ink: 35.5 91.7% 32.9%;
     --primary-ink: 221 83% 45%;
-    --wec-red-ink: 0 72% 40%;
+    --wec-red-ink: 0 73.7% 41.8%;
     --destructive-solid: 0 72% 40%;
     --wec-silver: 210 10% 50%;
     --wec-bronze: 30 60% 40%;

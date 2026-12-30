@@ -107,7 +107,7 @@ const Standings = () => {
   // Get medal icon based on position
   const getMedalIcon = (position: number) => {
     switch (position) {
-      case 1: return <Crown className="w-5 h-5 text-wec-gold" />;
+      case 1: return <Crown className="w-5 h-5 text-gold-ink" />;
       case 2: return <Medal className="w-5 h-5 text-wec-silver" />;
       case 3: return <Award className="w-5 h-5 text-wec-bronze" />;
       default: return null;
@@ -116,7 +116,7 @@ const Standings = () => {
 
   const getMedalColor = (position: number) => {
     switch (position) {
-      case 1: return 'text-wec-gold font-bold';
+      case 1: return 'text-gold-ink font-bold';
       case 2: return 'text-wec-silver font-semibold';
       case 3: return 'text-wec-bronze font-semibold';
       default: return 'text-muted-foreground';
@@ -466,7 +466,7 @@ const Standings = () => {
       {/* Hypercar Championships */}
       <div className="mb-10">
         <div className="flex items-center gap-3 mb-6">
-          <Trophy className="w-6 h-6 text-wec-gold" />
+          <Trophy className="w-6 h-6 text-gold-ink" />
           <h2 className="text-2xl font-bold">Hypercar</h2>
           <Badge className="bg-primary/20 text-primary border-primary/30">
             {CLASS_BADGES.HYPERCAR}
@@ -900,7 +900,7 @@ const Standings = () => {
           </div>
           <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
-              <Crown className="w-4 h-4 text-wec-gold" />
+              <Crown className="w-4 h-4 text-gold-ink" />
               <span>1st Place</span>
             </div>
             <div className="flex items-center gap-2">

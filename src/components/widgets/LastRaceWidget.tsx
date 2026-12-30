@@ -25,12 +25,11 @@ const LastRaceWidget = () => {
 
   return (
     <div
-      className="glass-card p-5 group h-full flex flex-col animate-fade-in"
-      style={{ animationDelay: '0.6s' }}
+      className="glass-card p-5 group h-full flex flex-col"
     >
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold flex items-center gap-2">
-          <HistoryIcon className="w-5 h-5 text-wec-gold" />
+          <HistoryIcon className="w-5 h-5 text-gold-ink" />
           Last Race Result
         </h3>
         <Link to={`/race/${lastRace.id}`} className="text-xs text-muted-foreground flex items-center hover:text-primary transition-colors">
@@ -63,7 +62,7 @@ const LastRaceWidget = () => {
         {lastRace.winner && (
           <div className="bg-muted/30 rounded-lg p-3 border border-border/50">
             <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground mb-1">
-              <Trophy className="w-3.5 h-3.5 text-wec-gold" />
+              <Trophy className="w-3.5 h-3.5 text-gold-ink" />
               <span>Overall Winner</span>
             </div>
             <p className="font-bold text-lg text-primary">{lastRace.winner}</p>

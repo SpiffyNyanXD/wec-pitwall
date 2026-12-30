@@ -223,7 +223,7 @@ const DriverComparison = () => {
 
         {/* Comparison table */}
         {driver1 && driver2 ? (
-          <div className="glass-card overflow-hidden animate-fade-in">
+          <div className="glass-card overflow-hidden">
             {/* Driver headers */}
             <div className="grid grid-cols-3 border-b border-border">
               <div className="p-4 text-center border-r border-border">

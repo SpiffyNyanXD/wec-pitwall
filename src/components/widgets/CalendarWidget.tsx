@@ -29,8 +29,7 @@ const CalendarWidget = () => {
   if (isRacesLoading) {
     return (
       <div
-        className="glass-card p-4 md:p-5 col-span-full md:col-span-1 animate-fade-in"
-        style={{ animationDelay: '0.3s' }}
+        className="glass-card p-4 md:p-5 col-span-full md:col-span-1"
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
@@ -76,8 +75,7 @@ const CalendarWidget = () => {
 
   return (
     <div
-      className="glass-card p-4 md:p-5 col-span-full md:col-span-1 animate-fade-in"
-      style={{ animationDelay: '0.3s' }}
+      className="glass-card p-4 md:p-5 col-span-full md:col-span-1"
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
@@ -88,15 +86,14 @@ const CalendarWidget = () => {
       </div>
       
       <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin">
-        {currentSeasonRaces.slice(0, 5).map((race, index) => (
+        {currentSeasonRaces.slice(0, 5).map((race) => (
           <Link key={race.id} to={`/race/${race.id}`}>
             <div
-              className={`p-3 rounded-lg border transition-all cursor-pointer tap-highlight animate-fade-in ${
+              className={`p-3 rounded-lg border transition-all cursor-pointer tap-highlight ${
                 race.status === 'completed' 
                   ? 'bg-muted/20 border-muted/30 opacity-60' 
                   : 'bg-muted/30 border-glass-border hover:border-primary/30'
               }`}
-              style={{ animationDelay: `${index * 0.05}s` }}
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2 min-w-0 flex-1">

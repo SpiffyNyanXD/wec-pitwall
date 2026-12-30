@@ -108,7 +108,7 @@ const FavoritesPage = () => {
 
   const getClassBadge = (carClass: string) => {
     switch (carClass) {
-      case 'HYPERCAR': return 'bg-wec-red/20 text-wec-red border-wec-red/30';
+      case 'HYPERCAR': return 'bg-wec-red/20 text-wec-red-ink border-wec-red/30';
       case 'LMP2': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
       case 'LMGT3': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
       default: return 'bg-muted text-muted-foreground';
@@ -121,14 +121,14 @@ const FavoritesPage = () => {
         <Header />
         <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8">
           <div
-            className="max-w-md mx-auto text-center glass-card p-8 animate-fade-in"
+            className="max-w-md mx-auto text-center glass-card p-8"
           >
             <Heart className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h2 className="text-xl mb-2">Sign In Required</h2>
             <p className="text-muted-foreground mb-6">
               Please sign in to manage your favorite teams and drivers.
             </p>
-            <Button asChild className="racing-gradient">
+            <Button asChild className="bg-[hsl(var(--btn-primary))] hover:bg-[hsl(var(--btn-primary-hover))] text-white transition-colors">
               <Link to="/auth">
                 <LogIn className="w-4 h-4 mr-2" />
                 Sign In
@@ -156,7 +156,7 @@ const FavoritesPage = () => {
           {favoriteTeams.length > 0 && (
             <div className="mb-8">
               <h2 className="text-lg mb-4 flex items-center gap-2">
-                <Star className="w-5 h-5 text-wec-gold" />
+                <Star className="w-5 h-5 text-gold-ink" />
                 Your Favorites
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -212,7 +212,7 @@ const FavoritesPage = () => {
                     }
                     className={isFavorite(team.id) ? "bg-transparent hover:bg-transparent border-wec-gold" : ""}
                   >
-                    <Heart className={`w-4 h-4 transition-colors ${isFavorite(team.id) ? "fill-wec-gold text-wec-gold" : ""}`} />
+                    <Heart className={`w-4 h-4 transition-colors ${isFavorite(team.id) ? "fill-wec-gold text-gold-ink" : ""}`} />
                   </Button>
                 </div>
               ))}

@@ -145,43 +145,41 @@ const LeMans = () => {
             The Greatest Race in the World
           </p>
           <div className="flex items-center justify-center gap-2 text-muted-foreground">
-            <MapPin className="w-5 h-5 text-wec-gold" />
+            <MapPin className="w-5 h-5 text-gold-ink" />
             <span>Circuit de la Sarthe, Le Mans, France 🇫🇷</span>
           </div>
         </div>
 
         {/* Stats Bar */}
         <div
-          className="glass-card p-4 md:p-6 border-wec-gold/20 flex flex-wrap items-center justify-center gap-6 md:gap-12 text-center animate-fade-in"
-          style={{ animationDelay: '0.1s' }}
+          className="glass-card p-4 md:p-6 border-wec-gold/20 flex flex-wrap items-center justify-center gap-6 md:gap-12 text-center"
         >
           <div>
-            <div className="font-racing text-2xl font-bold text-wec-gold">1923</div>
+            <div className="font-racing text-2xl font-bold text-gold-ink">1923</div>
             <div className="text-sm text-muted-foreground uppercase tracking-wider">Since</div>
           </div>
           <div className="w-px h-8 bg-border hidden md:block" />
           <div>
-            <div className="font-racing text-2xl font-bold text-wec-gold">13.626 km</div>
+            <div className="font-racing text-2xl font-bold text-gold-ink">13.626 km</div>
             <div className="text-sm text-muted-foreground uppercase tracking-wider">Length</div>
           </div>
           <div className="w-px h-8 bg-border hidden md:block" />
           <div>
-            <div className="font-racing text-2xl font-bold text-wec-gold">24 Hours</div>
+            <div className="font-racing text-2xl font-bold text-gold-ink">24 Hours</div>
             <div className="text-sm text-muted-foreground uppercase tracking-wider">Duration</div>
           </div>
           <div className="w-px h-8 bg-border hidden md:block" />
           <div>
-            <div className="font-racing text-2xl font-bold text-wec-gold">38</div>
+            <div className="font-racing text-2xl font-bold text-gold-ink">38</div>
             <div className="text-sm text-muted-foreground uppercase tracking-wider">Corners</div>
           </div>
         </div>
 
         {/* The Legend Card */}
         <div
-          className="glass-card p-6 md:p-8 border-wec-gold/30 bg-wec-gold/5 animate-fade-in"
-          style={{ animationDelay: '0.2s' }}
+          className="glass-card p-6 md:p-8 border-wec-gold/30 bg-wec-gold/5"
         >
-          <h2 className="text-2xl font-bold text-wec-gold mb-4">The Legend</h2>
+          <h2 className="text-2xl font-bold text-gold-ink mb-4">The Legend</h2>
           <p className="text-lg leading-relaxed text-foreground/90">
             The 24 Hours of Le Mans has been run since 1923 on the Circuit de la Sarthe — a unique combination of permanent racing sections and public roads closed for the event. The legendary Mulsanne Straight once allowed cars to exceed 400 km/h before chicanes were added in 1990. Modern Hypercars now lap in under 3 minutes 24 seconds. Winning Le Mans is considered the pinnacle of motorsport endurance.
           </p>
@@ -189,25 +187,23 @@ const LeMans = () => {
 
         {/* Winners Section */}
         <div
-          className="space-y-4 animate-fade-in"
-          style={{ animationDelay: '0.3s' }}
+          className="space-y-4"
         >
           <h2 className="text-2xl font-bold flex items-center gap-2">
-            <Trophy className="w-6 h-6 text-wec-gold" />
+            <Trophy className="w-6 h-6 text-gold-ink" />
             Recent Winners
           </h2>
 
           <div className="overflow-x-auto pb-4 custom-scrollbar">
             <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 min-w-max md:min-w-0">
-              {recentWinners.map((winner, index) => (
+              {recentWinners.map((winner) => (
                 <div
                   key={winner.year}
-                  className="glass-card p-5 border-wec-gold/10 hover:border-wec-gold/30 transition-colors w-[280px] md:w-auto shrink-0 flex flex-col h-full animate-fade-in"
-                  style={{ animationDelay: `${0.3 + index * 0.05}s` }}
+                  className="glass-card p-5 border-wec-gold/10 hover:border-wec-gold/30 transition-colors w-[280px] md:w-auto shrink-0 flex flex-col h-full"
                 >
                   <div className="flex items-start justify-between mb-4">
-                    <span className="font-racing text-3xl font-bold text-wec-gold">{winner.year}</span>
-                    <Trophy className="w-5 h-5 text-wec-gold opacity-50" />
+                    <span className="font-racing text-3xl font-bold text-gold-ink">{winner.year}</span>
+                    <Trophy className="w-5 h-5 text-gold-ink opacity-50" />
                   </div>
 
                   <div className="flex-1 space-y-3">
@@ -231,11 +227,10 @@ const LeMans = () => {
 
         {/* Circuit Facts Grid */}
         <div
-          className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 animate-fade-in"
-          style={{ animationDelay: '0.4s' }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6"
         >
           <div className="glass-card p-6">
-            <h3 className="text-xl font-bold text-wec-gold mb-4">Circuit Details</h3>
+            <h3 className="text-xl font-bold text-gold-ink mb-4">Circuit Details</h3>
             <ul className="space-y-3">
               <li className="flex justify-between border-b border-border/30 pb-2">
                 <span className="text-muted-foreground">Track Length</span>
@@ -257,7 +252,7 @@ const LeMans = () => {
           </div>
 
           <div className="glass-card p-6">
-            <h3 className="text-xl font-bold text-wec-gold mb-4">Race Facts</h3>
+            <h3 className="text-xl font-bold text-gold-ink mb-4">Race Facts</h3>
             <ul className="space-y-3">
               <li className="flex justify-between border-b border-border/30 pb-2">
                 <span className="text-muted-foreground">First Race</span>
@@ -284,23 +279,20 @@ const LeMans = () => {
 
         {/* 2026 Countdown */}
         {nextRace && (
-          <div
-            className="animate-fade-in"
-            style={{ animationDelay: '0.5s' }}
-          >
+          <div>
             <Link to={`/race/${nextRace.id}`}>
               <div className="glass-card p-6 md:p-8 relative overflow-hidden group cursor-pointer hover:border-wec-gold/50 transition-colors border-wec-gold/20">
                 <div className="absolute inset-0 bg-gradient-to-br from-wec-gold/10 via-transparent to-transparent pointer-events-none" />
 
                 <div className="relative z-10">
                   <div className="flex items-center gap-2 mb-2">
-                    <Flag className="w-4 h-4 text-wec-gold" />
-                    <ChevronRight className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-wec-gold" />
+                    <Flag className="w-4 h-4 text-gold-ink" />
+                    <ChevronRight className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-gold-ink" />
                   </div>
 
                   <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                     <div>
-                      <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2 group-hover:text-wec-gold transition-colors">
+                      <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2 group-hover:text-[hsl(var(--wec-gold-ink))] transition-colors">
                         {nextRace.name}
                       </h2>
                       <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
@@ -334,7 +326,7 @@ const LeMans = () => {
                         <TimeBlock value={timeLeft.seconds} label="Secs" />
                       </div>
                     ) : (
-                      <div className="text-xl font-bold text-wec-gold">Race Started</div>
+                      <div className="text-xl font-bold text-gold-ink">Race Started</div>
                     )}
                   </div>
                 </div>
@@ -345,7 +337,7 @@ const LeMans = () => {
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                       {nextRace.sessions.map((session, index) => (
                         <div key={index} className="bg-muted/30 rounded p-2 text-xs border border-wec-gold/10">
-                          <div className="font-medium text-wec-gold mb-1">{session.type}</div>
+                          <div className="font-medium text-gold-ink mb-1">{session.type}</div>
                           <div className="text-muted-foreground">
                             {new Date(session.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                           </div>

@@ -4,7 +4,7 @@ import { ClassificationStatusBadge } from '@/components/ClassificationStatusBadg
 import NotFound from './NotFound';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { toDate } from 'date-fns-tz';
-import { MapPin, Calendar, Clock, Trophy, Flag, Route, Timer, History } from 'lucide-react';
+import { MapPin, Calendar, Clock, Flag, Route, Timer, History } from 'lucide-react';
 import Header from '@/components/Header';
 import SEOHead, { BASE_URL } from '@/components/SEOHead';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -59,7 +59,7 @@ const buildClassificationColumns = (
 
 const getPositionToneClass = (row: RaceResultRow): string => {
   if (!row.classified) return 'text-muted-foreground';
-  if (row.finish_position === 1) return 'text-wec-gold';
+  if (row.finish_position === 1) return 'text-gold-ink';
   if (row.finish_position === 2) return 'text-muted-foreground';
   if (row.finish_position === 3) return 'text-wec-bronze';
   return 'text-foreground';
@@ -145,7 +145,7 @@ const ClassificationResultRow = ({
                 </Badge>
               )}
               {isFastestLap && (
-                <span className="ml-2 text-wec-gold text-xs font-bold">⚡ FL</span>
+                <span className="ml-2 text-gold-ink text-xs font-bold">FL</span>
               )}
             </p>
             {crew && crew.length > 0 && (
@@ -174,7 +174,7 @@ const ClassificationResultRow = ({
       <td className="py-3 px-3 text-right">
         <span
           className={`font-racing text-xs sm:text-sm tabular-nums ${
-            isClassLeader ? 'text-wec-gold font-bold' : 'text-muted-foreground'
+            isClassLeader ? 'text-gold-ink font-bold' : 'text-muted-foreground'
           }`}
         >
           {gapDisplay}
@@ -185,7 +185,7 @@ const ClassificationResultRow = ({
         <td className="py-3 px-3 text-right hidden md:table-cell">
           <span
             className={`font-racing text-xs tabular-nums ${
-              isFastestLap ? 'text-wec-gold font-bold' : 'text-muted-foreground'
+              isFastestLap ? 'text-gold-ink font-bold' : 'text-muted-foreground'
             }`}
           >
             {row.fastest_lap_time ?? ''}
@@ -776,7 +776,7 @@ const RaceProfile = () => {
 
         {/* Race Header */}
         <div
-          className="glass-card p-6 md:p-8 mb-6 animate-fade-in"
+          className="glass-card p-6 md:p-8 mb-6"
         >
           <div className="flex flex-col md:flex-row md:items-start gap-6">
             <div className="rounded-2xl bg-muted/50 flex items-center justify-center p-2 shrink-0">
@@ -824,10 +824,7 @@ const RaceProfile = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Circuit Info */}
-          <div
-            className="animate-fade-in"
-            style={{ animationDelay: '0.1s' }}
-          >
+          <div>
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -893,14 +890,10 @@ const RaceProfile = () => {
           </div>
 
           {/* Race Results (if completed or DB classification loaded) */}
-          <div
-            className="animate-fade-in"
-            style={{ animationDelay: '0.2s' }}
-          >
+          <div>
             <Card className="glass-card border-glass-border h-full">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Trophy className="w-5 h-5 text-wec-gold" />
+                <CardTitle>
                   {useDb || race.status === 'completed' ? 'Race Results' : 'Race Information'}
                 </CardTitle>
               </CardHeader>
@@ -916,11 +909,11 @@ const RaceProfile = () => {
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Winner</span>
                     {winnerTeamHref !== '/standings' ? (
-                      <Link to={winnerTeamHref} className="font-medium text-wec-gold hover:underline">
+                      <Link to={winnerTeamHref} className="font-medium text-gold-ink hover:underline">
                         {winnerDisplay}
                       </Link>
                     ) : (
-                      <span className="font-medium text-wec-gold">{winnerDisplay}</span>
+                      <span className="font-medium text-gold-ink">{winnerDisplay}</span>
                     )}
                   </div>
                 )}
@@ -962,7 +955,7 @@ const RaceProfile = () => {
                 {useDb && dbFastestLaps.length > 0 && (
                   <div className="flex justify-between items-center py-2 border-b border-glass-border">
                     <span className="text-muted-foreground">Fastest Lap</span>
-                    <span className="font-medium text-wec-gold">
+                    <span className="font-medium text-gold-ink">
                       {dbFastestLapTime
                         ? `${dbFastestLapLabel} — ${dbFastestLapTime}`
                         : dbFastestLapLabel}
@@ -987,7 +980,7 @@ const RaceProfile = () => {
                     {raceResult?.fastestLap ? (
                       <div className="flex justify-between items-center py-2 border-b border-glass-border">
                         <span className="text-muted-foreground">Fastest Lap</span>
-                        <span className="font-medium text-wec-gold">{raceResult.fastestLapTime || raceResult.fastestLap}</span>
+                        <span className="font-medium text-gold-ink">{raceResult.fastestLapTime || raceResult.fastestLap}</span>
                       </div>
                     ) : race.fastestLap && (
                       <div className="flex justify-between items-center py-2 border-b border-glass-border">
@@ -1042,14 +1035,12 @@ const RaceProfile = () => {
           {/* Full Results Table — Database Classification (preferred for 2024, 2025, and complete 2026) */}
           {useDb && (
             <div
-              className="md:col-span-2 animate-fade-in"
-              style={{ animationDelay: '0.3s' }}
+              className="md:col-span-2"
             >
               <Card className="glass-card border-glass-border">
                 <CardHeader className="space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <CardTitle className="flex items-center gap-2">
-                      <Trophy className="w-5 h-5 text-wec-gold" />
+                    <CardTitle>
                       Full Race Results — All Classes
                     </CardTitle>
                     {availableClasses.length > 1 && (
@@ -1109,7 +1100,7 @@ const RaceProfile = () => {
                             {dbFastestLapLabel}
                           </span>
                           {dbFastestLapTime && (
-                            <span className="font-racing text-wec-gold tabular-nums">
+                            <span className="font-racing text-gold-ink tabular-nums">
                               {dbFastestLapTime}
                             </span>
                           )}
@@ -1166,13 +1157,11 @@ const RaceProfile = () => {
           {/* Static Fallback Results Table (used only when the database has no classification) */}
           {useStaticFallback && raceResult && race.status === 'completed' && (
             <div
-              className="md:col-span-2 animate-fade-in"
-              style={{ animationDelay: '0.4s' }}
+              className="md:col-span-2"
             >
               <Card className="glass-card border-glass-border">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Trophy className="w-5 h-5 text-wec-gold" />
+                  <CardTitle>
                     Full Race Results — All Classes
                   </CardTitle>
                   <div className="flex flex-wrap gap-4 mt-2">
@@ -1192,7 +1181,7 @@ const RaceProfile = () => {
                         <span className="text-muted-foreground">Fastest Lap:</span>
                         <span className="font-medium">{raceResult.fastestLap}</span>
                         {raceResult.fastestLapTime && (
-                          <span className="font-racing text-wec-gold">{raceResult.fastestLapTime}</span>
+                          <span className="font-racing text-gold-ink">{raceResult.fastestLapTime}</span>
                         )}
                         {raceResult.fastestLapDriver && (
                           <span className="text-muted-foreground text-xs">({raceResult.fastestLapDriver})</span>
@@ -1227,7 +1216,7 @@ const RaceProfile = () => {
                                 status={result.status}
                                 lapsCompleted={result.laps}
                                 className={`font-bold text-base ${
-                                  result.position === 1 ? 'text-wec-gold' :
+                                  result.position === 1 ? 'text-gold-ink' :
                                   result.position === 2 ? 'text-muted-foreground' :
                                   result.position === 3 ? 'text-wec-bronze' :
                                   'text-foreground'
@@ -1260,7 +1249,7 @@ const RaceProfile = () => {
                                       );
                                     })()}
                                     {result.isFastestLap && (
-                                      <span className="ml-2 text-wec-gold text-xs font-bold">⚡ FL</span>
+                                      <span className="ml-2 text-gold-ink text-xs font-bold">FL</span>
                                     )}
                                   </p>
                                   <p className="text-xs text-muted-foreground leading-tight">
@@ -1277,7 +1266,7 @@ const RaceProfile = () => {
                             <td className="py-3 px-4 text-right">
                               <span className={`font-racing text-sm tabular-nums ${
                                 result.status === 'Finished' && result.gap === 'Leader'
-                                  ? 'text-wec-gold font-bold'
+                                  ? 'text-gold-ink font-bold'
                                   : 'text-muted-foreground'
                               }`}>
                                 {result.status === 'Finished' ? result.gap : ''}
@@ -1302,8 +1291,7 @@ const RaceProfile = () => {
             const hasFl = dbFastestLaps.length > 0 && Boolean(dbFastestLapTime);
             return (
               <div
-                className="glass-card p-6 mt-6 md:col-span-2 animate-fade-in"
-                style={{ animationDelay: '0.4s' }}
+                className="glass-card p-6 mt-6 md:col-span-2"
               >
                 <h2 className="text-lg font-bold text-foreground mb-4">Race Pace Analysis</h2>
                 <div className={`grid grid-cols-1 gap-4 ${avgDelta !== null && hasFl ? 'md:grid-cols-3' : avgDelta !== null || hasFl ? 'md:grid-cols-2' : 'md:grid-cols-1'}`}>
@@ -1346,16 +1334,13 @@ const RaceProfile = () => {
 
                 {totalSeconds !== null && (
                   <div className="mt-4 p-4 bg-muted/20 rounded-lg">
-                    <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-                      Race Verdict
-                    </p>
                     {(() => {
                       let verdict = '';
                       let color = '';
                       if (totalSeconds < 5) { verdict = 'Photo finish — exceptional race battle'; color = 'text-green-500'; }
-                      else if (totalSeconds < 30) { verdict = 'Close race — strategy was decisive'; color = 'text-yellow-500'; }
+                      else if (totalSeconds < 30) { verdict = 'Close race — strategy was decisive'; color = 'text-gold-ink'; }
                       else if (totalSeconds < 60) { verdict = 'Controlled win — consistent pace advantage'; color = 'text-orange-500'; }
-                      else { verdict = 'Dominant performance — significant gap to second'; color = 'text-red-500'; }
+                      else { verdict = 'Dominant performance — significant gap to second'; color = 'text-wec-red-ink'; }
                       return <p className={`text-sm font-medium ${color}`}>{verdict}</p>;
                     })()}
                   </div>
@@ -1367,8 +1352,7 @@ const RaceProfile = () => {
           {/* Race Pace Analysis — static fallback only */}
           {useStaticFallback && race.status === 'completed' && raceResult && (
             <div
-              className="glass-card p-6 mt-6 md:col-span-2 animate-fade-in"
-              style={{ animationDelay: '0.4s' }}
+              className="glass-card p-6 mt-6 md:col-span-2"
             >
               <h2 className="text-lg font-bold text-foreground mb-4">Race Pace Analysis</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1419,18 +1403,15 @@ const RaceProfile = () => {
               </div>
 
               <div className="mt-4 p-4 bg-muted/20 rounded-lg">
-                <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-                  Race Verdict
-                </p>
                 {(() => {
                   const marginStr = raceResult.results[1]?.gap || '';
                   const seconds = parseFloat(marginStr.replace('+', '').replace('s', ''));
                   let verdict = '';
                   let color = '';
                   if (seconds < 5) { verdict = 'Photo finish — exceptional race battle'; color = 'text-green-500'; }
-                  else if (seconds < 30) { verdict = 'Close race — strategy was decisive'; color = 'text-yellow-500'; }
+                  else if (seconds < 30) { verdict = 'Close race — strategy was decisive'; color = 'text-gold-ink'; }
                   else if (seconds < 60) { verdict = 'Controlled win — consistent pace advantage'; color = 'text-orange-500'; }
-                  else { verdict = 'Dominant performance — significant gap to second'; color = 'text-red-500'; }
+                  else { verdict = 'Dominant performance — significant gap to second'; color = 'text-wec-red-ink'; }
                   return <p className={`text-sm font-medium ${color}`}>{verdict}</p>;
                 })()}
               </div>
@@ -1439,14 +1420,11 @@ const RaceProfile = () => {
 
           {/* Lap Records — hidden on historic DB-backed pages where static records are unverified */}
           {!isHistoric && circuit?.lapRecords && (
-            <div
-              className="animate-fade-in"
-              style={{ animationDelay: '0.25s' }}
-            >
+            <div>
               <Card className="glass-card border-glass-border h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Timer className="w-5 h-5 text-secondary" />
+                    <Timer className="w-5 h-5 text-wec-red-ink" />
                     Lap Records
                   </CardTitle>
                 </CardHeader>
@@ -1497,14 +1475,11 @@ const RaceProfile = () => {
 
           {/* Notable Winners — hidden on historic DB-backed pages where static winners contradict FIA records */}
           {!isHistoric && circuit?.notableWinners && circuit.notableWinners.length > 0 && (
-            <div
-              className="animate-fade-in"
-              style={{ animationDelay: '0.3s' }}
-            >
+            <div>
               <Card className="glass-card border-glass-border h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <History className="w-5 h-5 text-wec-gold" />
+                    <History className="w-5 h-5 text-gold-ink" />
                     Notable Winners
                   </CardTitle>
                 </CardHeader>
@@ -1525,8 +1500,7 @@ const RaceProfile = () => {
           {/* Sessions — hidden on historic pages because race_sessions is empty in the database */}
           {!isHistoric && race.sessions && race.sessions.length > 0 && (
             <div
-              className="md:col-span-2 animate-fade-in"
-              style={{ animationDelay: '0.35s' }}
+              className="md:col-span-2"
             >
               <Card className="glass-card border-glass-border">
                 <CardHeader>

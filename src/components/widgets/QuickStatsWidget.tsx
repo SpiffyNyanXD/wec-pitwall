@@ -7,15 +7,14 @@ const QuickStatsWidget = () => {
 
   const stats: Array<{ label: string; value: string; icon: typeof Flag; color: string; unit?: string }> = [
     { label: 'Races', value: seasonStats?.totalRaces?.toString() ?? '8', icon: Flag, color: 'text-primary' },
-    { label: 'Teams', value: seasonStats?.totalTeams?.toString() ?? '17', icon: Users, color: 'text-wec-gold' },
-    { label: 'Manufacturers', value: seasonStats?.totalManufacturers?.toString() ?? '8', icon: Factory, color: 'text-secondary' },
+    { label: 'Teams', value: seasonStats?.totalTeams?.toString() ?? '17', icon: Users, color: 'text-gold-ink' },
+    { label: 'Manufacturers', value: seasonStats?.totalManufacturers?.toString() ?? '8', icon: Factory, color: 'text-wec-red-ink' },
     { label: 'Season Hours', value: seasonStats?.seasonHours?.toString() ?? '62', icon: Clock, color: 'text-green-400' },
   ];
 
   return (
     <div
-      className="glass-card p-5 animate-fade-in"
-      style={{ animationDelay: '0.5s' }}
+      className="glass-card p-5"
     >
       <h3 className="text-lg font-bold mb-4">Season Stats</h3>
       

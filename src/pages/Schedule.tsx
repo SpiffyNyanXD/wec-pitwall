@@ -206,7 +206,7 @@ const Schedule = () => {
             
             {race.winner && (
               <div className="flex items-center gap-2 text-sm">
-                <Trophy className="w-4 h-4 text-wec-gold" />
+                <Trophy className="w-4 h-4 text-gold-ink" />
                 <span className="text-gold-ink font-medium">{race.winner}</span>
               </div>
             )}
@@ -215,7 +215,7 @@ const Schedule = () => {
           {/* Mobile Winner */}
           {race.winner && (
             <div className="md:hidden flex items-center gap-2 text-sm pt-1">
-              <Trophy className="w-3.5 h-3.5 text-wec-gold" />
+              <Trophy className="w-3.5 h-3.5 text-gold-ink" />
               <span className="text-gold-ink font-medium text-sm">{race.winner}</span>
             </div>
           )}

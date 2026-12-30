@@ -133,7 +133,7 @@ const Header = () => {
                       <Link
                         to="/auth"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg racing-gradient text-primary-foreground mt-4"
+                        className="flex items-center gap-3 px-4 py-3 rounded-lg bg-[hsl(var(--btn-primary))] hover:bg-[hsl(var(--btn-primary-hover))] text-white transition-colors mt-4"
                       >
                         <LogIn className="w-5 h-5" />
                         <span className="font-medium">Sign In</span>
@@ -251,7 +251,7 @@ const Header = () => {
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <Button asChild variant="default" size="sm" className="ml-2 racing-gradient">
+                <Button asChild variant="default" size="sm" className="ml-2 bg-[hsl(var(--btn-primary))] hover:bg-[hsl(var(--btn-primary-hover))] text-white transition-colors">
                   <Link to="/auth">
                     <LogIn className="mr-2 h-4 w-4" />
                     Sign In
@@ -343,7 +343,7 @@ const Header = () => {
               ) : (
                 <Link
                   to="/auth"
-                  className="flex items-center justify-center lg:justify-start gap-3 px-3 py-3 rounded-lg racing-gradient text-primary-foreground"
+                  className="flex items-center justify-center lg:justify-start gap-3 px-3 py-3 rounded-lg bg-[hsl(var(--btn-primary))] hover:bg-[hsl(var(--btn-primary-hover))] text-white transition-colors"
                   title="Sign In"
                 >
                   <LogIn className="w-5 h-5 shrink-0" />

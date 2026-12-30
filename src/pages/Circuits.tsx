@@ -64,11 +64,9 @@ const Circuits = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCircuits.map((circuit, index) => (
+          {filteredCircuits.map((circuit) => (
             <div
               key={circuit.id}
-              className="animate-fade-in"
-              style={{ animationDelay: `${index * 0.05}s` }}
             >
               <Link
                 to={`/circuit/${circuit.id}`}
@@ -95,7 +93,7 @@ const Circuits = () => {
 
                 <div className="grid grid-cols-2 gap-3 mt-2">
                   <div className="glass-card p-3 rounded-lg text-center bg-muted/20">
-                    <Route className="w-4 h-4 mx-auto mb-1 text-secondary" />
+                    <Route className="w-4 h-4 mx-auto mb-1 text-wec-red-ink" />
                     <p className="text-sm font-bold text-foreground">{circuit.length}</p>
                     <p className="text-[10px] text-muted-foreground uppercase">Length</p>
                   </div>
