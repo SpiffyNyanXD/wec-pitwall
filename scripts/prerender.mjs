@@ -52,7 +52,7 @@ function stripShellMetadata(template) {
     .replace(/<meta[^>]*name=["']robots["'][^>]*>\s*/gi, '');
 }
 
-const NOINDEX_ROUTES = new Set(['/auth', '/reset-password', '/favorites', '/notifications', '/404']);
+const NOINDEX_ROUTES = new Set(['/auth', '/reset-password', '/favorites', '/notifications', '/settings', '/404']);
 
 function buildHeadTags(route, seo) {
   const fallbackTitle = 'WEC Pitwall — FIA WEC Standings, Results, Drivers & Teams';
@@ -131,6 +131,7 @@ function collectRoutes(serverMod, shared) {
     '/reset-password',
     '/favorites',
     '/notifications',
+    '/settings',
     '/404',
   ]);
 
