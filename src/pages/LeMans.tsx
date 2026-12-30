@@ -117,12 +117,6 @@ const LeMans = () => {
         description="Everything about the 24 Hours of Le Mans — the most iconic endurance race in the world."
         url="/le-mans"
       />
-      {/* Background effects with Gold */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-wec-gold/5 rounded-full blur-[100px]" />
-        <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-wec-gold/5 rounded-full blur-[100px]" />
-      </div>
-
       <Header />
 
       <main className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 3xl:px-12 py-8 px-4 relative z-10 max-w-6xl mx-auto space-y-8">
