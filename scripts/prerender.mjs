@@ -109,6 +109,68 @@ function outputPathForRoute(route) {
   return path.join(DIST_DIR, `${trimmed}.html`);
 }
 
+const SITEMAP_SECTION_ROUTES = new Set([
+  '/standings',
+  '/schedule',
+  '/championship',
+  '/drivers',
+  '/teams',
+  '/circuits',
+  '/manufacturers',
+  '/timeline',
+]);
+
+function escapeXml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function getSitemapMeta(route) {
+  if (route === '/') return { changefreq: 'daily', priority: '1.0' };
+  if (SITEMAP_SECTION_ROUTES.has(route)) return { changefreq: 'weekly', priority: '0.9' };
+  if (route.startsWith('/race/')) return { changefreq: 'weekly', priority: '0.8' };
+  if (route.startsWith('/drivers/') || route.startsWith('/teams/')) {
+    return { changefreq: 'monthly', priority: '0.6' };
+  }
+  return { changefreq: 'monthly', priority: '0.5' };
+}
+
+function buildSitemapXml(routes, lastmod) {
+  const uniqueRoutes = Array.from(new Set(routes)).sort((a, b) => {
+    if (a === '/') return -1;
+    if (b === '/') return 1;
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+
+  const seenLocs = new Set();
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ];
+
+  for (const route of uniqueRoutes) {
+    const loc = `${BASE_URL}${route}`;
+    if (seenLocs.has(loc)) continue;
+    seenLocs.add(loc);
+    const { changefreq, priority } = getSitemapMeta(route);
+    lines.push(
+      '  <url>',
+      `    <loc>${escapeXml(loc)}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      `    <changefreq>${changefreq}</changefreq>`,
+      `    <priority>${priority}</priority>`,
+      '  </url>',
+    );
+  }
+
+  lines.push('</urlset>');
+  return { xml: `${lines.join('\n')}\n`, count: seenLocs.size };
+}
+
 function collectRoutes(serverMod, shared) {
   const routes = new Set([
     '/',
@@ -181,6 +243,8 @@ async function main() {
 
   const startedAt = Date.now();
   let renderedCount = 0;
+  const indexableRoutes = [];
+  const excludedRoutes = [];
 
   for (const route of routes) {
     const { html: bodyHtml, seo, dehydratedState } = await serverMod.render(route, shared);
@@ -189,13 +253,32 @@ async function main() {
     await fs.mkdir(path.dirname(outPath), { recursive: true });
     await fs.writeFile(outPath, outHtml, 'utf8');
     renderedCount += 1;
+
+    if (NOINDEX_ROUTES.has(route)) {
+      excludedRoutes.push({ route, reason: 'NOINDEX_ROUTES' });
+    } else if (seo?.noIndex) {
+      excludedRoutes.push({ route, reason: 'seo.noIndex' });
+    } else {
+      indexableRoutes.push(route);
+    }
   }
+
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const { xml: sitemapXml, count: sitemapCount } = buildSitemapXml(indexableRoutes, lastmod);
+  await fs.writeFile(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
 
   // Never leave SSR bundle inside the repo after prerendering finishes
   await fs.rm(SSR_DIR, { recursive: true, force: true });
 
   const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(2);
   console.log(`[prerender] Rendered ${renderedCount} routes in ${elapsedSec}s`);
+  console.log(
+    `[prerender] Wrote dist/sitemap.xml (${sitemapCount} URLs, ${excludedRoutes.length} excluded, lastmod ${lastmod})`,
+  );
+  if (excludedRoutes.length > 0) {
+    const summary = excludedRoutes.map(({ route, reason }) => `${route} (${reason})`).join(', ');
+    console.log(`[prerender] Excluded from sitemap: ${summary}`);
+  }
 }
 
 main()
